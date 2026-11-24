@@ -296,6 +296,7 @@ export const CategoriesSection = ({
             const pct = cat.budget_limit > 0 ? (spent / cat.budget_limit) * 100 : 0;
             const isOverBudget = cat.budget_limit > 0 && spent > cat.budget_limit;
             const isWarning = pct >= 80 && !isOverBudget;
+            const remaining = cat.budget_limit - spent;
 
             return (
               <div key={cat.id}
@@ -361,8 +362,8 @@ export const CategoriesSection = ({
                     </div>
                     <p className={cn('text-xs', isOverBudget ? 'text-destructive font-medium' : 'text-muted-foreground')}>
                       {isOverBudget
-                        ? `⚠️ Excedido: +${formatCurrencyCompact(Math.abs(stats?.remaining ?? 0))}`
-                        : `Disponible: ${formatCurrencyCompact(Math.max(stats?.remaining ?? 0, 0))}`}
+                        ? `⚠️ Excedido: +${formatCurrencyCompact(Math.abs(remaining))}`
+                        : `Disponible: ${formatCurrencyCompact(Math.max(remaining, 0))}`}
                     </p>
                   </>
                 )}
