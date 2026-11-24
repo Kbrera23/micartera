@@ -27,6 +27,7 @@ import {
 } from '@/lib/bankParsing';
 import { esMismoMovimiento } from '@/lib/duplicateDetection';
 import { categoriaPorReglas, extraerComercio } from '@/lib/categoryRules';
+import { normalizar, conceptoContieneNombre, buscarCargosNoEncontrados, CargoFijo } from '@/lib/fixedCharges';
 import { detectarTransferencia, TransferRule } from '@/lib/transferRules';
 import { Input } from '@/components/ui/input';
 import {
@@ -141,10 +142,8 @@ const parseExcelFile = async (
     }
   }
 
-  const fijosSet = new Set(reglasFijos.map(c => c.toUpperCase().trim()).filter(Boolean));
-  const recurrentes = nombresRecurrentes
-    .map(n => (n || '').toUpperCase().trim())
-    .filter(n => n.length > 2);
+  const fijosSet = new Set(reglasFijos.map(normalizar).filter(Boolean));
+  const recurrentes = nombresRecurrentes.filter(n => normalizar(n).length > 2);
 
   const movimientos: Movimiento[] = [];
   for (let i = headerRowIdx + 1; i < rows.length; i++) {
@@ -206,10 +205,9 @@ const parseExcelFile = async (
 
     // ¿Es un gasto fijo? Por regla aprendida o por coincidir con un recurrente ya registrado.
     const comercio = extraerComercio(concepto);
-    const conceptoUpper = concepto.toUpperCase();
     const esFijo =
-      (!!comercio && fijosSet.has(comercio.toUpperCase())) ||
-      recurrentes.some(n => conceptoUpper.includes(n));
+      (!!comercio && fijosSet.has(normalizar(comercio))) ||
+      recurrentes.some(n => conceptoContieneNombre(concepto, n));
 
     movimientos.push({
       id: `${i}-${Math.random().toString(36).slice(2, 8)}`,
@@ -230,7 +228,7 @@ const parseExcelFile = async (
 };
 
 
-interface Props { onImported?: () => void; gastosRecurrentes?: { name: string }[]; }
+interface Props { onImported?: () => void; gastosRecurrentes?: CargoFijo[]; }
 
 export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props) => {
 
@@ -605,6 +603,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
   const sinFecha = incluidos.filter(m => !m.fecha).length;
   const duplicadosCount = movimientos.filter(m => m.duplicado).length;
   const fijosCount = movimientos.filter(m => m.esFijo).length;
+  const cargosNoEncontrados = movimientos.length ? buscarCargosNoEncontrados(gastosRecurrentes, movimientos) : [];
 
   const toggleFiltro = (f: 'duplicados' | 'fijos' | 'ingresos' | 'transferencias' | 'sinfecha') =>
     setFiltro(prev => (prev === f ? null : f));
@@ -723,6 +722,25 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                         filtro === 'fijos' && 'underline underline-offset-4 bg-white/5')}>
                       🔁 {fijosCount} {fijosCount === 1 ? 'gasto fijo detectado' : 'gastos fijos detectados'} — fuera del recuento porque ya están contados.
                     </button>
+                  )}
+                  {cargosNoEncontrados.length > 0 && (
+                    <div className="text-left text-xs text-amber-400 -mx-2 px-2 py-1 rounded-lg bg-amber-400/5 space-y-1">
+                      <p>
+                        ⚠ {cargosNoEncontrados.length === 1
+                          ? 'Un gasto fijo no aparece en este extracto:'
+                          : `${cargosNoEncontrados.length} gastos fijos no aparecen en este extracto:`}
+                      </p>
+                      <ul className="list-disc pl-4 space-y-0.5">
+                        {cargosNoEncontrados.map(c => (
+                          <li key={`${c.name}-${c.mes}`}>
+                            {c.name} ({formatCurrency(c.amount)}) — {new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${c.mes}-01T00:00:00Z`)).replace(' de ', ' ')}{c.dia !== null ? `, día ${c.dia}` : ''}
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-amber-400/70">
+                        Puede que se haya cobrado con otro concepto. Si lo ves en la lista, pulsa «Marcar como gasto fijo» en ese movimiento y el aviso desaparece (si el importe coincide).
+                      </p>
+                    </div>
                   )}
                   {sinFecha > 0 && (
                     <button type="button"

@@ -10,6 +10,8 @@
  * Si tocas este archivo, ejecuta los tests antes de dar nada por bueno.
  */
 
+import { normalizar } from './fixedCharges';
+
 /** Palabras de relleno que NO identifican al comercio. */
 const RUIDO = new Set([
   'pago', 'tarjeta', 'tarj', 'compra', 'en', 'con', 'recibo', 'domiciliacion',
@@ -67,9 +69,10 @@ export const categoriaPorReglas = (
   concepto: string,
   reglas: CategoryRule[]
 ): string | null => {
-  const c = (concepto || '').toUpperCase();
+  const c = normalizar(concepto);
   for (const r of reglas) {
-    if (r.comercio && c.includes(r.comercio.toUpperCase())) return r.categoria;
+    const k = normalizar(r.comercio);
+    if (k && c.includes(k)) return r.categoria;
   }
   return null;
 };

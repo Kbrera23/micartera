@@ -1,5 +1,6 @@
-# Gastos recogidos y selección múltiple
+# Avisos de cargos fijos en el importador
 
-- [x] Listas colapsadas con selección múltiple y confirmación antes del borrado.
-- [x] Formulario de gasto oculto hasta pulsar «Añadir Gasto».
-- [x] Verificar selección, borrado y formulario sin cambiar el hook ni los cálculos: cinco pruebas y comprobación en la página con dos gastos de prueba eliminados.
+- [x] Crear las utilidades de normalización y detección de cargos fijos ausentes.
+- [x] Aplicar la normalización a las reglas de categorías aprendidas.
+- [x] Mostrar en el importador los cargos fijos mensuales no encontrados y actualizarlos al marcar o desmarcar movimientos.
+- [x] Probar las reglas concretas y verificar el aviso en una importación real.
