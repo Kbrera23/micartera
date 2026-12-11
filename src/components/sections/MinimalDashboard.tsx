@@ -8,6 +8,7 @@ import { MonthlySummaryCard } from '@/components/dashboard/MonthlySummaryCard';
 import { MonthComparison } from '@/components/dashboard/MonthComparison';
 import { CategoryDonut } from '@/components/dashboard/CategoryDonut';
 import { EditMonthlyFinances } from '@/components/dashboard/EditMonthlyFinances';
+import { NetWorthCard } from '@/components/dashboard/NetWorthCard';
 import { BankType, Expense, ExpenseFrequency, Category, MonthlySaving } from '@/hooks/useSupabaseFinances';
 
 interface MinimalDashboardProps {
@@ -101,6 +102,11 @@ export const MinimalDashboard = ({
           rent={rent}
           savingsByBank={savingsByBank}
         />
+      </div>
+
+      {/* Patrimonio en el tiempo */}
+      <div style={{ animationDelay: '135ms' }} className="animate-fade-in">
+        <NetWorthCard userBanks={userBanks} savingsByBank={savingsByBank} />
       </div>
 
       {/* Editar finanzas del mes */}
