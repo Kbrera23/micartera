@@ -18,6 +18,7 @@ export const CATEGORIES = [
   { name: 'Servicios',      icon: '💡', color: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30' },
   { name: 'Compras',        icon: '🛍️', color: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30' },
   { name: 'Ropa',           icon: '👕', color: 'bg-pink-500/20 text-pink-300 border-pink-500/30' },
+  { name: 'Ahorro',         icon: '🐷', color: 'bg-teal-500/20 text-teal-300 border-teal-500/30' },
   { name: 'Otros',          icon: '📁', color: 'bg-slate-500/20 text-slate-300 border-slate-500/30' },
 ] as const;
 
@@ -26,18 +27,23 @@ export type CategoryName = typeof CATEGORIES[number]['name'];
 export const getCategoryMeta = (name: string) =>
   CATEGORIES.find(c => c.name === name) ?? CATEGORIES[CATEGORIES.length - 1];
 
-export const CATEGORY_KEYWORDS: Record<Exclude<CategoryName, 'Otros'>, string[]> = {
-  'Alimentación':   ['mercadona', 'alimentacion', 'alimentación', 'dia, s.a', 'dia,s.a', 'uber eats', 'ubereats', 'glovo', 'just eat', 'carrefour', 'lidl', 'aldi', 'supermercado', 'panaderia', 'panadería', 'fruteria', 'frutería'],
-  'Suplementación': ['m i nutrition', 'mi nutrition', 'myprotein', 'prozis', 'suplementos', 'suplementacion', 'suplementación', 'nutricion', 'nutrición'],
-  'Transporte':     ['gasolina', 'moeve', 'repsol', 'cepsa', 'shell', 'galp', 'gasolinera', 'combustible', 'repostaje', 'taxi', 'metro', 'renfe', 'cabify', 'villargordo cab', 'bolt', 'peaje', 'autopista', 'parking', 'aparcamiento', 'itv'],
+/**
+ * Palabras clave genéricas por categoría. Se comparan SIN tildes ni mayúsculas.
+ * "Ahorro" no tiene palabras genéricas: depende de tus cuentas, así que va por
+ * regla aprendida (category_rules), no por aquí.
+ */
+export const CATEGORY_KEYWORDS: Record<Exclude<CategoryName, 'Otros' | 'Ahorro'>, string[]> = {
+  'Alimentación':   ['mercadona', 'alimentacion', 'alimentación', 'dia, s.a', 'dia,s.a', 'uber eats', 'ubereats', 'glovo', 'just eat', 'carrefour', 'lidl', 'aldi', 'supermercado', 'panaderia', 'panadería', 'fruteria', 'frutería', 'frutas', 'carnes ', 'carniceria', 'pescaderia', 'supercor', 'hipercor', 'covirán', 'coviran'],
+  'Suplementación': ['m i nutrition', 'mi nutrition', 'myprotein', 'prozis', 'suplementos', 'suplementacion', 'suplementación', 'nutricion', 'nutrición', 'hsn store', 'hsnstore'],
+  'Transporte':     ['gasolina', 'moeve', 'repsol', 'cepsa', 'shell', 'galp', 'gasolinera', 'combustible', 'repostaje', 'taxi', 'metro', 'renfe', 'cabify', 'villargordo cab', 'bolt', 'peaje', 'autopista', 'parking', 'aparcamiento', 'itv', 'plenergy', 'ballenoil', 'petroprix', 'chamartin', 'tfl travel', 'tfl.gov', 'tussam'],
   'Suscripción':    ['netflix', 'crunchyroll', 'disney', 'spotify', 'hbo', 'prime video', 'apple tv', 'apple music', 'apple.com/bill', 'youtube premium', 'streaming'],
-  'Viajes':         ['nuitee', 'booking', 'airbnb', 'hotel', 'trivago', 'expedia', 'iberia', 'ryanair', 'vueling'],
-  'Salud':          ['farmacia', 'clinica', 'clínica', 'medico', 'médico', 'hospital', 'dentista', 'salud'],
-  'Ocio':           ['acorde cafe', 'acorde café', 'cafe', 'café', 'duo barbers', 'barbers', 'barberia', 'barbería', 'peluqueria', 'peluquería', 'mcdonald', 'burger king', 'kfc', 'restaurante', 'bar ', 'cine', 'teatro', 'concierto', 'gym', 'gimnasio'],
+  'Viajes':         ['nuitee', 'booking', 'airbnb', 'hotel', 'trivago', 'expedia', 'iberia', 'ryanair', 'vueling', 'holafly', 'ukvi', 'easyjet'],
+  'Salud':          ['farmacia', 'fcia', 'clinica', 'clínica', 'medico', 'médico', 'hospital', 'dentista', 'salud'],
+  'Ocio':           ['acorde cafe', 'acorde café', 'cafe', 'café', 'caffe', 'duo barbers', 'barbers', 'barberia', 'barbería', 'peluqueria', 'peluquería', 'mcdonald', 'burger', 'kfc', 'restaurante', 'retaurante', 'pizzeria', 'pizza', 'sushi', 'napoli', 'friday', 'taberna', 'cerveceria', 'bar ', 'cine', 'yelmo', 'teatro', 'concierto', 'ticketswap', 'ticketmaster', 'karting', 'gym', 'gimnasio'],
   'Vivienda':       ['alquiler', 'hipoteca', 'arrendamientos', 'arrendamiento', 'recibo ay', 'comunidad propietarios'],
   'Servicios':      ['internet', 'movistar', 'vodafone', 'orange ', 'telefonica', 'telefónica', 'endesa', 'iberdrola', 'naturgy', 'aguas', 'canal isabel', 'cetelem', 'recibo ', ' luz ', ' gas ', ' agua '],
-  'Compras':        ['amazon', 'ebay', 'aliexpress', 'fnac', 'mediamarkt', 'leroy merlin', 'ikea', 'bricomart'],
-  'Ropa':           ['zara', 'zalando', 'shein', 'mango', 'primark', 'h&m', 'pull&bear', 'bershka', 'decathlon'],
+  'Compras':        ['amazon', 'ebay', 'aliexpress', 'fnac', 'mediamarkt', 'leroy merlin', 'ikea', 'bricomart', 'ferreteria', 'el corte ingles', 'home store', 'joyeria', 'floristeria'],
+  'Ropa':           ['zara', 'zalando', 'shein', 'mango', 'primark', 'h&m', 'pull&bear', 'pull and bear', 'pull & bear', 'bershka', 'stradivarius', 'lefties', 'springfield', 'foot locker', 'jd sports', 'sprinter', 'decathlon'],
 };
 
 /**
@@ -130,14 +136,26 @@ export const parseFechaCelda = (valor: unknown): string | null => {
   return toSafeISODate(d);
 };
 
-/** Asigna categoría automáticamente según el concepto del movimiento. */
+/** Minúsculas y sin tildes: "Farmacia Peñalver" → "farmacia penalver". */
+const sinTildes = (s: string) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/**
+ * Asigna categoría automáticamente según el concepto del movimiento.
+ *
+ * Los Bizums NO se categorizan por palabras clave: el concepto de un Bizum lo
+ * escribe quien lo envía y no dice dónde se gastó. Siguen en "Otros" salvo que
+ * tengas una regla propia (category_rules), que se aplica antes que esto.
+ */
 export const categorizarGasto = (concepto: string): { categoria: CategoryName; auto: boolean } => {
-  const raw = ` ${(concepto || '').toLowerCase()} `;
-  // Guardas específicas: "Uber Eats" gana a "Uber"
-  if (/uber\s*eats|uber-eats|ubereats/.test(raw)) return { categoria: 'Alimentación', auto: true };
+  const raw = ` ${sinTildes(concepto)} `;
+  if (/^\s*bizum\b/.test(raw)) return { categoria: 'Otros', auto: false };
+  // Guardas específicas: "Uber Eats" (también "Uber *eats") gana a "Uber"
+  if (/uber\s*\*?\s*eats|uber-eats|ubereats/.test(raw)) return { categoria: 'Alimentación', auto: true };
   if (/\buber\b/.test(raw) && !/eats/.test(raw)) return { categoria: 'Transporte', auto: true };
+  // Estaciones de servicio: "E.S. BP ...", "EESS Alcampo ..." (antes que nada, porque llevan nombres de súper)
+  if (/^\s*(e\.s\.|eess)\s/.test(raw)) return { categoria: 'Transporte', auto: true };
   for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS) as [CategoryName, string[]][]) {
-    if (kws.some(k => raw.includes(k))) return { categoria: cat, auto: true };
+    if (kws.some(k => raw.includes(sinTildes(k)))) return { categoria: cat, auto: true };
   }
   return { categoria: 'Otros', auto: false };
 };
