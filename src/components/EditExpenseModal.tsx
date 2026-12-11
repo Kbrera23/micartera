@@ -2,6 +2,10 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Save, DollarSign, Repeat } from 'lucide-react';
 import { ExpenseFrequency, BankType, Category } from '@/hooks/useSupabaseFinances';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { extraerComercio } from '@/lib/categoryRules';
 
 const normalizeCategoryName = (name: string) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-ES');
 
@@ -58,6 +62,10 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
   const [categoryId, setCategoryId] = useState<string | null>(expense.category_id ?? null);
   const [saving, setSaving] = useState(false);
   const uniqueCategories = getUniqueCategories(categories);
+  const { user } = useAuth();
+  // Aprender la categoría para próximas importaciones (opcional, desmarcado por defecto).
+  const [recordar, setRecordar] = useState(false);
+  const [comercio, setComercio] = useState(() => extraerComercio(expense.name));
 
   useEffect(() => {
     setName(expense.name);
@@ -66,6 +74,8 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
     setFrequency(expense.frequency);
     setBank(expense.bank);
     setCategoryId(expense.category_id ?? null);
+    setRecordar(false);
+    setComercio(extraerComercio(expense.name));
   }, [expense]);
 
   useEffect(() => {
@@ -78,6 +88,14 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  // Solo se ofrece si se cambia a una categoría concreta (que no sea "Otros") en un gasto no recurrente.
+  const categoriaElegida = uniqueCategories.find(c => c.id === categoryId);
+  const puedeRecordar =
+    !isRecurring &&
+    !!categoriaElegida &&
+    categoryId !== (expense.category_id ?? null) &&
+    normalizeCategoryName(categoriaElegida.name) !== 'otros';
 
   const handleSave = async () => {
     if (!name.trim()) {
@@ -99,6 +117,23 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
         bank,
         category_id: categoryId,
       });
+      if (puedeRecordar && recordar && user) {
+        const clave = comercio.trim().toUpperCase();
+        if (clave.length > 2) {
+          const { error } = await supabase
+            .from('category_rules')
+            .upsert(
+              { user_id: user.id, comercio: clave, categoria: categoriaElegida!.name },
+              { onConflict: 'user_id,comercio' }
+            );
+          if (error) {
+            console.error('Error guardando la regla', error);
+            toast.error('El gasto se guardó, pero no se pudo recordar la regla');
+          } else {
+            toast.success(`Recordado: ${clave} → ${categoriaElegida!.name}`);
+          }
+        }
+      }
       onClose();
     } catch (error) {
       console.error('Error al guardar:', error);
@@ -275,6 +310,36 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
                   </button>
                 ))}
               </div>
+            </div>
+          )}
+
+          {puedeRecordar && (
+            <div className="rounded-xl border border-border bg-secondary/40 px-3 py-2.5 text-xs space-y-2">
+              <label className="flex items-center gap-2 cursor-pointer text-foreground">
+                <input
+                  type="checkbox"
+                  checked={recordar}
+                  onChange={e => setRecordar(e.target.checked)}
+                  disabled={saving}
+                />
+                Recordar para próximas importaciones
+              </label>
+              {recordar && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <span className="shrink-0">Si el concepto contiene</span>
+                  <input
+                    type="text"
+                    value={comercio}
+                    onChange={e => setComercio(e.target.value)}
+                    className="min-w-0 flex-1 px-2 py-1 bg-secondary/70 border border-border rounded-lg text-foreground uppercase"
+                    disabled={saving}
+                  />
+                  <span className="shrink-0">→ {categoriaElegida?.name}</span>
+                </div>
+              )}
+              {recordar && comercio.trim().length <= 2 && (
+                <p className="text-amber-400">Escribe al menos 3 letras del comercio.</p>
+              )}
             </div>
           )}
 
