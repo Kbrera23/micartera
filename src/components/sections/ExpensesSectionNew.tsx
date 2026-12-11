@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ExpenseListNew } from '@/components/ExpenseListNew';
 import { ExpenseFrequency, BankType, Expense, Category } from '@/hooks/useSupabaseFinances';
 import { BankExcelImporter } from '@/components/BankExcelImporter';
+import { RecategorizeButton } from '@/components/RecategorizeButton';
 import { EditExpenseModal } from '@/components/EditExpenseModal';
 import { ExpenseFilters } from '@/components/ExpenseFilters';
 import { useExpenseFilters } from '@/hooks/useExpenseFilters';
@@ -146,6 +147,9 @@ export const ExpensesSection = ({
       {/* Importador bancario */}
       <div className="glass-card rounded-2xl p-4">
         <BankExcelImporter onImported={refetch ?? (() => {})} gastosRecurrentes={visibleRecurring} />
+        <div className="mt-3 flex justify-end">
+          <RecategorizeButton expenses={visibleOneTime} categories={categories} onDone={refetch} />
+        </div>
       </div>
 
       {/* Filtros */}
