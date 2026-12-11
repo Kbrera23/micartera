@@ -40,6 +40,7 @@ const CATEGORY_DEFAULTS: Record<string, { icon: string; color: string }> = {
   'Servicios':      { icon: '💡', color: '#eab308' },
   'Compras':        { icon: '🛍️', color: '#ec4899' },
   'Ropa':           { icon: '👕', color: '#f472b6' },
+  'Ahorro':         { icon: '🐷', color: '#14b8a6' },
   'Otros':          { icon: '📁', color: '#6b7280' },
 };
 const norm = (s: string) => s.trim().toLocaleLowerCase('es-ES');
