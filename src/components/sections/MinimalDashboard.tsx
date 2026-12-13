@@ -9,6 +9,8 @@ import { MonthComparison } from '@/components/dashboard/MonthComparison';
 import { CategoryDonut } from '@/components/dashboard/CategoryDonut';
 import { EditMonthlyFinances } from '@/components/dashboard/EditMonthlyFinances';
 import { NetWorthCard } from '@/components/dashboard/NetWorthCard';
+import { useNavigate } from 'react-router-dom';
+import { FileText } from 'lucide-react';
 import { BankType, Expense, ExpenseFrequency, Category, MonthlySaving } from '@/hooks/useSupabaseFinances';
 
 interface MinimalDashboardProps {
@@ -67,13 +69,24 @@ export const MinimalDashboard = ({
   refetch,
 }: MinimalDashboardProps) => {
   const hasRevolut = userBanks.some(b => b.bank === 'revolut');
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="animate-fade-in" style={{ animationDelay: '0ms' }}>
-        <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Resumen financiero</p>
+      <div className="animate-fade-in flex items-start justify-between gap-3" style={{ animationDelay: '0ms' }}>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Resumen financiero</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/informe')}
+          className="flex items-center gap-2 h-9 px-3 rounded-xl border border-border text-sm text-foreground hover:bg-muted/50 transition-colors"
+        >
+          <FileText className="w-4 h-4 text-primary" />
+          Informe mensual
+        </button>
       </div>
 
       {/* Monthly Summary */}
