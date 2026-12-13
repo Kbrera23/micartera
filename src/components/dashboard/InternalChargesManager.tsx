@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 /**
- * Gestor de cargos internos (Netflix, Digi, entrenador…) desde la app, sin SQL.
+ * Gestor de cargos internos (cargos que se pagan desde otras cuentas) desde la app, sin SQL.
  * Permite listar, añadir, editar, activar/desactivar y borrar las filas de
  * `internal_charges`. Tras cualquier cambio llama a refetch() para refrescar
  * el dashboard (saldos y avisos).
@@ -145,7 +145,7 @@ export const InternalChargesManager = ({ refetch }: Props) => {
           </div>
           <div className="text-left">
             <h2 className="text-base font-semibold">Cargos fijos</h2>
-            <p className="text-xs text-muted-foreground">Netflix, entrenador y otros cargos de tus cuentas</p>
+            <p className="text-xs text-muted-foreground">Cargos que se pagan desde tus otras cuentas</p>
           </div>
         </div>
         {open ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
