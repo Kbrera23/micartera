@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { TrendingUp, TrendingDown, Minus, BarChart3 } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import type { Expense, Category } from '@/hooks/useSupabaseFinances';
@@ -112,16 +112,15 @@ export const MonthComparison = ({ expenses, categories }: Props) => {
   const showAnterior = base === 'anterior' || base === 'ambas';
 
   return (
-    <div className="glass-card rounded-2xl p-4 space-y-4">
+    <div className="glass-card rounded-xl p-5 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <BarChart3 className="w-4 h-4 text-primary" />
           {mesLabel ? `Cómo fue ${mesLabel}` : 'Cómo va el mes'}
         </div>
         <select
           value={base}
           onChange={e => setBase(e.target.value as Base)}
-          className="h-8 rounded-lg text-xs px-2 bg-transparent border border-white/10 text-muted-foreground"
+          className="h-8 rounded-lg text-xs px-2 bg-transparent border border-border text-muted-foreground"
         >
           <option value="media">vs tu media</option>
           <option value="anterior">vs mes anterior</option>
@@ -133,7 +132,7 @@ export const MonthComparison = ({ expenses, categories }: Props) => {
       <div className="flex items-end justify-between flex-wrap gap-2">
         <div>
           <p className="text-xs text-muted-foreground">Gastado en {mesLabel || 'el mes'}</p>
-          <p className="text-2xl font-bold text-foreground">{formatCurrency(data.total.actual)}</p>
+          <p className="text-2xl font-semibold text-foreground">{formatCurrency(data.total.actual)}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
           {showMedia && <Delta actual={data.total.actual} referencia={data.total.media} label="vs media" />}
@@ -143,7 +142,7 @@ export const MonthComparison = ({ expenses, categories }: Props) => {
 
       {/* Por categorías */}
       {data.cats.length > 0 && (
-        <div className="divide-y divide-white/5 pt-1">
+        <div className="divide-y divide-border pt-1">
           {data.cats.map(c => (
             <div key={c.nombre} className="flex items-center justify-between py-2 gap-3">
               <div className="min-w-0">

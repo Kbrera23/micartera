@@ -1,4 +1,4 @@
-import { formatCurrency, formatCurrencyCompact } from '@/lib/currency';
+import { formatCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { BankType } from '@/hooks/useSupabaseFinances';
 import { Info } from 'lucide-react';
@@ -21,14 +21,13 @@ interface MinimalBankCardsProps {
   savingsByBank?: Record<string, number>;
 }
 
-// SVGs inline para cada banco — sin dependencia de URLs externas
-const BANK_TEXT_COLOR: Record<BankType, string> = {
-  santander: 'white',
-  lacaixa: 'white',
-  ing: 'white',
-  revolut: '#0a0a0a',
-  bbva: 'white',
-  traderepublic: '#ffffff',
+const BANK_NAME: Record<BankType, string> = {
+  santander: 'Santander',
+  lacaixa: 'CaixaBank',
+  ing: 'ING',
+  revolut: 'Revolut',
+  bbva: 'BBVA',
+  traderepublic: 'Trade Republic',
 };
 
 // Interés anual de las cuentas remuneradas (0,03 = 3% anual).
@@ -37,50 +36,13 @@ const BANK_ANNUAL_INTEREST: Partial<Record<BankType, number>> = {
   traderepublic: 0.03, // 3% anual
 };
 
-export const BankLogo = ({ bankId }: { bankId: BankType }) => {
-  const color = BANK_TEXT_COLOR[bankId];
-  switch (bankId) {
-    case 'santander':
-      return (
-        <svg viewBox="0 0 130 26" className="h-5 w-auto">
-          <text x="0" y="20" fontSize="18" fontWeight="700" fontFamily="Arial, sans-serif" fill={color}>Santander</text>
-        </svg>
-      );
-    case 'lacaixa':
-      return (
-        <svg viewBox="0 0 110 26" className="h-5 w-auto">
-          <text x="0" y="20" fontSize="18" fontWeight="700" fontFamily="Arial, sans-serif" fill={color}>CaixaBank</text>
-        </svg>
-      );
-    case 'ing':
-      return (
-        <svg viewBox="0 0 52 26" className="h-5 w-auto">
-          <rect width="52" height="26" rx="4" fill={color} opacity="0.2"/>
-          <text x="6" y="19" fontSize="16" fontWeight="900" fontFamily="Arial, sans-serif" fill={color}>ING</text>
-        </svg>
-      );
-    case 'revolut':
-      return (
-        <svg viewBox="0 0 90 26" className="h-5 w-auto">
-          <text x="0" y="20" fontSize="18" fontWeight="700" fontFamily="Arial, sans-serif" fill={color}>Revolut</text>
-        </svg>
-      );
-    case 'bbva':
-      return (
-        <svg viewBox="0 0 65 26" className="h-5 w-auto">
-          <text x="0" y="20" fontSize="18" fontWeight="900" fontFamily="Arial, sans-serif" fill={color}>BBVA</text>
-        </svg>
-      );
-    case 'traderepublic':
-      return (
-        <svg viewBox="0 0 135 26" className="h-5 w-auto">
-          <text x="0" y="20" fontSize="17" fontWeight="700" fontFamily="Arial, sans-serif" fill={color}>Trade Republic</text>
-        </svg>
-      );
-    default:
-      return null;
-  }
-};
+/** Punto de color apagado del banco + nombre. */
+export const BankLogo = ({ bankId }: { bankId: BankType }) => (
+  <span className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
+    <span className="h-2 w-2 rounded-full" style={{ background: `hsl(var(--${bankId}))` }} aria-hidden />
+    {BANK_NAME[bankId] ?? bankId}
+  </span>
+);
 
 export const MinimalBankCards = ({
   userBanks,
@@ -102,7 +64,7 @@ export const MinimalBankCards = ({
 
   const allBanks: BankData[] = [
     { id: 'santander', name: 'Santander', amount: withSavings('santander'), bgColor: 'bg-santander' },
-    { id: 'lacaixa', name: 'La Caixa', amount: withSavings('lacaixa'), bgColor: 'bg-lacaixa' },
+    { id: 'lacaixa', name: 'CaixaBank', amount: withSavings('lacaixa'), bgColor: 'bg-lacaixa' },
     { id: 'ing', name: 'ING', amount: withSavings('ing'), bgColor: 'bg-ing' },
     { id: 'revolut', name: 'Revolut', amount: withSavings('revolut'), bgColor: 'bg-revolut' },
     { id: 'bbva', name: 'BBVA', amount: withSavings('bbva'), bgColor: 'bg-bbva' },
@@ -114,60 +76,59 @@ export const MinimalBankCards = ({
 
   if (activeBanks.length === 0) return null;
 
+  const total = activeBanks.reduce((acc, b) => acc + b.amount, 0);
+
   return (
     <TooltipProvider delayDuration={100}>
-    <div className="flex gap-3 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 scrollbar-hide">
-      {activeBanks.map((bank, idx) => (
-        <div
-          key={bank.id}
-          className={cn(
-            'flex-shrink-0 rounded-2xl min-w-[150px] p-4 transition-all duration-300 ease-out',
-            'shadow-[0_8px_24px_-8px_hsl(200_45%_4%/0.6),0_2px_8px_-2px_hsl(200_45%_4%/0.4)]',
-            'hover:scale-[1.04] hover:-translate-y-1',
-            'hover:shadow-[0_20px_40px_-12px_hsl(200_45%_4%/0.7),0_8px_16px_-4px_hsl(186_100%_50%/0.15)]',
-            'animate-fade-in',
-            bank.bgColor
-          )}
-          style={{ animationDelay: `${idx * 60}ms` }}
-        >
-          <div className="mb-3 h-6 flex items-center">
-            <BankLogo bankId={bank.id} />
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button type="button"
-                  className={cn('ml-auto opacity-60 hover:opacity-100 transition-opacity',
-                    bank.id === 'revolut' ? 'text-gray-900' : 'text-white')}
-                  aria-label={`Qué es el saldo de ${bank.name}`}>
-                  <Info className="w-3.5 h-3.5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-[240px] text-xs leading-snug">
-                Saldo real en tu cuenta de {bank.name}: el dinero que tienes ahí ahora. No es tu presupuesto del mes (eso es el "Dinero Libre").
-              </TooltipContent>
-            </Tooltip>
-          </div>
-          <p className={cn(
-            'text-xl font-bold font-mono tracking-tight',
-            bank.id === 'revolut' ? 'text-gray-900' : 'text-white',
-            bank.amount < 0 && 'text-red-400'
-          )}>
-            {formatCurrencyCompact(bank.amount)}
-          </p>
-          {(() => {
-            const annual = BANK_ANNUAL_INTEREST[bank.id];
-            if (!annual || bank.amount <= 0) return null;
-            return (
-              <p className={cn(
-                'mt-1 text-xs font-mono',
-                bank.id === 'revolut' ? 'text-gray-700' : 'text-white/60'
-              )}>
-                ~{formatCurrency((bank.amount * annual) / 12)}/mes de interés
-              </p>
-            );
-          })()}
+      <div className="glass-card rounded-xl">
+        <div className="flex items-baseline justify-between px-5 pt-5 pb-3">
+          <h3 className="text-sm font-medium text-foreground">Cuentas</h3>
+          <span className="text-xs text-muted-foreground">Saldo actual</span>
         </div>
-      ))}
-    </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-border">
+          {activeBanks.map((bank, idx) => {
+            const annual = BANK_ANNUAL_INTEREST[bank.id];
+            return (
+              <div
+                key={bank.id}
+                className={cn(
+                  'p-5 border-border',
+                  idx % 2 === 1 && 'border-l',
+                  idx >= 2 && 'border-t lg:border-t-0',
+                  idx > 0 && 'lg:border-l'
+                )}
+              >
+                <div className="flex items-center gap-1.5">
+                  <BankLogo bankId={bank.id} />
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" className="ml-auto text-muted-foreground/60 hover:text-foreground transition-colors"
+                        aria-label={`Qué es el saldo de ${bank.name}`}>
+                        <Info className="w-3.5 h-3.5" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-[240px] text-xs leading-snug">
+                      Saldo real en tu cuenta de {bank.name}: el dinero que tienes ahí ahora. No es tu presupuesto del mes (eso es el "Dinero libre").
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+                <p className={cn('mt-3 text-xl font-semibold font-mono tracking-tight', bank.amount < 0 ? 'text-expense' : 'text-foreground')}>
+                  {formatCurrency(bank.amount)}
+                </p>
+                {annual && bank.amount > 0 ? (
+                  <p className="mt-1 text-xs text-muted-foreground font-mono">
+                    ~{formatCurrency((bank.amount * annual) / 12)}/mes de interés
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+        <div className="flex items-baseline justify-between px-5 py-3 border-t border-border text-sm">
+          <span className="text-muted-foreground">Total en cuentas</span>
+          <span className="font-semibold text-foreground font-mono">{formatCurrency(total)}</span>
+        </div>
+      </div>
     </TooltipProvider>
   );
 };

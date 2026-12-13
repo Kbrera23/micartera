@@ -9,7 +9,7 @@ import { RecategorizeButton } from '@/components/RecategorizeButton';
 import { EditExpenseModal } from '@/components/EditExpenseModal';
 import { ExpenseFilters } from '@/components/ExpenseFilters';
 import { useExpenseFilters } from '@/hooks/useExpenseFilters';
-import { formatCurrencyCompact } from '@/lib/currency';
+import { formatCurrency, formatCurrencyCompact } from '@/lib/currency';
 
 interface ExpensesSectionProps {
   recurringExpenses: Expense[];
@@ -101,51 +101,35 @@ export const ExpensesSection = ({
   const totalLabel = mesActivo === 'todos' ? 'Total (todos los meses)' : `Total ${monthLabel(mesActivo)}`;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-5">
 
       {/* Header */}
-      <div className="glass-card-elevated rounded-2xl p-5 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-expense/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <div className="p-1.5 rounded-lg bg-expense/10 border border-expense/20">
-                <Receipt className="w-4 h-4 text-expense" />
-              </div>
-              <h1 className="text-2xl font-bold text-foreground">Gastos</h1>
-            </div>
-            <p className="text-sm text-muted-foreground ml-8">
-              {totalLabel}: <span className="text-foreground font-semibold">{formatCurrencyCompact(totalGastos)}</span>
-            </p>
-          </div>
-          {availableMonths.length > 0 && (
-            <select
-              value={mesActivo}
-              onChange={e => setMes(e.target.value)}
-              className="h-9 rounded-xl text-sm px-3 bg-transparent border border-white/10 text-foreground self-start"
-              aria-label="Mes"
-            >
-              {availableMonths.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
-              <option value="todos">Todos los meses</option>
-            </select>
-          )}
-          {/* Resumen rápido */}
-          <div className="hidden sm:flex gap-4 text-right">
-            <div>
-              <p className="text-xs text-muted-foreground">Recurrentes</p>
-              <p className="text-sm font-bold text-primary">{formatCurrencyCompact(totalRecurring)}</p>
-            </div>
-            <div className="w-px bg-border/50" />
-            <div>
-              <p className="text-xs text-muted-foreground">Únicos</p>
-              <p className="text-sm font-bold text-foreground">{formatCurrencyCompact(totalOneTime)}</p>
-            </div>
-          </div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Gastos</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {totalLabel}: <span className="text-foreground font-medium font-mono">{formatCurrency(totalGastos)}</span>
+            <span className="hidden sm:inline">
+              {' · '}Recurrentes <span className="text-foreground font-mono">{formatCurrency(totalRecurring)}</span>
+              {' · '}Únicos <span className="text-foreground font-mono">{formatCurrency(totalOneTime)}</span>
+            </span>
+          </p>
         </div>
+        {availableMonths.length > 0 && (
+          <select
+            value={mesActivo}
+            onChange={e => setMes(e.target.value)}
+            className="h-9 rounded-md text-sm px-3 bg-card border border-border text-foreground"
+            aria-label="Mes"
+          >
+            {availableMonths.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
+            <option value="todos">Todos los meses</option>
+          </select>
+        )}
       </div>
 
       {/* Importador bancario */}
-      <div className="glass-card rounded-2xl p-4">
+      <div className="glass-card rounded-xl p-5">
         <BankExcelImporter onImported={refetch ?? (() => {})} gastosRecurrentes={visibleRecurring} />
         <div className="mt-3 flex justify-end">
           <RecategorizeButton expenses={visibleOneTime} categories={categories} onDone={refetch} />
@@ -163,7 +147,7 @@ export const ExpensesSection = ({
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Formulario */}
         <div className="lg:col-span-1">
-          <div className="glass-card rounded-2xl p-4 sticky top-4">
+          <div className="glass-card rounded-xl p-5 sticky top-4">
             <Button
               type="button"
               variant="ghost"
@@ -172,8 +156,8 @@ export const ExpensesSection = ({
               aria-controls="add-expense-form"
               onClick={() => setShowForm(previous => !previous)}
             >
-              <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
-                <Plus className="w-4 h-4 text-primary" />
+              <div className="p-1.5 rounded-lg bg-muted">
+                <Plus className="w-4 h-4 text-muted-foreground" />
               </div>
               <span className="font-semibold text-foreground">Añadir Gasto</span>
             </Button>
@@ -188,8 +172,8 @@ export const ExpensesSection = ({
         {/* Listas */}
         <div className="lg:col-span-2 space-y-4">
           {filteredCount === 0 ? (
-            <div className="glass-card rounded-2xl py-14 text-center">
-              <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-muted/50 flex items-center justify-center">
+            <div className="glass-card rounded-xl py-14 text-center">
+              <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-muted/50 flex items-center justify-center">
                 <RefreshCw className="w-7 h-7 text-muted-foreground/50" />
               </div>
               <p className="text-lg font-medium text-foreground">No se encontraron gastos</p>

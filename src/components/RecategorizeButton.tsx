@@ -198,7 +198,7 @@ export const RecategorizeButton = ({ expenses, categories, onDone }: Props) => {
                     <td className="px-3 py-2 whitespace-nowrap">
                       {getCategoryMeta(p.nueva).icon} {p.nueva}
                       {p.origen === 'regla' && <span className="ml-1 text-[10px] text-primary">(tu regla)</span>}
-                      {p.origen === 'bizum' && <span className="ml-1 text-[10px] text-amber-400">(Bizum, revísalo)</span>}
+                      {p.origen === 'bizum' && <span className="ml-1 text-[10px] text-amber-700">(Bizum, revísalo)</span>}
                     </td>
                   </tr>
                 ))}

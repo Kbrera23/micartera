@@ -1,12 +1,10 @@
 import { useMemo } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { PieChart as PieIcon } from 'lucide-react';
 import { formatCurrency } from '@/lib/currency';
 import type { Expense, Category } from '@/hooks/useSupabaseFinances';
 
 /**
- * Gasto por categoría del último mes con datos, como donut.
- * Usa el color de cada categoría. Al lado, lista compacta con importe y %.
+ * Gasto por categoría del último mes con datos: lista con barras finas
+ * (monocromo), importe y % del total. Más de 7 categorías → «Resto».
  */
 
 interface Props {
@@ -65,57 +63,40 @@ export const CategoryDonut = ({ expenses, categories }: Props) => {
 
   if (data.length === 0) return null;
 
+  const MAX = 7;
+  const top = data.slice(0, MAX);
+  const resto = data.slice(MAX).reduce((acc, d) => acc + d.value, 0);
+  const filas = resto > 0 ? [...top, { name: 'Resto', color: '', value: resto }] : top;
+  const max = Math.max(...filas.map(f => f.value), 1);
+
   return (
-    <div className="glass-card rounded-2xl p-4 space-y-3">
-      <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-        <PieIcon className="w-4 h-4 text-primary" />
-        Gasto por categoría{mesLabel ? ` · ${mesLabel}` : ''}
+    <div className="glass-card rounded-xl p-5">
+      <div className="flex items-baseline justify-between gap-3 mb-4">
+        <h3 className="text-sm font-medium text-foreground">Gasto por categoría</h3>
+        <span className="text-xs text-muted-foreground">{mesLabel}</span>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center gap-4">
-        {/* Donut */}
-        <div className="relative w-[180px] h-[180px] shrink-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={data}
-                dataKey="value"
-                nameKey="name"
-                innerRadius={58}
-                outerRadius={85}
-                paddingAngle={1}
-                stroke="none"
-              >
-                {data.map((d, i) => <Cell key={i} fill={d.color} />)}
-              </Pie>
-              <Tooltip
-                formatter={(v: number) => formatCurrency(v)}
-                contentStyle={{ background: 'hsl(200 40% 11%)', border: '1px solid hsl(186 60% 50% / 0.2)', borderRadius: 12, fontSize: 12 }}
-                itemStyle={{ color: '#fff' }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
-          {/* Total en el centro */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-[10px] text-muted-foreground">Total</span>
-            <span className="text-base font-bold text-foreground">{formatCurrency(total)}</span>
-          </div>
-        </div>
-
-        {/* Leyenda / lista */}
-        <div className="flex-1 w-full space-y-1.5">
-          {data.slice(0, 7).map((d, i) => {
-            const pct = total > 0 ? (d.value / total) * 100 : 0;
-            return (
-              <div key={i} className="flex items-center gap-2 text-sm">
-                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.color }} />
+      <div className="space-y-3">
+        {filas.map((d, i) => {
+          const pct = total > 0 ? (d.value / total) * 100 : 0;
+          return (
+            <div key={i}>
+              <div className="flex items-baseline gap-2 text-sm">
                 <span className="text-foreground truncate flex-1">{d.name}</span>
-                <span className="text-muted-foreground tabular-nums">{formatCurrency(d.value)}</span>
-                <span className="text-muted-foreground/60 text-xs w-10 text-right tabular-nums">{pct.toFixed(0)}%</span>
+                <span className="text-foreground font-mono">{formatCurrency(d.value)}</span>
+                <span className="text-muted-foreground text-xs w-9 text-right tabular">{pct.toFixed(0)}%</span>
               </div>
-            );
-          })}
-        </div>
+              <div className="mt-1.5 h-1 rounded-full bg-muted overflow-hidden">
+                <div className="h-full rounded-full bg-foreground/80" style={{ width: `${(d.value / max) * 100}%` }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 pt-4 border-t border-border flex items-baseline justify-between text-sm">
+        <span className="text-muted-foreground">Total</span>
+        <span className="font-semibold text-foreground font-mono">{formatCurrency(total)}</span>
       </div>
     </div>
   );

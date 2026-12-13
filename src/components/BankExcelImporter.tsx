@@ -632,7 +632,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
       <Button
         variant="outline"
         className="w-full h-11 rounded-xl font-medium gap-2 border-primary/20 hover:border-primary/40 hover:bg-primary/5 transition-all"
-        style={{ background: 'hsl(186 30% 14%)', color: 'hsl(186 100% 65%)' }}
+        style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))' }}
         onClick={() => setOpen(true)}
       >
         <Upload className="w-4 h-4" />
@@ -641,12 +641,12 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
 
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent
-          className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col p-0 border-0 rounded-2xl"
-          style={{ background: 'hsl(200 40% 11%)', border: '1px solid hsl(186 60% 50% / 0.12)' }}
+          className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col p-0 border-0 rounded-xl"
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
         >
-          <DialogHeader className="px-6 pt-6 pb-3 border-b" style={{ borderColor: 'hsl(200 30% 18%)' }}>
+          <DialogHeader className="px-6 pt-6 pb-3 border-b" style={{ borderColor: 'hsl(var(--border))' }}>
             <DialogTitle className="text-xl text-foreground flex items-center gap-3">
-              <div className="p-2 rounded-xl" style={{ background: 'hsl(186 30% 16%)', border: '1px solid hsl(186 100% 50% / 0.20)' }}>
+              <div className="p-2 rounded-xl" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
                 <FileSpreadsheet className="w-5 h-5 text-primary" />
               </div>
               Importar Movimientos Bancarios
@@ -670,10 +670,10 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                     ? 'border-primary bg-primary/5'
                     : 'hover:border-primary/50 hover:bg-primary/3'
                 )}
-                style={{ borderColor: dragActive ? 'hsl(186 100% 50%)' : 'hsl(200 30% 22%)' }}
+                style={{ borderColor: dragActive ? 'hsl(var(--foreground))' : 'hsl(var(--border))' }}
               >
-                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center"
-                  style={{ background: 'hsl(186 30% 16%)', border: '1px solid hsl(186 100% 50% / 0.15)' }}>
+                <div className="w-14 h-14 mx-auto mb-4 rounded-xl flex items-center justify-center"
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
                   <Upload className="w-7 h-7 text-primary" />
                 </div>
                 <p className="text-foreground font-medium">
@@ -687,7 +687,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
 
             {file && !movimientos.length && (
               <div className="flex gap-2">
-                <Button className="flex-1 h-11 rounded-xl shadow-lg shadow-primary/20" onClick={handleProcess} disabled={processing}>
+                <Button className="flex-1 h-11 rounded-xl" onClick={handleProcess} disabled={processing}>
                   {processing ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Procesando...</> : <><FileSpreadsheet className="w-4 h-4 mr-2" />Procesar archivo</>}
                 </Button>
                 <Button variant="outline" className="rounded-xl" onClick={reset}><X className="w-4 h-4" /></Button>
@@ -698,7 +698,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
             {movimientos.length > 0 && (
               <div className="space-y-4">
                 <div className="flex flex-col gap-2 px-4 py-3 rounded-xl"
-                  style={{ background: 'hsl(200 35% 15%)', border: '1px solid hsl(200 30% 20%)' }}>
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">
                       <span className="font-semibold text-foreground">{incluidos.length}</span> de {movimientos.length - ingresosDetectados - transferenciasDetectadas} gastos seleccionados
@@ -710,21 +710,21 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                   {duplicadosCount > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('duplicados')}
-                      className={cn('text-left text-xs text-amber-400 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-amber-400/10',
-                        filtro === 'duplicados' && 'underline underline-offset-4 bg-amber-400/10')}>
+                      className={cn('text-left text-xs text-amber-700 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-amber-50',
+                        filtro === 'duplicados' && 'underline underline-offset-4 bg-amber-50')}>
                       ⚠ {duplicadosCount} {duplicadosCount === 1 ? 'movimiento ya existe' : 'movimientos ya existen'} — desmarcados, revísalos antes de confirmar.
                     </button>
                   )}
                   {fijosCount > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('fijos')}
-                      className={cn('text-left text-xs text-muted-foreground cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-white/5',
-                        filtro === 'fijos' && 'underline underline-offset-4 bg-white/5')}>
+                      className={cn('text-left text-xs text-muted-foreground cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-muted',
+                        filtro === 'fijos' && 'underline underline-offset-4 bg-muted')}>
                       🔁 {fijosCount} {fijosCount === 1 ? 'gasto fijo detectado' : 'gastos fijos detectados'} — fuera del recuento porque ya están contados.
                     </button>
                   )}
                   {cargosNoEncontrados.length > 0 && (
-                    <div className="text-left text-xs text-amber-400 -mx-2 px-2 py-1 rounded-lg bg-amber-400/5 space-y-1">
+                    <div className="text-left text-xs text-amber-700 -mx-2 px-2 py-1 rounded-lg bg-amber-50 space-y-1">
                       <p>
                         ⚠ {cargosNoEncontrados.length === 1
                           ? 'Un gasto fijo no aparece en este extracto:'
@@ -737,7 +737,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                           </li>
                         ))}
                       </ul>
-                      <p className="text-amber-400/70">
+                      <p className="text-amber-700/80">
                         Puede que se haya cobrado con otro concepto. Si lo ves en la lista, pulsa «Marcar como gasto fijo» en ese movimiento y el aviso desaparece (si el importe coincide).
                       </p>
                     </div>
@@ -745,24 +745,24 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                   {sinFecha > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('sinfecha')}
-                      className={cn('text-left text-xs text-amber-400 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-amber-400/10',
-                        filtro === 'sinfecha' && 'underline underline-offset-4 bg-amber-400/10')}>
+                      className={cn('text-left text-xs text-amber-700 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-amber-50',
+                        filtro === 'sinfecha' && 'underline underline-offset-4 bg-amber-50')}>
                       ⚠ {sinFecha} {sinFecha === 1 ? 'movimiento sin fecha' : 'movimientos sin fecha'} — se registrarán con la fecha de hoy.
                     </button>
                   )}
                   {ingresosDetectados > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('ingresos')}
-                      className={cn('text-left text-xs text-emerald-400 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-emerald-400/10',
-                        filtro === 'ingresos' && 'underline underline-offset-4 bg-emerald-400/10')}>
+                      className={cn('text-left text-xs text-income cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-income-light',
+                        filtro === 'ingresos' && 'underline underline-offset-4 bg-income-light')}>
                       + {ingresosDetectados} {ingresosDetectados === 1 ? 'ingreso detectado' : 'ingresos detectados'} ({ingresosIncluidos.length} seleccionados, +{formatCurrency(ingresosIncluidos.reduce((s, m) => s + m.importe, 0))})
                     </button>
                   )}
                   {transferenciasDetectadas > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('transferencias')}
-                      className={cn('text-left text-xs text-sky-400 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-sky-400/10',
-                        filtro === 'transferencias' && 'underline underline-offset-4 bg-sky-400/10')}>
+                      className={cn('text-left text-xs text-foreground cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-muted',
+                        filtro === 'transferencias' && 'underline underline-offset-4 bg-muted')}>
                       ↔ {transferenciasDetectadas} {transferenciasDetectadas === 1 ? 'transferencia interna detectada' : 'transferencias internas detectadas'} ({transferenciasIncluidas.length} seleccionadas, {formatCurrency(transferenciasIncluidas.reduce((s, m) => s + m.importe, 0))}) — salen del Dinero Libre, no cuentan como gasto.
                     </button>
                   )}
@@ -777,10 +777,10 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                 </div>
 
 
-                <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(200 30% 18%)' }}>
+                <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
                   <div className="max-h-[45vh] overflow-y-auto">
                     <table className="w-full text-sm">
-                      <thead className="sticky top-0 z-10" style={{ background: 'hsl(200 40% 13%)' }}>
+                      <thead className="sticky top-0 z-10" style={{ background: 'hsl(var(--card))' }}>
                         <tr className="text-left text-muted-foreground">
                           <th className="px-3 py-3 font-medium w-10"></th>
                           <th className="px-4 py-3 font-medium">Concepto</th>
@@ -793,16 +793,16 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                       <tbody>
                         {movimientosVisibles.map((m, i) => {
                           const meta = getCategoryMeta(m.categoria);
-                          const baseBg = i % 2 === 0 ? 'hsl(200 40% 11%)' : 'hsl(200 35% 13%)';
+                          const baseBg = i % 2 === 0 ? 'hsl(var(--card))' : 'hsl(var(--muted) / 0.5)';
                           return (
                             <tr key={m.id}
                               className={cn(
-                                'border-t transition-colors hover:bg-white/3',
-                                m.duplicado && 'bg-amber-500/10',
+                                'border-t transition-colors hover:bg-muted',
+                                m.duplicado && 'bg-amber-50',
                                 m.esFijo && 'opacity-50',
                                 !m.incluir && !m.esFijo && 'opacity-60'
                               )}
-                              style={{ borderColor: 'hsl(200 30% 17%)', background: m.duplicado ? undefined : baseBg }}>
+                              style={{ borderColor: 'hsl(var(--border))', background: m.duplicado ? undefined : baseBg }}>
                               <td className="px-3 py-3">
                                 <Checkbox
                                   checked={m.incluir}
@@ -814,7 +814,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                                 <div className="flex items-center gap-2">
                                   <span className="truncate">{m.concepto}</span>
                                   {m.duplicado && (
-                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500/40 text-amber-400 bg-amber-500/10 shrink-0">
+                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-200 text-amber-700 bg-amber-50 shrink-0">
                                       Ya existe
                                     </Badge>
                                   )}
@@ -824,7 +824,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                                     </Badge>
                                   )}
                                   {m.esTransferencia && (
-                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-sky-500/40 text-sky-400 bg-sky-500/10 shrink-0">
+                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-border text-foreground bg-muted shrink-0">
                                       ↔ Transferencia
                                     </Badge>
                                   )}
@@ -839,20 +839,20 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                                 )}
                               </td>
 
-                              <td className={cn('px-4 py-3 font-mono whitespace-nowrap', m.fecha ? 'text-muted-foreground' : 'text-amber-400')}>
+                              <td className={cn('px-4 py-3 font-mono whitespace-nowrap', m.fecha ? 'text-muted-foreground' : 'text-amber-700')}>
                                 {m.fecha ? formatFechaES(m.fecha) : 'Sin fecha'}
                               </td>
 
-                              <td className={cn('px-4 py-3 text-right font-mono', m.esIngreso ? 'text-emerald-400' : 'text-foreground')}>
+                              <td className={cn('px-4 py-3 text-right font-mono', m.esIngreso ? 'text-income' : 'text-foreground')}>
                                 {m.esIngreso ? '+' : ''}{formatCurrency(m.importe)}
                               </td>
                               <td className="px-4 py-3">
                                 {m.esTransferencia ? (
-                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-sky-500/40 text-sky-400 bg-sky-500/10 capitalize">
+                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border text-foreground bg-muted capitalize">
                                     → {m.transferBanco || 'otra cuenta'}
                                   </Badge>
                                 ) : m.esIngreso ? (
-                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-emerald-500/40 text-emerald-400 bg-emerald-500/10">
+                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-income/25 text-income bg-income-light">
                                     {m.tipo === 'nomina' ? 'Nómina' : 'Ingreso'}
                                   </Badge>
                                 ) : (
@@ -864,7 +864,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                                       </span>
                                     </SelectValue>
                                   </SelectTrigger>
-                                  <SelectContent style={{ background: 'hsl(200 40% 13%)', borderColor: 'hsl(200 30% 20%)' }}>
+                                  <SelectContent style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--border))' }}>
                                     {CATEGORIES.map(c => (
                                       <SelectItem key={c.name} value={c.name}>
                                         <span className="flex items-center gap-2"><span>{c.icon}</span><span>{c.name}</span></span>
@@ -888,7 +888,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                   </div>
                 </div>
 
-                <Button size="lg" className="w-full h-12 rounded-xl text-base font-semibold shadow-xl shadow-income/20"
+                <Button size="lg" className="w-full h-12 rounded-xl text-base font-semibold"
                   style={{ background: 'linear-gradient(135deg, hsl(158 64% 42%), hsl(158 64% 32%))', color: 'white' }}
                   onClick={handleConfirmar} disabled={saving || (!incluidos.length && !ingresosIncluidos.length && !transferenciasIncluidas.length)}>
                   {saving

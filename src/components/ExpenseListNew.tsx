@@ -40,7 +40,7 @@ interface ExpenseListProps {
 const FrequencyBadge = ({ frequency }: { frequency: ExpenseFrequency }) => {
   const config: Record<ExpenseFrequency, { label: string; className: string }> = {
     monthly: { label: 'Mensual', className: 'bg-recurring/20 text-recurring border-recurring/30' },
-    quarterly: { label: 'Trimestral', className: 'bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400' },
+    quarterly: { label: 'Trimestral', className: 'bg-orange-100 text-orange-700 border-orange-200 dark:bg-orange-900/30 dark:text-amber-700' },
     annual: { label: 'Anual', className: 'bg-goal/20 text-goal border-goal/30' }
   };
 
@@ -90,7 +90,7 @@ export const ExpenseListNew = ({
   };
 
   return (
-    <Card className="glass-card rounded-2xl">
+    <Card className="glass-card rounded-xl">
       <CardHeader className={cn('p-3', open && 'pb-3')}>
         <Button
           type="button"
@@ -102,19 +102,19 @@ export const ExpenseListNew = ({
         >
           <span className="flex min-w-0 items-center gap-2 text-lg font-medium">
             {isRecurring ? (
-              <span className="shrink-0 p-2 rounded-xl bg-recurring-light">
+              <span className="shrink-0 p-2 rounded-lg bg-muted">
                 <Repeat className="h-5 w-5 text-recurring" />
               </span>
             ) : (
-              <span className="shrink-0 p-2 rounded-xl bg-expense-light">
-                <Calendar className="h-5 w-5 text-expense" />
+              <span className="shrink-0 p-2 rounded-lg bg-muted">
+                <Calendar className="h-5 w-5 text-muted-foreground" />
               </span>
             )}
             <span>{title} · {expenses.length}</span>
           </span>
           <span className="flex shrink-0 items-center gap-2">
             <span className={cn(
-              'text-lg font-bold whitespace-nowrap',
+              'text-lg font-semibold whitespace-nowrap',
               isRecurring ? 'text-recurring' : 'text-expense'
             )}>
               {formatCurrencyCompact(total)}

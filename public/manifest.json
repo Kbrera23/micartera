@@ -4,8 +4,8 @@
   "description": "Gestiona tus finanzas de forma inteligente",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#16a34a",
+  "background_color": "#FAFAF9",
+  "theme_color": "#FAFAF9",
   "orientation": "portrait-primary",
   "icons": [
     {

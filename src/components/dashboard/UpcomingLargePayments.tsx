@@ -118,11 +118,11 @@ export const UpcomingLargePayments = ({ recurringExpenses, onAddExpense, refetch
   };
 
   return (
-    <Card className="border-none shadow-md rounded-2xl">
+    <Card className="border border-border shadow-none rounded-xl">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base font-semibold">
-          <div className="p-2 rounded-xl bg-primary/10">
-            <Calendar className="w-4 h-4 text-primary" />
+          <div className="p-2 rounded-lg bg-muted">
+            <Calendar className="w-4 h-4 text-muted-foreground" />
           </div>
           Próximos Pagos Grandes
         </CardTitle>
@@ -151,7 +151,7 @@ export const UpcomingLargePayments = ({ recurringExpenses, onAddExpense, refetch
                   </span>
                 </div>
               </div>
-              <span className={cn('font-bold text-sm', isUrgent ? 'text-destructive' : 'text-foreground')}>
+              <span className={cn('font-semibold text-sm', isUrgent ? 'text-destructive' : 'text-foreground')}>
                 {formatCurrencyCompact(payment.amount)}
               </span>
               <Button

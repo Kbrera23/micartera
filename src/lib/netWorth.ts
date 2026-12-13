@@ -8,16 +8,16 @@
  */
 
 export const BANCOS: { id: string; nombre: string; color: string }[] = [
-  { id: 'santander',     nombre: 'Santander',      color: '#ef4444' },
-  { id: 'traderepublic', nombre: 'Trade Republic', color: '#14b8a6' },
-  { id: 'ing',           nombre: 'ING',            color: '#f97316' },
-  { id: 'lacaixa',       nombre: 'CaixaBank',      color: '#3b82f6' },
-  { id: 'revolut',       nombre: 'Revolut',        color: '#a78bfa' },
-  { id: 'bbva',          nombre: 'BBVA',           color: '#0ea5e9' },
+  { id: 'santander',     nombre: 'Santander',      color: '#C0574F' },
+  { id: 'traderepublic', nombre: 'Trade Republic', color: '#3F3F46' },
+  { id: 'ing',           nombre: 'ING',            color: '#C98A55' },
+  { id: 'lacaixa',       nombre: 'CaixaBank',      color: '#5B7FA6' },
+  { id: 'revolut',       nombre: 'Revolut',        color: '#8E8BA3' },
+  { id: 'bbva',          nombre: 'BBVA',           color: '#4C6C99' },
 ];
 
 export const nombreBanco = (id: string) => BANCOS.find(b => b.id === id)?.nombre ?? id;
-export const colorBanco = (id: string) => BANCOS.find(b => b.id === id)?.color ?? '#64748b';
+export const colorBanco = (id: string) => BANCOS.find(b => b.id === id)?.color ?? '#A1A1AA';
 
 export type OrigenFoto = 'auto' | 'manual';
 

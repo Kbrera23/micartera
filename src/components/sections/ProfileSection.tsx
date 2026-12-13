@@ -147,25 +147,25 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
           <ArrowLeft className="w-5 h-5" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Perfil</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Perfil</h1>
           <p className="text-sm text-muted-foreground">Tu información personal</p>
         </div>
       </div>
 
       {/* Avatar + Nombre */}
-      <div className="rounded-3xl p-6 space-y-6" style={{
-        background: 'hsl(200 40% 12% / 0.92)',
+      <div className="rounded-xl p-6 space-y-6" style={{
+        background: 'hsl(var(--card))',
         backdropFilter: 'blur(40px)',
         WebkitBackdropFilter: 'blur(40px)',
-        border: '1px solid hsl(186 60% 50% / 0.12)',
-        boxShadow: '0 20px 60px -20px hsl(200 45% 4% / 0.7)',
+        border: '1px solid hsl(var(--border))',
+        boxShadow: 'none',
       }}>
         <div className="flex items-center gap-5">
           <div className="relative shrink-0">
-            <Avatar className="w-20 h-20 rounded-2xl">
+            <Avatar className="w-20 h-20 rounded-xl">
               <AvatarImage src={avatarUrl ?? undefined} />
-              <AvatarFallback className="rounded-2xl text-xl font-bold text-primary-foreground"
-                style={{ background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))' }}>
+              <AvatarFallback className="rounded-xl text-xl font-semibold text-primary-foreground"
+                style={{ background: 'hsl(var(--foreground))' }}>
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -174,8 +174,8 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
               disabled={uploadingAvatar}
               className="absolute -bottom-1 -right-1 w-8 h-8 rounded-xl flex items-center justify-center shadow-lg disabled:opacity-60"
               style={{
-                background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))',
-                boxShadow: '0 8px 24px hsl(186 100% 50% / 0.35)',
+                background: 'hsl(var(--foreground))',
+                boxShadow: 'none',
               }}
               aria-label="Cambiar foto"
             >
@@ -186,7 +186,7 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
           <div className="flex-1 min-w-0">
             <p className="text-sm text-muted-foreground truncate">{user?.email}</p>
             <button onClick={() => avatarInputRef.current?.click()} className="text-xs font-medium mt-1"
-              style={{ color: 'hsl(186 100% 70%)' }}>
+              style={{ color: 'hsl(var(--foreground))' }}>
               Cambiar foto
             </button>
           </div>
@@ -208,15 +208,15 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
                 maxLength={60}
                 className="pl-10 h-11 rounded-xl text-sm font-medium"
                 style={{
-                  background: 'hsl(200 35% 16%)',
-                  border: '1px solid hsl(186 60% 50% / 0.12)',
+                  background: 'hsl(var(--card))',
+                  border: '1px solid hsl(var(--border))',
                   color: 'white',
                 }}
               />
             </div>
             <Button onClick={handleSaveName} disabled={savingName} className="rounded-xl h-11 px-4 font-semibold"
               style={{
-                background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))',
+                background: 'hsl(var(--foreground))',
                 color: 'white',
               }}>
               {savingName ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
@@ -226,20 +226,20 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
       </div>
 
       {/* Cambiar contraseña */}
-      <div className="rounded-3xl p-6 space-y-4" style={{
-        background: 'hsl(200 40% 12% / 0.92)',
+      <div className="rounded-xl p-6 space-y-4" style={{
+        background: 'hsl(var(--card))',
         backdropFilter: 'blur(40px)',
         WebkitBackdropFilter: 'blur(40px)',
-        border: '1px solid hsl(186 60% 50% / 0.12)',
-        boxShadow: '0 20px 60px -20px hsl(200 45% 4% / 0.7)',
+        border: '1px solid hsl(var(--border))',
+        boxShadow: 'none',
       }}>
         <div className="flex items-center gap-2">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center"
             style={{
-              background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))',
-              boxShadow: '0 8px 24px hsl(186 100% 50% / 0.25)',
+              background: 'hsl(var(--muted))',
+              boxShadow: 'none',
             }}>
-            <Lock className="w-4 h-4 text-white" />
+            <Lock className="w-4 h-4 text-foreground" />
           </div>
           <div>
             <h2 className="text-base font-semibold">Cambiar contraseña</h2>
@@ -263,8 +263,8 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
                 onChange={(e) => onChange(e.target.value)}
                 className="h-11 rounded-xl text-sm"
                 style={{
-                  background: 'hsl(200 35% 16%)',
-                  border: '1px solid hsl(186 60% 50% / 0.12)',
+                  background: 'hsl(var(--card))',
+                  border: '1px solid hsl(var(--border))',
                   color: 'white',
                 }}
               />
@@ -273,9 +273,9 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
           <Button onClick={handleChangePassword} disabled={savingPassword}
             className="w-full rounded-xl h-11 font-semibold mt-2"
             style={{
-              background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))',
+              background: 'hsl(var(--foreground))',
               color: 'white',
-              boxShadow: '0 8px 24px hsl(186 100% 50% / 0.25)',
+              boxShadow: 'none',
             }}>
             {savingPassword ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
             Guardar contraseña

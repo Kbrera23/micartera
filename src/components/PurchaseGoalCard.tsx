@@ -37,8 +37,8 @@ export const PurchaseGoalCard = ({ goal, onRemove, ahorroMensual = 0, mesesData 
 
 
   return (
-    <Card className="glass-card animate-fade-in overflow-hidden rounded-2xl">
-      <div className="h-1.5 bg-gradient-to-r from-goal to-goal/70" />
+    <Card className="glass-card animate-fade-in overflow-hidden rounded-xl">
+      <div className="h-1.5 bg-foreground" />
       <CardContent className="pt-4 space-y-3">
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -81,7 +81,7 @@ export const PurchaseGoalCard = ({ goal, onRemove, ahorroMensual = 0, mesesData 
             <TrendingUp className="h-4 w-4 text-goal" />
             <span className="text-sm text-goal">Cuota Mensual</span>
           </div>
-          <span className="font-bold text-goal">
+          <span className="font-semibold text-goal">
             {formatCurrency(goal.monthlyQuota)}
           </span>
         </div>
@@ -92,7 +92,7 @@ export const PurchaseGoalCard = ({ goal, onRemove, ahorroMensual = 0, mesesData 
             {estimacion.alcanzable ? (
               <PiggyBank className="h-4 w-4 text-muted-foreground" />
             ) : (
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              <AlertTriangle className="h-4 w-4 text-amber-700" />
             )}
             <span className="text-sm font-medium text-foreground">Estimación real</span>
           </div>
@@ -105,7 +105,7 @@ export const PurchaseGoalCard = ({ goal, onRemove, ahorroMensual = 0, mesesData 
           ) : estimacion.faltante === 0 ? (
             <p className="text-xs text-muted-foreground">Ya has alcanzado este objetivo.</p>
           ) : (
-            <p className="text-xs text-amber-500">
+            <p className="text-xs text-amber-700">
               Con tu ahorro actual no llegarías a este objetivo. Revisa gastos o ingresos.
             </p>
           )}
