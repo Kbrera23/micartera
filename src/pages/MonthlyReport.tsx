@@ -80,6 +80,7 @@ export default function MonthlyReport() {
       <style>{`
         @page { size: A4; margin: 14mm; }
         @media print {
+          html, body { background: #fff !important; padding: 0 !important; }
           .no-print { display: none !important; }
           .informe-raiz { background: #fff !important; }
           .informe-hoja { box-shadow: none !important; margin: 0 !important; padding: 0 !important; max-width: none !important; }
@@ -128,7 +129,7 @@ export default function MonthlyReport() {
             <header className="flex items-end justify-between border-b border-slate-200 pb-4">
               <div>
                 <p className="text-xs uppercase tracking-widest text-slate-500">Informe mensual</p>
-                <h1 className="text-3xl font-bold">{inf.titulo}</h1>
+                <h1 className="text-3xl font-bold text-slate-900">{inf.titulo}</h1>
               </div>
               <p className="text-xs text-slate-500 text-right">
                 MiCartera<br />Generado el {new Date().toLocaleDateString('es-ES')}
