@@ -9,6 +9,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import NotFound from "./pages/NotFound";
+import MonthlyReport from "./pages/MonthlyReport";
 import { Loader2 } from "lucide-react";
 import ResetPassword from "./pages/ResetPassword";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -48,6 +49,11 @@ const AppRoutes = () => {
       <Route path="/" element={
         <ProtectedRoute>
           <Index />
+        </ProtectedRoute>
+      } />
+      <Route path="/informe" element={
+        <ProtectedRoute>
+          <MonthlyReport />
         </ProtectedRoute>
       } />
       <Route path="*" element={<NotFound />} />
