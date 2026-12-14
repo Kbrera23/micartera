@@ -1,13 +1,10 @@
-import { MinimalBankCards } from '@/components/dashboard/MinimalBankCards';
 import { KPICards } from '@/components/dashboard/KPICards';
 import { UpcomingLargePayments } from '@/components/dashboard/UpcomingLargePayments';
 import { InternalChargesReminder } from '@/components/dashboard/InternalChargesReminder';
-import { FixedExpensesOverview } from '@/components/dashboard/FixedExpensesOverview';
 import { PendingImportCard } from '@/components/dashboard/PendingImportCard';
 import { MonthlySummaryCard } from '@/components/dashboard/MonthlySummaryCard';
 import { MonthComparison } from '@/components/dashboard/MonthComparison';
 import { CategoryDonut } from '@/components/dashboard/CategoryDonut';
-import { EditMonthlyFinances } from '@/components/dashboard/EditMonthlyFinances';
 import { NetWorthCard } from '@/components/dashboard/NetWorthCard';
 import { BankSyncCard } from '@/components/dashboard/BankSyncCard';
 import { useNavigate } from 'react-router-dom';
@@ -92,85 +89,37 @@ export const MinimalDashboard = ({
         </button>
       </div>
 
-      {/* Banco conectado: estado y movimientos nuevos (no aparece si no hay conexión) */}
+      {/* Banco: estado y movimientos por revisar (no aparece si no hay conexión) */}
       <BankSyncCard gastosRecurrentes={recurringExpenses} onImported={refetch} />
 
-      {/* 4 KPI Pillars */}
-      <div>
-        <KPICards
-          monthlyIncome={monthlyIncome}
-          totalFixedExpenses={totalFixedExpenses}
-          rent={rent}
-          savingsGoal={savingsGoal}
-          reserveFund={reserveFund}
-          dineroLibre={dineroLibre}
-          totalPurchaseGoalQuotas={totalPurchaseGoalQuotas}
-          activeGoalsCount={activeGoalsCount}
-          trafficLightStatus={trafficLightStatus}
-          trafficLightMessage={trafficLightMessage}
-        />
-      </div>
-      {/* Mes en curso + gasto por categoría */}
+      {/* Las 4 cifras del mes */}
+      <KPICards
+        monthlyIncome={monthlyIncome}
+        totalFixedExpenses={totalFixedExpenses}
+        rent={rent}
+        savingsGoal={savingsGoal}
+        reserveFund={reserveFund}
+        dineroLibre={dineroLibre}
+        totalPurchaseGoalQuotas={totalPurchaseGoalQuotas}
+        activeGoalsCount={activeGoalsCount}
+        trafficLightStatus={trafficLightStatus}
+        trafficLightMessage={trafficLightMessage}
+      />
+
+      {/* Cosas pendientes de confirmar (solo aparecen si hay algo) */}
+      <InternalChargesReminder refetch={refetch} />
+      <PendingImportCard refetch={refetch} />
+      <UpcomingLargePayments recurringExpenses={recurringExpenses} onAddExpense={onAddExpense} refetch={refetch} />
+
+      {/* El mes: resumen + gasto por categoría, y cómo va frente a lo habitual */}
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         <MonthlySummaryCard expenses={expenses} categories={categories} />
         <CategoryDonut expenses={expenses} categories={categories} />
       </div>
+      <MonthComparison expenses={expenses} categories={categories} />
 
-      {/* Comparativa del mes (vs media / mes anterior, por categorías) */}
-      <div>
-        <MonthComparison expenses={expenses} categories={categories} />
-      </div>
-
-      {/* Bank Cards Header */}
-      <div>
-        <MinimalBankCards
-          userBanks={userBanks}
-          monthlyIncome={monthlyIncome}
-          savingsGoal={savingsGoal}
-          totalSubscriptions={totalSubscriptions}
-          reserveFund={paidProvision}
-          rent={rent}
-          savingsByBank={savingsByBank}
-        />
-      </div>
-
-      {/* Patrimonio en el tiempo */}
-      <div>
-        <NetWorthCard userBanks={userBanks} savingsByBank={savingsByBank} />
-      </div>
-
-      {/* Editar finanzas del mes */}
-      <div>
-        <EditMonthlyFinances
-          monthlyIncome={monthlyIncome}
-          savingsGoal={savingsGoal}
-          rent={rent}
-          onUpdateProfile={onUpdateProfile}
-        />
-      </div>
-
-
-
-      {/* Pending bank import */}
-      <div>
-        <PendingImportCard refetch={refetch} />
-      </div>
-
-      {/* Cargos internos a confirmar (Netflix/Digi en ING, entrenador en Revolut) */}
-      <div>
-        <InternalChargesReminder refetch={refetch} />
-      </div>
-
-      {/* Vista informativa de gastos fijos */}
-      <div>
-        <FixedExpensesOverview rent={rent} recurringExpenses={recurringExpenses} />
-      </div>
-
-      {/* Upcoming large payments */}
-      <div>
-        <UpcomingLargePayments recurringExpenses={recurringExpenses} onAddExpense={onAddExpense} refetch={refetch} />
-      </div>
-
+      {/* Patrimonio: saldo de cada cuenta + evolución */}
+      <NetWorthCard userBanks={userBanks} savingsByBank={savingsByBank} />
     </div>
   );
 };

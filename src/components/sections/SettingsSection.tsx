@@ -5,10 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BankType, Expense } from '@/hooks/useSupabaseFinances';
 import { BankExcelImporter } from '@/components/BankExcelImporter';
-import { llamarBanco, nombreBanco, type ConexionBanco } from '@/lib/bankSync';
+import { nombreBanco } from '@/lib/bankSync';
+import { useBancosConectados } from '@/hooks/useBancosConectados';
 import { formatInputCurrency, parseInputCurrency, numberToInputCurrency } from '@/lib/currency';
 import { NotificationSettings } from '@/components/NotificationSettings';
-import { BankLogo } from '@/components/dashboard/MinimalBankCards';
+import { BankLogo } from '@/components/BankLogo';
 import { InternalChargesManager } from '@/components/dashboard/InternalChargesManager';
 import { cn } from '@/lib/utils';
 
@@ -132,12 +133,7 @@ export const SettingsSection = ({
   }, [userBanks]);
 
   // Bancos conectados: su saldo lo pone la sincronización, no se edita a mano.
-  const [conectados, setConectados] = useState<string[]>([]);
-  useEffect(() => {
-    llamarBanco<{ conexiones: ConexionBanco[] }>('status')
-      .then(r => setConectados((r.conexiones || []).filter(c => c.status !== 'pending').map(c => c.bank)))
-      .catch(() => setConectados([]));
-  }, []);
+  const conectados = useBancosConectados();
 
   const parseValue = (v: string) => parseInputCurrency(v);
   const activeBankIds = userBanks.map((b) => b.bank);

@@ -83,3 +83,14 @@ describe('mesesRecientes', () => {
     ]);
   });
 });
+
+describe('saldosActuales con bancos conectados', () => {
+  it('no suma traspasos a un banco conectado (su saldo ya es real)', () => {
+    const r = saldosActuales(
+      [{ bank: 'lacaixa', initial_balance: 100 }, { bank: 'traderepublic', initial_balance: 9000 }],
+      { lacaixa: 50, traderepublic: 300 },
+      ['lacaixa'],
+    );
+    expect(r).toEqual([{ banco: 'lacaixa', saldo: 100 }, { banco: 'traderepublic', saldo: 9300 }]);
+  });
+});

@@ -38,10 +38,12 @@ const redondear = (n: number) => Math.round(n * 100) / 100;
 export const saldosActuales = (
   userBanks: { bank: string; initial_balance: number }[],
   savingsByBank: Record<string, number> = {},
+  conectados: string[] = [],
 ): { banco: string; saldo: number }[] =>
   userBanks.map(b => ({
     banco: b.bank,
-    saldo: redondear(Number(b.initial_balance || 0) + Number(savingsByBank[b.bank] || 0)),
+    // Un banco conectado ya trae su saldo real: no se le suman los traspasos detectados.
+    saldo: redondear(Number(b.initial_balance || 0) + (conectados.includes(b.bank) ? 0 : Number(savingsByBank[b.bank] || 0))),
   }));
 
 /**

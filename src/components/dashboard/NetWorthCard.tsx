@@ -11,22 +11,27 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
+import { useBancosConectados } from '@/hooks/useBancosConectados';
 import {
   Foto, saldosActuales, fotosAutoPendientes, construirSerie, variacionUltimoMes,
   mesesRecientes, nombreBanco, colorBanco, claveMes,
 } from '@/lib/netWorth';
 
 /**
- * Patrimonio en el tiempo.
- * - Guarda sola la "foto" del mes en curso (saldo de cada cuenta) al abrir el Dashboard.
+ * Patrimonio: saldo de cada cuenta hoy + evolución en el tiempo.
+ * - Arriba, el total y el saldo actual de cada cuenta (antes, tarjeta "Cuentas").
+ * - Guarda sola la "foto" del mes en curso al abrir el Resumen.
  * - Permite meter a mano el saldo de meses pasados ("Añadir meses anteriores").
- * - Muestra la evolución de los últimos 12 meses, apilada por cuenta.
+ * - Muestra la evolución de los últimos 24 meses, apilada por cuenta.
  */
 
 interface Props {
   userBanks: { bank: string; initial_balance: number }[];
   savingsByBank: Record<string, number>;
 }
+
+// Interés anual aproximado para el "~x €/mes" (solo informativo).
+const INTERES_ANUAL: Record<string, number> = { traderepublic: 0.03 };
 
 const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -35,7 +40,11 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
   const [fotos, setFotos] = useState<Foto[]>([]);
   const [cargado, setCargado] = useState(false);
 
-  const actuales = useMemo(() => saldosActuales(userBanks, savingsByBank), [userBanks, savingsByBank]);
+  const conectados = useBancosConectados();
+  const actuales = useMemo(
+    () => saldosActuales(userBanks, savingsByBank, conectados),
+    [userBanks, savingsByBank, conectados],
+  );
   const bancosActivos = useMemo(() => userBanks.map(b => b.bank), [userBanks]);
   const totalActual = actuales.reduce((s, a) => s + a.saldo, 0);
 
@@ -172,6 +181,29 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
           <PencilLine className="w-4 h-4" />
           <span className="hidden sm:inline">Añadir meses anteriores</span>
         </Button>
+      </div>
+
+      {/* Saldo actual de cada cuenta */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-lg border border-border bg-border">
+        {actuales.map(a => {
+          const interes = INTERES_ANUAL[a.banco];
+          const auto = conectados.includes(a.banco);
+          return (
+            <div key={a.banco} className="bg-card px-4 py-3">
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="h-2 w-2 rounded-full" style={{ background: colorBanco(a.banco) }} aria-hidden />
+                <span className="truncate">{nombreBanco(a.banco)}</span>
+              </p>
+              <p className={cn('mt-1 text-base font-semibold font-mono tracking-tight', a.saldo < 0 ? 'text-expense' : 'text-foreground')}>
+                {formatCurrency(a.saldo)}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                {auto ? 'Del banco' : 'A mano'}
+                {interes && a.saldo > 0 ? ` · ~${formatCurrency((a.saldo * interes) / 12)}/mes` : ''}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
       {serie.length >= 2 ? (
