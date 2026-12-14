@@ -91,12 +91,17 @@ export const EditMonthlyFinances = ({
           </DialogHeader>
 
           <div className="space-y-4 py-2">
-            <Field
-              id="income"
-              label="Nómina mensual"
-              value={income}
-              onChange={setIncome}
-            />
+            <div className="space-y-1">
+              <Field
+                id="income"
+                label="Nómina mensual"
+                value={income}
+                onChange={setIncome}
+              />
+              <p className="text-xs text-muted-foreground">
+                Se actualiza sola al confirmar tu nómina en los movimientos del banco.
+              </p>
+            </div>
             <Field
               id="goal"
               label="Ahorro mensual"

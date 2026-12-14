@@ -80,7 +80,7 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
     return () => clearTimeout(t);
   }, [user, cargado, actuales, fotos]);
 
-  const serie = useMemo(() => construirSerie(fotos, 12), [fotos]);
+  const serie = useMemo(() => construirSerie(fotos, 24), [fotos]);
   const variacion = useMemo(() => variacionUltimoMes(serie), [serie]);
   const bancosEnSerie = useMemo(() => {
     const ids = new Set<string>();

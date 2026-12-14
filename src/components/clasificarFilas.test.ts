@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clasificarFilas } from './BankExcelImporter';
+import { clasificarFilas, ultimaNomina } from './BankExcelImporter';
 
 describe('clasificarFilas (Excel y banco usan el mismo criterio)', () => {
   const filas = [
@@ -23,5 +23,17 @@ describe('clasificarFilas (Excel y banco usan el mismo criterio)', () => {
   it('las reglas aprendidas mandan sobre las palabras clave', () => {
     const r = clasificarFilas([filas[0]], [{ comercio: 'MERCADONA', categoria: 'Hogar' }]);
     expect(r[0].categoria).toBe('Hogar');
+  });
+});
+
+describe('ultimaNomina', () => {
+  it('elige la nómina más reciente e ignora otros ingresos', () => {
+    const r = ultimaNomina([
+      { tipo: 'nomina', fecha: '2026-10-28T12:00:00.000Z', importe: 2200 },
+      { tipo: 'ingreso', fecha: '2026-11-30T12:00:00.000Z', importe: 40 },
+      { tipo: 'nomina', fecha: '2026-11-28T12:00:00.000Z', importe: 2228.31 },
+    ]);
+    expect(r?.importe).toBe(2228.31);
+    expect(ultimaNomina([{ tipo: 'ingreso', fecha: null, importe: 5 }])).toBeNull();
   });
 });

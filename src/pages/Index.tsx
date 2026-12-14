@@ -271,7 +271,9 @@ const Index = () => {
     userBanks,
     onUpdateProfile: updateProfile,
     onToggleBank: toggleBank,
-    onUpdateBankBalance: updateBankBalance
+    onUpdateBankBalance: updateBankBalance,
+    recurringExpenses,
+    refetch,
   }), [
     monthlyIncome,
     savingsGoal,
@@ -279,7 +281,9 @@ const Index = () => {
     userBanks,
     updateProfile,
     toggleBank,
-    updateBankBalance
+    updateBankBalance,
+    recurringExpenses,
+    refetch,
   ]);
 
   const categoriesProps = useMemo(() => ({

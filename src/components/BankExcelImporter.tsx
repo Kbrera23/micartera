@@ -171,6 +171,12 @@ const parseExcelFile = async (
   return { movimientos, saldoSantander };
 };
 
+/** La nómina más reciente (por fecha) de una lista de ingresos, o null. */
+export const ultimaNomina = <T extends { tipo?: string; fecha: string | null; importe: number }>(ingresos: T[]): T | null =>
+  ingresos
+    .filter(m => m.tipo === 'nomina' && m.importe > 0)
+    .sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))[0] ?? null;
+
 /**
  * Clasifica filas brutas (Excel o banco): ingresos, transferencias internas,
  * gastos fijos y categoría por reglas/palabras clave. Mismo criterio para ambos orígenes.
@@ -621,6 +627,15 @@ export const BankExcelImporter = ({
           toast.error('No se pudieron guardar los ingresos');
         } else {
           toast.success(`${ingresosSel.length} ingresos guardados`);
+          // Del banco: la nómina más reciente confirmada pasa a ser la "Nómina" del perfil.
+          const nomina = modoBanco ? ultimaNomina(ingresosSel) : null;
+          if (nomina) {
+            const { error: perfErr } = await supabase
+              .from('profiles')
+              .update({ monthly_income: nomina.importe })
+              .eq('user_id', user.id);
+            if (!perfErr) toast.success(`Nómina actualizada: ${formatCurrency(nomina.importe)}`);
+          }
         }
       }
       // Transferencias internas detectadas → savings_log (entradas a otras cuentas).

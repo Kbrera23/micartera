@@ -3,7 +3,9 @@ import { ArrowLeft, Check, Building2, Bell, Wallet, ChevronDown, ChevronUp, Chev
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { BankType } from '@/hooks/useSupabaseFinances';
+import { BankType, Expense } from '@/hooks/useSupabaseFinances';
+import { BankExcelImporter } from '@/components/BankExcelImporter';
+import { llamarBanco, nombreBanco, type ConexionBanco } from '@/lib/bankSync';
 import { formatInputCurrency, parseInputCurrency, numberToInputCurrency } from '@/lib/currency';
 import { NotificationSettings } from '@/components/NotificationSettings';
 import { BankLogo } from '@/components/dashboard/MinimalBankCards';
@@ -19,6 +21,8 @@ interface SettingsSectionProps {
   onToggleBank: (bankId: BankType) => void;
   onUpdateBankBalance: (bankId: BankType, balance: number) => void;
   onBack: () => void;
+  recurringExpenses?: Expense[];
+  refetch?: () => void;
 }
 
 const BANK_LOGOS: Record<BankType, string> = {
@@ -99,6 +103,8 @@ export const SettingsSection = ({
   onToggleBank,
   onUpdateBankBalance,
   onBack,
+  recurringExpenses = [],
+  refetch,
 }: SettingsSectionProps) => {
   const navigate = useNavigate();
   const [income, setIncome] = useState('');
@@ -125,8 +131,17 @@ export const SettingsSection = ({
     setBankBalances(nb);
   }, [userBanks]);
 
+  // Bancos conectados: su saldo lo pone la sincronización, no se edita a mano.
+  const [conectados, setConectados] = useState<string[]>([]);
+  useEffect(() => {
+    llamarBanco<{ conexiones: ConexionBanco[] }>('status')
+      .then(r => setConectados((r.conexiones || []).filter(c => c.status !== 'pending').map(c => c.bank)))
+      .catch(() => setConectados([]));
+  }, []);
+
   const parseValue = (v: string) => parseInputCurrency(v);
   const activeBankIds = userBanks.map((b) => b.bank);
+  const manualBankIds = activeBankIds.filter((id) => !conectados.includes(id));
 
   return (
     <div className="space-y-5 max-w-2xl mx-auto">
@@ -250,9 +265,17 @@ export const SettingsSection = ({
             {activeBankIds.length > 0 && (
               <div className="mt-5 pt-4 border-t border-border">
                 <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wider font-semibold">
-                  Saldos iniciales
+                  Saldos a mano
                 </p>
-                {BANKS.filter((b) => activeBankIds.includes(b.id)).map((bank) => {
+                {conectados.length > 0 && (
+                  <p className="text-xs text-muted-foreground mb-2">
+                    {conectados.map(nombreBanco).join(' y ')} se {conectados.length === 1 ? 'actualiza' : 'actualizan'} solo{conectados.length === 1 ? '' : 's'} desde el banco.
+                  </p>
+                )}
+                {manualBankIds.length === 0 && (
+                  <p className="text-xs text-muted-foreground">Todos tus bancos activos están conectados.</p>
+                )}
+                {BANKS.filter((b) => manualBankIds.includes(b.id)).map((bank) => {
                   const logo = BANK_LOGOS[bank.id];
                   return (
                     <div key={bank.id} className="flex items-center gap-3 py-2.5 border-b border-border last:border-0">
@@ -288,6 +311,17 @@ export const SettingsSection = ({
             )}
           </div>
         )}
+      </div>
+
+      {/* Plan B: importar un extracto en Excel si falla la conexión con el banco */}
+      <div className="rounded-xl px-6 py-4 space-y-3" style={cardStyle}>
+        <div>
+          <h2 className="text-base font-semibold">Importar extracto (Excel)</h2>
+          <p className="text-xs text-muted-foreground">
+            Solo si falla la conexión con el banco. Los duplicados se detectan igual.
+          </p>
+        </div>
+        <BankExcelImporter onImported={refetch ?? (() => {})} gastosRecurrentes={recurringExpenses} />
       </div>
 
       {/* Cargos fijos (gestión de internal_charges) */}
