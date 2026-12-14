@@ -1,1 +1,4 @@
 project_id = "cybblccmazmuuwwctpjf"
+
+[functions.enable-banking]
+verify_jwt = true
