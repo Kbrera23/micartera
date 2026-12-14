@@ -155,7 +155,9 @@ Deno.serve(async (req) => {
   const userClient = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: { user } } = await userClient.auth.getUser();
+  // Hay que pasar el token explícitamente: en el servidor no hay sesión guardada.
+  const jwt = authHeader.replace(/^Bearer\s+/i, '');
+  const { data: { user } } = jwt ? await userClient.auth.getUser(jwt) : { data: { user: null } };
   if (!user) return json({ error: 'No autenticado' }, 401);
   const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
