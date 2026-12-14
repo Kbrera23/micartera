@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { consumirDestino } from '@/lib/volverTrasLogin';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -34,6 +35,8 @@ export default function Auth() {
   const [forgotSent, setForgotSent] = useState(false);
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const irADestino = () => navigate(consumirDestino((location.state as { from?: string } | null)?.from), { replace: true });
   const orbs = useMemo(generateOrbs, []);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -42,8 +45,9 @@ export default function Auth() {
   const rafRef = useRef<number>(0);
 
   useEffect(() => {
-    if (user) navigate('/');
-  }, [user, navigate]);
+    if (user) irADestino();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
 
   // Cleanup RAF on unmount to prevent memory leaks
   useEffect(() => {
@@ -97,9 +101,8 @@ export default function Auth() {
     setLoading(false);
     if (error) {
       toast.error(error.message.includes('Invalid login credentials') ? 'Email o contraseña incorrectos' : error.message);
-    } else {
-      navigate('/');
     }
+    // Si va bien, el efecto de `user` lleva al destino (una sola navegación).
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
