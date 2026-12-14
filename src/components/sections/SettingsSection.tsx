@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Check, Building2, Bell, Wallet, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowLeft, Check, Building2, Bell, Wallet, ChevronDown, ChevronUp, ChevronRight, Link2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BankType } from '@/hooks/useSupabaseFinances';
@@ -99,6 +100,7 @@ export const SettingsSection = ({
   onUpdateBankBalance,
   onBack,
 }: SettingsSectionProps) => {
+  const navigate = useNavigate();
   const [income, setIncome] = useState('');
   const [savings, setSavings] = useState('');
   const [rentValue, setRentValue] = useState('');
@@ -178,6 +180,22 @@ export const SettingsSection = ({
           </div>
         )}
       </div>
+
+      {/* Conexión bancaria (sincronización automática) */}
+      <button
+        onClick={() => navigate('/conectar-banco')}
+        className="w-full rounded-xl flex items-center gap-3 px-6 py-4 text-left hover:border-foreground/20 transition-colors"
+        style={cardStyle}
+      >
+        <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-muted">
+          <Link2 className="w-4 h-4 text-foreground" />
+        </div>
+        <div className="flex-1">
+          <h2 className="text-base font-semibold">Conexión bancaria</h2>
+          <p className="text-xs text-muted-foreground">Sincroniza tus movimientos automáticamente</p>
+        </div>
+        <ChevronRight className="w-4 h-4 text-muted-foreground" />
+      </button>
 
       {/* Bancos */}
       <div className="rounded-xl overflow-hidden" style={cardStyle}>

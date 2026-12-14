@@ -9,6 +9,7 @@ import { MonthComparison } from '@/components/dashboard/MonthComparison';
 import { CategoryDonut } from '@/components/dashboard/CategoryDonut';
 import { EditMonthlyFinances } from '@/components/dashboard/EditMonthlyFinances';
 import { NetWorthCard } from '@/components/dashboard/NetWorthCard';
+import { BankSyncCard } from '@/components/dashboard/BankSyncCard';
 import { useNavigate } from 'react-router-dom';
 import { FileText } from 'lucide-react';
 import { BankType, Expense, ExpenseFrequency, Category, MonthlySaving } from '@/hooks/useSupabaseFinances';
@@ -90,6 +91,9 @@ export const MinimalDashboard = ({
           Informe mensual
         </button>
       </div>
+
+      {/* Banco conectado: estado y movimientos nuevos (no aparece si no hay conexión) */}
+      <BankSyncCard gastosRecurrentes={recurringExpenses} onImported={refetch} />
 
       {/* 4 KPI Pillars */}
       <div>

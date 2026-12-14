@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import * as XLSX from 'xlsx';
 import { Upload, Check, X, FileSpreadsheet, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ import {
   parseFechaCelda,
   esGasto,
 } from '@/lib/bankParsing';
-import { esMismoMovimiento } from '@/lib/duplicateDetection';
+import { esMismoMovimiento, esMismoImporteYDia } from '@/lib/duplicateDetection';
 import { categoriaPorReglas, extraerComercio } from '@/lib/categoryRules';
 import { normalizar, conceptoContieneNombre, buscarCargosNoEncontrados, CargoFijo } from '@/lib/fixedCharges';
 import { detectarTransferencia, TransferRule } from '@/lib/transferRules';
@@ -96,6 +96,16 @@ interface Movimiento {
   esTransferencia?: boolean;
   transferBanco?: string;
   transferTipo?: string;
+  /** Id del movimiento en bank_transactions cuando viene de la sincronización bancaria. */
+  origenId?: string;
+}
+
+/** Fila bruta (de un Excel o de la sincronización bancaria) antes de clasificarla. */
+export interface FilaMovimiento {
+  concepto: string;
+  importe: number;        // con signo: negativo = cargo
+  fecha: string | null;   // ISO
+  origenId?: string;      // id en bank_transactions (solo sincronización bancaria)
 }
 
 type Regla = { comercio: string; categoria: string };
@@ -142,18 +152,41 @@ const parseExcelFile = async (
     }
   }
 
-  const fijosSet = new Set(reglasFijos.map(normalizar).filter(Boolean));
-  const recurrentes = nombresRecurrentes.filter(n => normalizar(n).length > 2);
-
-  const movimientos: Movimiento[] = [];
+  const filas: FilaMovimiento[] = [];
   for (let i = headerRowIdx + 1; i < rows.length; i++) {
     const row = rows[i];
     if (!row?.length) continue;
     const concepto = String(row[conceptoIdx] || '').trim();
     const importeRaw = String(row[importeIdx] || '').trim();
     if (!concepto || !importeRaw) continue;
-    const importe = parseImporte(importeRaw);
-    const fecha = fechaIdx !== -1 ? parseFechaCelda(row[fechaIdx]) : null;
+    filas.push({
+      concepto,
+      importe: parseImporte(importeRaw),
+      fecha: fechaIdx !== -1 ? parseFechaCelda(row[fechaIdx]) : null,
+    });
+  }
+  const movimientos = clasificarFilas(filas, reglas, reglasFijos, nombresRecurrentes, reglasTransfer);
+  if (!movimientos.length) throw new Error('El archivo no contiene movimientos');
+  return { movimientos, saldoSantander };
+};
+
+/**
+ * Clasifica filas brutas (Excel o banco): ingresos, transferencias internas,
+ * gastos fijos y categoría por reglas/palabras clave. Mismo criterio para ambos orígenes.
+ */
+export const clasificarFilas = (
+  filas: FilaMovimiento[],
+  reglas: Regla[] = [],
+  reglasFijos: string[] = [],
+  nombresRecurrentes: string[] = [],
+  reglasTransfer: TransferRule[] = [],
+): Movimiento[] => {
+  const fijosSet = new Set(reglasFijos.map(normalizar).filter(Boolean));
+  const recurrentes = nombresRecurrentes.filter(n => normalizar(n).length > 2);
+
+  const movimientos: Movimiento[] = [];
+  for (let i = 0; i < filas.length; i++) {
+    const { concepto, importe, fecha, origenId } = filas[i];
 
     if (!esGasto(importe)) {
       // Positivo: ingreso (Bizum recibido, nómina...). Sin fijos ni categorización.
@@ -161,6 +194,7 @@ const parseExcelFile = async (
       const low = concepto.toLowerCase();
       movimientos.push({
         id: `${i}-${Math.random().toString(36).slice(2, 8)}`,
+        origenId,
         concepto: limpiarConcepto(concepto),
         conceptoOriginal: concepto,
         importe: Math.abs(importe),
@@ -181,6 +215,7 @@ const parseExcelFile = async (
     if (transfer) {
       movimientos.push({
         id: `${i}-${Math.random().toString(36).slice(2, 8)}`,
+        origenId,
         concepto: limpiarConcepto(concepto),
         conceptoOriginal: concepto,
         importe: Math.abs(importe),
@@ -211,6 +246,7 @@ const parseExcelFile = async (
 
     movimientos.push({
       id: `${i}-${Math.random().toString(36).slice(2, 8)}`,
+      origenId,
       concepto: limpiarConcepto(concepto),
       conceptoOriginal: concepto,
       importe: Math.abs(importe),
@@ -223,17 +259,31 @@ const parseExcelFile = async (
       esIngreso: false,
     });
   }
-  if (!movimientos.length) throw new Error('El archivo no contiene movimientos');
-  return { movimientos, saldoSantander };
+  return movimientos;
 };
 
 
-interface Props { onImported?: () => void; gastosRecurrentes?: CargoFijo[]; }
+interface Props {
+  onImported?: () => void;
+  gastosRecurrentes?: CargoFijo[];
+  /** Modo banco: movimientos sincronizados pendientes de revisar (en vez de subir un Excel). */
+  filasBanco?: FilaMovimiento[];
+  /** Control externo del diálogo (modo banco). */
+  abierto?: boolean;
+  onAbiertoChange?: (o: boolean) => void;
+  /** Oculta el botón "Importar movimientos" (cuando otro componente abre el diálogo). */
+  sinBoton?: boolean;
+}
 
-export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props) => {
+export const BankExcelImporter = ({
+  onImported, gastosRecurrentes = [], filasBanco, abierto, onAbiertoChange, sinBoton,
+}: Props) => {
 
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
+  const modoBanco = !!filasBanco;
+  const [openInterno, setOpenInterno] = useState(false);
+  const open = abierto ?? openInterno;
+  const setOpen = (o: boolean) => { if (abierto === undefined) setOpenInterno(o); onAbiertoChange?.(o); };
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -252,6 +302,11 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
   const reset = () => { setFile(null); setMovimientos([]); setSaldoSantander(null); setProcessing(false); setSaving(false); setFiltro(null); };
   const handleClose = (o: boolean) => { setOpen(o); if (!o) reset(); };
 
+  useEffect(() => {
+    if (open && modoBanco && !movimientos.length && !processing) handleProcess();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, modoBanco]);
+
   const validateAndSetFile = (f: File) => {
     const name = f.name.toLowerCase();
     if (!name.endsWith('.xls') && !name.endsWith('.xlsx')) { toast.error('Solo se permiten archivos .xls o .xlsx'); return; }
@@ -265,7 +320,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
   }, []);
 
   const handleProcess = async () => {
-    if (!file) return;
+    if (!file && !modoBanco) return;
     setProcessing(true);
     try {
       // Cargar las reglas aprendidas del usuario (sin bloquear si falla)
@@ -318,14 +373,27 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
         }
       }
 
-      const { movimientos: movs, saldoSantander: saldo } = await parseExcelFile(
-        file,
-        reglasActuales,
-        fijosActuales,
-        gastosRecurrentes.map(g => g.name),
-        transferActuales,
-      );
-      setSaldoSantander(saldo);
+      let movs: Movimiento[];
+      if (modoBanco) {
+        movs = clasificarFilas(
+          filasBanco || [],
+          reglasActuales,
+          fijosActuales,
+          gastosRecurrentes.map(g => g.name),
+          transferActuales,
+        );
+        setSaldoSantander(null); // el saldo ya lo actualiza la sincronización
+      } else {
+        const r = await parseExcelFile(
+          file!,
+          reglasActuales,
+          fijosActuales,
+          gastosRecurrentes.map(g => g.name),
+          transferActuales,
+        );
+        movs = r.movimientos;
+        setSaldoSantander(r.saldoSantander);
+      }
 
 
 
@@ -366,7 +434,10 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
             }));
             for (const m of gastosMovs) {
               if (m.duplicado) continue;
-              if (existentes.some(e => esMismoMovimiento(m, e))) {
+              // Del banco el texto puede venir distinto que en el Excel: ahí basta con
+              // mismo importe y mismo día para marcarlo (queda desmarcado, tú decides).
+              const coincide = modoBanco ? esMismoImporteYDia : esMismoMovimiento;
+              if (existentes.some(e => coincide(m, e))) {
                 m.duplicado = true;
                 m.incluir = false;
               }
@@ -390,9 +461,10 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
               importe: Number(r.amount),
               fecha: (r.fecha as string) || null,
             }));
+            const coincide = modoBanco ? esMismoImporteYDia : esMismoMovimiento;
             for (const m of ingresosMovs) {
               if (m.duplicado) continue;
-              if (existentes.some(e => esMismoMovimiento(m, e))) {
+              if (existentes.some(e => coincide(m, e))) {
                 m.duplicado = true;
                 m.incluir = false;
               }
@@ -515,7 +587,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
       if (seleccionados.length) {
         const { error } = await supabase.from('pending_imports').insert({
           user_id: user.id,
-          file_name: file?.name || 'Archivo bancario',
+          file_name: modoBanco ? 'Banco (sincronizado)' : (file?.name || 'Archivo bancario'),
           movimientos: seleccionados.map(m => ({
             concepto: m.concepto,
             importe: m.importe,
@@ -585,6 +657,19 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
           .eq('bank', 'santander');
         if (bankErr) console.error('Error actualizando saldo Santander', bankErr);
       }
+      if (modoBanco) {
+        // Todo lo que se ha mostrado queda revisado (incluido lo que desmarcaste):
+        // no vuelve a aparecer. Los movimientos del banco no se tocan.
+        const ids = (filasBanco || []).map(f => f.origenId).filter((x): x is string => !!x);
+        for (let i = 0; i < ids.length; i += 200) {
+          const { error: revErr } = await supabase
+            .from('bank_transactions' as any)
+            .update({ reviewed: true } as any)
+            .in('id', ids.slice(i, i + 200));
+          if (revErr) console.error('Error marcando movimientos revisados', revErr);
+        }
+        window.dispatchEvent(new Event('bank-transactions-updated'));
+      }
       window.dispatchEvent(new Event('pending-import-updated'));
       if (seleccionados.length) toast.success(`${seleccionados.length} movimientos listos — confírmalos en el Dashboard`);
       onImported?.();
@@ -629,15 +714,15 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
 
   return (
     <>
-      <Button
+      {!sinBoton && <Button
         variant="outline"
         className="w-full h-11 rounded-xl font-medium gap-2 border-primary/20 hover:border-primary/40 hover:bg-primary/5 transition-all"
         style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))' }}
         onClick={() => setOpen(true)}
       >
         <Upload className="w-4 h-4" />
-        Importar Movimientos Bancarios
-      </Button>
+        Importar movimientos (Excel)
+      </Button>}
 
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent
@@ -649,16 +734,26 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
               <div className="p-2 rounded-xl" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
                 <FileSpreadsheet className="w-5 h-5 text-primary" />
               </div>
-              Importar Movimientos Bancarios
+              {modoBanco ? 'Movimientos nuevos del banco' : 'Importar movimientos bancarios'}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Sube un archivo Excel del banco y categoriza automáticamente tus gastos.
+              {modoBanco
+                ? 'Revisa lo que ha llegado de tu banco. Lo que confirmes se añade a tus gastos e ingresos.'
+                : 'Sube un archivo Excel del banco y categoriza automáticamente tus gastos.'}
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex-1 overflow-y-auto px-6 pb-6 space-y-4 mt-4">
+            {modoBanco && !movimientos.length && (
+              <div className="py-10 text-center text-sm text-muted-foreground">
+                {processing
+                  ? <><Loader2 className="w-5 h-5 mx-auto mb-2 animate-spin" />Clasificando movimientos…</>
+                  : 'No hay movimientos nuevos.'}
+              </div>
+            )}
+
             {/* Dropzone */}
-            {!movimientos.length && (
+            {!modoBanco && !movimientos.length && (
               <div
                 onDragOver={e => { e.preventDefault(); setDragActive(true); }}
                 onDragLeave={() => setDragActive(false)}
@@ -857,7 +952,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                                   </Badge>
                                 ) : (
                                 <Select value={m.categoria} onValueChange={v => updateCategoria(m.id, v as CategoryName)}>
-                                  <SelectTrigger className={cn('w-[170px] h-8 border text-xs', meta.color)}>
+                                  <SelectTrigger className="w-[170px] h-8 border border-border bg-card text-xs text-foreground">
                                     <SelectValue>
                                       <span className="flex items-center gap-1.5">
                                         <span>{meta.icon}</span><span>{m.categoria}</span>
@@ -888,12 +983,11 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                   </div>
                 </div>
 
-                <Button size="lg" className="w-full h-12 rounded-xl text-base font-semibold"
-                  style={{ background: 'linear-gradient(135deg, hsl(158 64% 42%), hsl(158 64% 32%))', color: 'white' }}
+                <Button size="lg" className="w-full h-11 rounded-md text-sm font-medium"
                   onClick={handleConfirmar} disabled={saving || (!incluidos.length && !ingresosIncluidos.length && !transferenciasIncluidas.length)}>
                   {saving
                     ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" />Guardando...</>
-                    : <><Check className="w-5 h-5 mr-2" />Confirmar y Guardar {incluidos.length + ingresosIncluidos.length + transferenciasIncluidas.length} Movimientos</>}
+                    : <><Check className="w-5 h-5 mr-2" />Confirmar {incluidos.length + ingresosIncluidos.length + transferenciasIncluidas.length} movimientos</>}
                 </Button>
               </div>
             )}

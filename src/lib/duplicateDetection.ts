@@ -37,3 +37,17 @@ export const esMismoMovimiento = (
   if (na === nb) return true;
   return na.startsWith(nb.slice(0, 15)) || nb.startsWith(na.slice(0, 15));
 };
+
+/**
+ * Coincidencia laxa: mismo importe y mismo día, sin mirar el concepto.
+ * Se usa con movimientos que llegan del banco por API, cuyo texto puede
+ * no parecerse al del Excel con el que se importaron antes.
+ */
+export const esMismoImporteYDia = (
+  a: MovimientoComparable,
+  b: MovimientoComparable
+): boolean => {
+  if (Math.abs(a.importe - b.importe) > 0.005) return false;
+  const da = diaDe(a.fecha);
+  return !!da && da === diaDe(b.fecha);
+};

@@ -10,6 +10,9 @@ import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import NotFound from "./pages/NotFound";
 import MonthlyReport from "./pages/MonthlyReport";
+import ConectarBanco from "./pages/ConectarBanco";
+import Privacidad from "./pages/Privacidad";
+import Terminos from "./pages/Terminos";
 import { Loader2 } from "lucide-react";
 import ResetPassword from "./pages/ResetPassword";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -56,6 +59,13 @@ const AppRoutes = () => {
           <MonthlyReport />
         </ProtectedRoute>
       } />
+      <Route path="/conectar-banco" element={
+        <ProtectedRoute>
+          <ConectarBanco />
+        </ProtectedRoute>
+      } />
+      <Route path="/privacidad" element={<Privacidad />} />
+      <Route path="/terminos" element={<Terminos />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
