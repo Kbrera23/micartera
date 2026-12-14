@@ -1,5 +1,7 @@
 import { useState, useMemo } from 'react';
-import { Receipt, RefreshCw, Plus } from 'lucide-react';
+import { RefreshCw, Plus, Repeat, ChevronDown } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { MovimientosList } from '@/components/MovimientosList';
 import { AddExpenseForm } from '@/components/AddExpenseFormNew';
 import { Button } from '@/components/ui/button';
 import { ExpenseListNew } from '@/components/ExpenseListNew';
@@ -35,6 +37,7 @@ export const ExpensesSection = ({
 }: ExpensesSectionProps) => {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [showFijos, setShowFijos] = useState(false);
 
   const visibleRecurring = useMemo(
     () => recurringExpenses.filter(e => !e.is_payment_record),
@@ -109,8 +112,8 @@ export const ExpensesSection = ({
           <p className="text-sm text-muted-foreground mt-1">
             {totalLabel}: <span className="text-foreground font-medium font-mono">{formatCurrency(totalGastos)}</span>
             <span className="hidden sm:inline">
-              {' · '}Recurrentes <span className="text-foreground font-mono">{formatCurrency(totalRecurring)}</span>
-              {' · '}Únicos <span className="text-foreground font-mono">{formatCurrency(totalOneTime)}</span>
+              {' · '}{scopedOneTime.length} movimientos
+              {recurringMensual > 0 && <>{' · '}fijos <span className="text-foreground font-mono">{formatCurrency(recurringMensual)}</span></>}
             </span>
           </p>
         </div>
@@ -127,84 +130,87 @@ export const ExpensesSection = ({
         )}
       </div>
 
-      {/* Los movimientos llegan del banco (Resumen → Revisar). El Excel queda en Ajustes como plan B. */}
-      <div className="flex justify-end">
+      {/* Buscar / filtrar + acciones */}
+      <div className="flex flex-wrap items-start gap-2">
+        <div className="flex-1 min-w-[260px]">
+          <ExpenseFilters
+            filters={filters}
+            onFiltersChange={setFilters}
+            totalExpenses={totalCount}
+            filteredCount={filteredCount}
+          />
+        </div>
+        <Button size="sm" className="h-9 gap-1.5" onClick={() => setShowForm(true)}>
+          <Plus className="w-4 h-4" />Añadir gasto
+        </Button>
         <RecategorizeButton expenses={visibleOneTime} categories={categories} onDone={refetch} />
       </div>
 
-      {/* Filtros */}
-      <ExpenseFilters
-        filters={filters}
-        onFiltersChange={setFilters}
-        totalExpenses={totalCount}
-        filteredCount={filteredCount}
-      />
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Formulario */}
-        <div className="lg:col-span-1">
-          <div className="glass-card rounded-xl p-5 sticky top-4">
-            <Button
-              type="button"
-              variant="ghost"
-              className="h-auto w-full justify-start p-0 hover:bg-transparent"
-              aria-expanded={showForm}
-              aria-controls="add-expense-form"
-              onClick={() => setShowForm(previous => !previous)}
-            >
-              <div className="p-1.5 rounded-lg bg-muted">
-                <Plus className="w-4 h-4 text-muted-foreground" />
-              </div>
-              <span className="font-semibold text-foreground">Añadir Gasto</span>
-            </Button>
-            {showForm && (
-              <div id="add-expense-form" className="mt-4">
-                <AddExpenseForm onAddExpense={onAddExpense} />
-              </div>
-            )}
-          </div>
+      {/* Movimientos: la lista, directamente */}
+      {filteredOneTime.length === 0 ? (
+        <div className="glass-card rounded-xl py-14 text-center">
+          <RefreshCw className="w-6 h-6 mx-auto mb-3 text-muted-foreground/50" />
+          <p className="text-sm font-medium text-foreground">No hay movimientos</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {filteredCount === 0 && totalCount > 0 ? 'Prueba con otros filtros.' : 'Llegarán del banco al revisarlos en el Resumen.'}
+          </p>
         </div>
+      ) : (
+        <MovimientosList
+          expenses={filteredOneTime}
+          categories={categories}
+          agruparPorDia={filters.sortBy === 'date'}
+          onEdit={setEditingExpense}
+          onRemove={onRemoveExpense}
+        />
+      )}
 
-        {/* Listas */}
-        <div className="lg:col-span-2 space-y-4">
-          {filteredCount === 0 ? (
-            <div className="glass-card rounded-xl py-14 text-center">
-              <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-muted/50 flex items-center justify-center">
-                <RefreshCw className="w-7 h-7 text-muted-foreground/50" />
-              </div>
-              <p className="text-lg font-medium text-foreground">No se encontraron gastos</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Intenta con otros filtros o añade un nuevo gasto
+      {/* Gastos fijos (recurrentes): discretos y plegados */}
+      {visibleRecurring.length > 0 && (
+        <div className="glass-card rounded-xl">
+          <button
+            type="button"
+            onClick={() => setShowFijos(v => !v)}
+            aria-expanded={showFijos}
+            className="flex w-full items-center gap-3 px-4 py-3 text-left"
+          >
+            <Repeat className="h-4 w-4 text-muted-foreground" />
+            <span className="flex-1 text-sm text-foreground">
+              Gastos fijos <span className="text-muted-foreground">· {visibleRecurring.length}</span>
+            </span>
+            <span className="text-sm font-mono text-muted-foreground">{formatCurrency(recurringMensual)}/mes</span>
+            <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${showFijos ? 'rotate-180' : ''}`} />
+          </button>
+          {showFijos && (
+            <div className="border-t border-border px-2 pb-2">
+              <p className="px-2 pt-3 pb-1 text-xs text-muted-foreground">
+                Pagos que se repiten cada mes. Cuentan en «Gastos fijos» del Resumen y no se vuelven a sumar cuando llegan del banco.
               </p>
+              <ExpenseListNew
+                title="Gastos fijos"
+                expenses={filteredRecurring.length ? filteredRecurring : visibleRecurring}
+                total={filteredRecurringTotal}
+                isRecurring={true}
+                onRemove={onRemoveExpense}
+                onEdit={setEditingExpense}
+                showFrequency={true}
+                abiertoInicial
+                sinCabecera
+              />
             </div>
-          ) : (
-            <>
-              {filteredRecurring.length > 0 && (
-                <ExpenseListNew
-                  title="Gastos Recurrentes"
-                  expenses={filteredRecurring}
-                  total={filteredRecurringTotal}
-                  isRecurring={true}
-                  onRemove={onRemoveExpense}
-                  onEdit={setEditingExpense}
-                  showFrequency={true}
-                />
-              )}
-              {filteredOneTime.length > 0 && (
-                <ExpenseListNew
-                  title="Gastos Únicos"
-                  expenses={filteredOneTime}
-                  total={filteredOneTimeTotal}
-                  isRecurring={false}
-                  onRemove={onRemoveExpense}
-                  onEdit={setEditingExpense}
-                  showFrequency={false}
-                />
-              )}
-            </>
           )}
         </div>
-      </div>
+      )}
+
+      {/* Añadir gasto a mano (efectivo, algo que no pasa por el banco…) */}
+      <Dialog open={showForm} onOpenChange={setShowForm}>
+        <DialogContent className="max-w-md p-0 border-0 bg-transparent shadow-none">
+          <DialogTitle className="sr-only">Añadir gasto</DialogTitle>
+          <AddExpenseForm
+            onAddExpense={(...args) => { onAddExpense(...args); setShowForm(false); }}
+          />
+        </DialogContent>
+      </Dialog>
 
       {editingExpense && (
         <EditExpenseModal

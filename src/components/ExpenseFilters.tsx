@@ -105,13 +105,13 @@ export const ExpenseFilters = ({
       <div className="flex flex-col sm:flex-row gap-3">
         {/* Barra de búsqueda */}
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             value={filters.searchQuery}
             onChange={(e) => updateFilters({ searchQuery: e.target.value })}
             placeholder="Buscar gastos..."
-            className="w-full pl-10 pr-10 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-ring focus:border-transparent transition-all bg-background text-foreground placeholder:text-muted-foreground"
+            className="w-full h-9 pl-9 pr-9 text-sm border border-border rounded-md focus:ring-2 focus:ring-ring/30 focus:outline-none transition-colors bg-card text-foreground placeholder:text-muted-foreground"
           />
           {filters.searchQuery && (
             <button
@@ -126,13 +126,13 @@ export const ExpenseFilters = ({
         {/* Botón filtros avanzados */}
         <button
           onClick={() => setShowAdvanced(!showAdvanced)}
-          className={`px-4 py-3 rounded-xl font-medium transition-all flex items-center gap-2 whitespace-nowrap ${
+          className={`h-9 px-3 rounded-md text-sm border transition-colors flex items-center gap-2 whitespace-nowrap ${
             showAdvanced || activeFiltersCount > 0
-              ? 'bg-primary text-primary-foreground '
-              : 'bg-muted text-muted-foreground hover:bg-accent'
+              ? 'bg-foreground text-background border-foreground'
+              : 'bg-card text-foreground border-border hover:bg-muted'
           }`}
         >
-          <Filter className="w-5 h-5" />
+          <Filter className="w-4 h-4" />
           Filtros
           {activeFiltersCount > 0 && (
             <span className="px-2 py-0.5 bg-primary-foreground text-primary rounded-full text-xs font-semibold">
@@ -146,7 +146,7 @@ export const ExpenseFilters = ({
           <select
             value={filters.sortBy}
             onChange={(e) => updateFilters({ sortBy: e.target.value as any })}
-            className="px-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-ring focus:border-transparent transition-all text-foreground bg-background font-medium"
+            className="h-9 px-3 text-sm border border-border rounded-md focus:ring-2 focus:ring-ring/30 focus:outline-none text-foreground bg-card"
           >
             {SORT_OPTIONS.map(opt => (
               <option key={opt.value} value={opt.value}>
@@ -159,13 +159,13 @@ export const ExpenseFilters = ({
             onClick={() => updateFilters({ 
               sortOrder: filters.sortOrder === 'asc' ? 'desc' : 'asc' 
             })}
-            className="px-3 py-3 bg-muted hover:bg-accent rounded-xl transition-colors"
+            className="h-9 px-2.5 border border-border bg-card hover:bg-muted rounded-md transition-colors"
             title={filters.sortOrder === 'asc' ? 'Ascendente' : 'Descendente'}
           >
             {filters.sortOrder === 'asc' ? (
-              <SortAsc className="w-5 h-5 text-muted-foreground" />
+              <SortAsc className="w-4 h-4 text-muted-foreground" />
             ) : (
-              <SortDesc className="w-5 h-5 text-muted-foreground" />
+              <SortDesc className="w-4 h-4 text-muted-foreground" />
             )}
           </button>
         </div>
@@ -173,7 +173,7 @@ export const ExpenseFilters = ({
 
       {/* Filtros avanzados */}
       {showAdvanced && (
-        <div className="bg-muted rounded-xl p-4 space-y-4 animate-in slide-in-from-top duration-200">
+        <div className="bg-card border border-border rounded-lg p-4 space-y-4">
           {/* Tipo de gasto */}
           <div>
             <label className="block text-sm font-semibold text-foreground mb-2">

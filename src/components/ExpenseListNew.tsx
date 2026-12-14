@@ -35,6 +35,10 @@ interface ExpenseListProps {
   onRemove: (id: string) => void;
   onEdit?: (expense: Expense) => void;
   showFrequency?: boolean;
+  /** Empieza desplegada (p. ej. dentro de otro desplegable). */
+  abiertoInicial?: boolean;
+  /** Sin cabecera ni tarjeta propia: solo la lista. */
+  sinCabecera?: boolean;
 }
 
 const FrequencyBadge = ({ frequency }: { frequency: ExpenseFrequency }) => {
@@ -60,9 +64,11 @@ export const ExpenseListNew = ({
   isRecurring,
   onRemove,
   onEdit,
-  showFrequency = false
+  showFrequency = false,
+  abiertoInicial = false,
+  sinCabecera = false,
 }: ExpenseListProps) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(abiertoInicial);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const listId = useId();
   const allSelected = expenses.length > 0 && expenses.every(expense => selected.has(expense.id));
@@ -90,8 +96,8 @@ export const ExpenseListNew = ({
   };
 
   return (
-    <Card className="glass-card rounded-xl">
-      <CardHeader className={cn('p-3', open && 'pb-3')}>
+    <Card className={cn(sinCabecera ? 'border-0 bg-transparent shadow-none' : 'glass-card rounded-xl')}>
+      {!sinCabecera && <CardHeader className={cn('p-3', open && 'pb-3')}>
         <Button
           type="button"
           variant="ghost"
@@ -122,8 +128,8 @@ export const ExpenseListNew = ({
             <ChevronDown className={cn('h-4 w-4 transition-transform motion-reduce:transition-none', open && 'rotate-180')} />
           </span>
         </Button>
-      </CardHeader>
-      {open && <CardContent id={listId} className="px-4 sm:px-6">
+      </CardHeader>}
+      {open && <CardContent id={listId} className={cn(sinCabecera ? 'px-2 pt-2' : 'px-4 sm:px-6')}>
         <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-border pb-3">
           <label className="flex items-center gap-2 text-sm cursor-pointer">
             <Checkbox
