@@ -1,7 +1,9 @@
+// @vitest-environment node
+// Entorno node: WebCrypto y ArrayBuffer del mismo "mundo", igual que en Deno (servidor).
+// En jsdom, según la versión de Node, importKey rechaza los bytes por venir de otro realm.
 import { describe, it, expect } from 'vitest';
 import { generateKeyPairSync, createVerify, webcrypto } from 'node:crypto';
 
-// El entorno de tests (jsdom) no siempre trae WebCrypto: usamos el de Node, igual que Deno en el servidor.
 if (!globalThis.crypto?.subtle) Object.defineProperty(globalThis, 'crypto', { value: webcrypto, configurable: true });
 import { importarClavePrivada, firmarToken } from '../../supabase/functions/_shared/ebJwt';
 
