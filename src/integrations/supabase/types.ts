@@ -14,6 +14,115 @@ export type Database = {
   }
   public: {
     Tables: {
+      bank_connections: {
+        Row: {
+          accounts: NonNullable<Json>
+          aspsp_country: string
+          aspsp_name: string
+          bank: string
+          created_at: string
+          id: string
+          last_error: string | null
+          last_sync_at: string | null
+          session_id: string | null
+          state: string | null
+          status: string
+          updated_at: string
+          user_id: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accounts?: NonNullable<Json>
+          aspsp_country?: string
+          aspsp_name: string
+          bank: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_sync_at?: string | null
+          session_id?: string | null
+          state?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+          valid_until?: string | null
+        }
+        Update: {
+          accounts?: NonNullable<Json>
+          aspsp_country?: string
+          aspsp_name?: string
+          bank?: string
+          created_at?: string
+          id?: string
+          last_error?: string | null
+          last_sync_at?: string | null
+          session_id?: string | null
+          state?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+          valid_until?: string | null
+        }
+        Relationships: []
+      }
+      bank_transactions: {
+        Row: {
+          account_uid: string | null
+          amount: number
+          bank: string
+          booking_date: string
+          concepto: string
+          connection_id: string | null
+          created_at: string
+          currency: string
+          external_id: string
+          id: string
+          raw: Json | null
+          reviewed: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_uid?: string | null
+          amount: number
+          bank: string
+          booking_date: string
+          concepto?: string
+          connection_id?: string | null
+          created_at?: string
+          currency?: string
+          external_id: string
+          id?: string
+          raw?: Json | null
+          reviewed?: boolean
+          user_id: string
+        }
+        Update: {
+          account_uid?: string | null
+          amount?: number
+          bank?: string
+          booking_date?: string
+          concepto?: string
+          connection_id?: string | null
+          created_at?: string
+          currency?: string
+          external_id?: string
+          id?: string
+          raw?: Json | null
+          reviewed?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_transactions_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "bank_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       categories: {
         Row: {
           budget_limit: number
@@ -25,6 +134,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           budget_limit?: number
           color?: string
@@ -55,6 +165,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           comercio: string
@@ -82,6 +193,7 @@ export type Database = {
           nombre: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           anio: number
           banco: string
@@ -118,6 +230,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           bank?: Database["public"]["Enums"]["bank_type"] | null
@@ -161,6 +274,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           comercio: string
           created_at?: string
@@ -185,6 +299,7 @@ export type Database = {
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           concepto: string
@@ -217,6 +332,7 @@ export type Database = {
           nombre: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           banco: string
@@ -252,6 +368,7 @@ export type Database = {
           user_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string | null
@@ -284,6 +401,7 @@ export type Database = {
           user_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           completed_date: string
           created_at?: string | null
@@ -316,6 +434,7 @@ export type Database = {
           user_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           bank: string
@@ -340,6 +459,43 @@ export type Database = {
         }
         Relationships: []
       }
+      net_worth_snapshots: {
+        Row: {
+          anio: number
+          banco: string
+          created_at: string
+          id: string
+          mes: number
+          origen: string
+          saldo: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          anio: number
+          banco: string
+          created_at?: string
+          id?: string
+          mes: number
+          origen?: string
+          saldo?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          anio?: number
+          banco?: string
+          created_at?: string
+          id?: string
+          mes?: number
+          origen?: string
+          saldo?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notification_settings: {
         Row: {
           budget_alerts: boolean
@@ -353,6 +509,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           budget_alerts?: boolean
           budget_threshold?: number
@@ -388,6 +545,7 @@ export type Database = {
           token: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_info?: string | null
@@ -411,21 +569,22 @@ export type Database = {
           created_at: string
           file_name: string | null
           id: string
-          movimientos: Json
+          movimientos: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name?: string | null
           id?: string
-          movimientos: Json
+          movimientos: NonNullable<Json>
           user_id: string
         }
         Update: {
           created_at?: string
           file_name?: string | null
           id?: string
-          movimientos?: Json
+          movimientos?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
@@ -442,6 +601,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -477,6 +637,7 @@ export type Database = {
           target_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_amount?: number
@@ -510,6 +671,7 @@ export type Database = {
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           anio: number
           cantidad: number
@@ -542,6 +704,7 @@ export type Database = {
           patron_concepto: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           banco_destino: string
@@ -571,6 +734,7 @@ export type Database = {
           is_active: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bank: Database["public"]["Enums"]["bank_type"]
           created_at?: string
