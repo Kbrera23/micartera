@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
-import { Landmark, Loader2, PencilLine, TrendingDown, TrendingUp } from 'lucide-react';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { CHART, tooltipStyle } from '@/lib/chartTheme';
+import { Loader2, PencilLine, TrendingDown, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,7 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { formatCurrency, formatCurrencyCompact } from '@/lib/currency';
+import { formatCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import {
   Foto, saldosActuales, fotosAutoPendientes, construirSerie, variacionUltimoMes,
@@ -149,39 +150,40 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
   const sube = (variacion?.importe ?? 0) >= 0;
 
   return (
-    <div className="glass-card rounded-2xl p-4 space-y-3">
+    <div className="glass-card rounded-xl p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <Landmark className="w-4 h-4 text-primary" />
-            Patrimonio
-          </div>
-          <p className="mt-1 text-2xl font-bold font-mono tracking-tight text-foreground">
+          <h3 className="text-sm font-medium text-foreground">Patrimonio</h3>
+          <p className="mt-2 text-3xl font-semibold font-mono tracking-tight text-foreground">
             {formatCurrency(totalActual)}
           </p>
           {variacion && (
-            <p className={cn('text-xs flex items-center gap-1', sube ? 'text-emerald-400' : 'text-rose-400')}>
-              {sube ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-              {sube ? '+' : ''}{formatCurrency(variacion.importe)}
-              {variacion.pct !== null && ` (${sube ? '+' : ''}${variacion.pct.toFixed(1)}%)`} respecto al mes anterior
+            <p className="mt-1 text-xs text-muted-foreground flex flex-wrap items-center gap-x-1">
+              <span className={cn('inline-flex items-center gap-1 font-medium tabular', sube ? 'text-income' : 'text-expense')}>
+                {sube ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+                {sube ? '+' : ''}{formatCurrency(variacion.importe)}
+                {variacion.pct !== null && ` (${sube ? '+' : ''}${variacion.pct.toFixed(1).replace('.', ',')}%)`}
+              </span>
+              respecto al mes anterior
             </p>
           )}
         </div>
-        <Button variant="outline" size="sm" className="rounded-xl gap-2 shrink-0" onClick={() => setAbierto(true)}>
+        <Button variant="ghost" size="sm" className="gap-2 shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setAbierto(true)}>
           <PencilLine className="w-4 h-4" />
-          Añadir meses anteriores
+          <span className="hidden sm:inline">Añadir meses anteriores</span>
         </Button>
       </div>
 
       {serie.length >= 2 ? (
-        <div className="h-48 w-full">
+        <div className="h-56 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={datosGrafico} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
-              <XAxis dataKey="etiqueta" tick={{ fontSize: 11, fill: 'hsl(200 15% 60%)' }} axisLine={false} tickLine={false} />
+              <CartesianGrid vertical={false} stroke={CHART.grid} />
+              <XAxis dataKey="etiqueta" tick={{ fontSize: 11, fill: CHART.axis }} axisLine={false} tickLine={false} />
               <YAxis
-                tickFormatter={(v: number) => formatCurrencyCompact(v)}
-                tick={{ fontSize: 11, fill: 'hsl(200 15% 60%)' }}
-                axisLine={false} tickLine={false} width={64}
+                tickFormatter={(v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })}k` : `${Math.round(v)}`)}
+                tick={{ fontSize: 11, fill: CHART.axis }}
+                axisLine={false} tickLine={false} width={36}
               />
               <Tooltip
                 formatter={(v: number, name: string) => [formatCurrency(v), nombreBanco(name)]}
@@ -189,8 +191,8 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
                   const total = payload?.[0]?.payload?.total;
                   return total !== undefined ? `${l} · ${formatCurrency(total)}` : l;
                 }}
-                contentStyle={{ background: 'hsl(200 40% 11%)', border: '1px solid hsl(186 60% 50% / 0.2)', borderRadius: 12, fontSize: 12 }}
-                itemStyle={{ color: '#fff' }}
+                {...tooltipStyle}
+                cursor={{ stroke: CHART.axis, strokeDasharray: '3 3' }}
               />
               {bancosEnSerie.map(b => (
                 <Area
@@ -200,7 +202,8 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
                   stackId="patrimonio"
                   stroke={colorBanco(b)}
                   fill={colorBanco(b)}
-                  fillOpacity={0.35}
+                  fillOpacity={0.14}
+                  strokeWidth={1.5}
                   isAnimationActive={false}
                 />
               ))}
@@ -218,7 +221,7 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {bancosEnSerie.map(b => (
             <span key={b} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2.5 h-2.5 rounded-full" style={{ background: colorBanco(b) }} />
+              <span className="w-2 h-2 rounded-full" style={{ background: colorBanco(b) }} />
               {nombreBanco(b)}
             </span>
           ))}
@@ -239,7 +242,7 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
             <select
               value={mesSel}
               onChange={e => setMesSel(e.target.value)}
-              className="w-full h-10 rounded-xl text-sm px-3 bg-secondary/70 border border-border text-foreground"
+              className="w-full h-10 rounded-md text-sm px-3 bg-background border border-border text-foreground"
               aria-label="Mes"
             >
               {opcionesMes.map(o => (
@@ -252,7 +255,7 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
             {bancosActivos.map(b => (
               <label key={b} className="flex items-center gap-3 text-sm">
                 <span className="w-32 shrink-0 flex items-center gap-2 text-foreground">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: colorBanco(b) }} />
+                  <span className="w-2 h-2 rounded-full" style={{ background: colorBanco(b) }} />
                   {nombreBanco(b)}
                 </span>
                 <div className="relative flex-1">
@@ -263,7 +266,7 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
                     onChange={e => setValores(v => ({ ...v, [b]: e.target.value }))}
                     placeholder="—"
                     disabled={guardando}
-                    className="w-full px-3 py-2 pr-8 bg-secondary/70 border border-border rounded-xl text-foreground text-right font-mono"
+                    className="w-full px-3 py-2 pr-8 bg-background border border-border rounded-md text-foreground text-right font-mono"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">€</span>
                 </div>

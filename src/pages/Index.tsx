@@ -323,7 +323,7 @@ const Index = () => {
       >
         <div className="text-center max-w-md bg-card rounded-lg shadow-lg p-8 border border-border">
           <AlertCircle className="w-16 h-16 text-destructive mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-foreground mb-2">
+          <h2 className="text-2xl font-semibold text-foreground mb-2">
             Error al cargar datos
           </h2>
           <p className="text-muted-foreground mb-6">

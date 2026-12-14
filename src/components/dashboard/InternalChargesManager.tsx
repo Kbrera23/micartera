@@ -40,12 +40,12 @@ const BANCO_LABELS: Record<string, string> = {
 const FRECUENCIAS = ['mensual', 'trimestral', 'manual'];
 
 const cardStyle: React.CSSProperties = {
-  background: 'hsl(200 40% 11%)',
-  border: '1px solid hsl(186 60% 50% / 0.12)',
+  background: 'hsl(var(--card))',
+  border: '1px solid hsl(var(--border))',
 };
 const inputStyle: React.CSSProperties = {
-  background: 'hsl(200 35% 14%)',
-  border: '1px solid hsl(186 60% 50% / 0.12)',
+  background: 'hsl(var(--card))',
+  border: '1px solid hsl(var(--border))',
 };
 
 export const InternalChargesManager = ({ refetch }: Props) => {
@@ -133,14 +133,14 @@ export const InternalChargesManager = ({ refetch }: Props) => {
   };
 
   return (
-    <div className="rounded-3xl overflow-hidden" style={cardStyle}>
+    <div className="rounded-xl overflow-hidden" style={cardStyle}>
       <button
         onClick={() => setOpen(v => !v)}
         className="w-full flex items-center justify-between px-6 py-5"
         aria-expanded={open}
       >
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl" style={{ background: 'hsl(186 30% 16%)', border: '1px solid hsl(186 100% 50% / 0.20)' }}>
+          <div className="p-2 rounded-xl" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
             <CreditCard className="w-5 h-5 text-primary" />
           </div>
           <div className="text-left">
@@ -152,7 +152,7 @@ export const InternalChargesManager = ({ refetch }: Props) => {
       </button>
 
       {open && (
-        <div className="px-6 pb-6 border-t border-white/5 space-y-3 pt-4">
+        <div className="px-6 pb-6 border-t border-border space-y-3 pt-4">
           {loading ? (
             <p className="text-sm text-muted-foreground">Cargando…</p>
           ) : charges.length === 0 ? (
@@ -208,7 +208,7 @@ export const InternalChargesManager = ({ refetch }: Props) => {
                     type="button"
                     onClick={() => setField(c.id, 'activa', !c.activa)}
                     className={cn('h-9 px-3 rounded-lg text-xs font-medium border',
-                      c.activa ? 'text-primary border-primary/40 bg-primary/10' : 'text-muted-foreground border-white/10')}
+                      c.activa ? 'text-primary border-primary/40 bg-primary/10' : 'text-muted-foreground border-border')}
                   >
                     {c.activa ? 'Activo' : 'Inactivo'}
                   </button>

@@ -1,5 +1,4 @@
-import { CardContent } from '@/components/ui/card';
-import { formatCurrencyCompact } from '@/lib/currency';
+import { formatCurrency, formatCurrencyCompact } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { Wallet, Receipt, PiggyBank, AlertTriangle, CheckCircle, TrendingUp, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -37,7 +36,7 @@ export const KPICards = ({
       case 'green':
         return { dotClass: 'bg-income', valueClass: 'text-income', icon: CheckCircle };
       case 'yellow':
-        return { dotClass: 'bg-yellow-500', valueClass: 'text-yellow-500', icon: TrendingUp };
+        return { dotClass: 'bg-amber-500', valueClass: 'text-amber-700', icon: TrendingUp };
       case 'red':
         return { dotClass: 'bg-destructive', valueClass: 'text-destructive', icon: AlertTriangle };
     }
@@ -56,7 +55,7 @@ export const KPICards = ({
       subtitle: null,
     },
     {
-      label: 'Gastos Fijos',
+      label: 'Gastos fijos',
       value: totalGastosFijos,
       icon: Receipt,
       dotClass: 'bg-expense',
@@ -64,11 +63,11 @@ export const KPICards = ({
       subtitle: rent > 0 ? `Alquiler: ${formatCurrencyCompact(rent)}` : null,
     },
     {
-      label: 'Provisión Ahorro',
+      label: 'Provisión ahorro',
       value: totalProvision,
       icon: PiggyBank,
       dotClass: 'bg-recurring',
-      valueClass: 'text-recurring',
+      valueClass: 'text-foreground',
       subtitle: activeGoalsCount > 0
         ? `${activeGoalsCount} ${activeGoalsCount === 1 ? 'objetivo' : 'objetivos'}: ${formatCurrencyCompact(totalPurchaseGoalQuotas)}`
         : reserveFund > 0
@@ -76,7 +75,7 @@ export const KPICards = ({
           : null,
     },
     {
-      label: 'DINERO LIBRE',
+      label: 'Dinero libre',
       value: dineroLibre,
       icon: TrafficIcon,
       dotClass: trafficColors.dotClass,
@@ -89,27 +88,25 @@ export const KPICards = ({
 
   return (
     <TooltipProvider delayDuration={100}>
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {kpis.map((kpi) => {
-        const Icon = kpi.icon;
-        return (
+      <div className="glass-card rounded-xl grid grid-cols-2 sm:grid-cols-4">
+        {kpis.map((kpi, idx) => (
           <div
             key={kpi.label}
             className={cn(
-              'glass-card rounded-2xl p-4 transition-all duration-200 hover:glass-card-elevated',
-              kpi.highlight && 'ring-1 ring-offset-1 ring-offset-background',
-              kpi.highlight && trafficLightStatus === 'green' && 'ring-income/30',
-              kpi.highlight && trafficLightStatus === 'yellow' && 'ring-yellow-500/30',
-              kpi.highlight && trafficLightStatus === 'red' && 'ring-destructive/30'
+              'p-5 border-border',
+              idx % 2 === 1 && 'border-l',
+              idx >= 2 && 'border-t sm:border-t-0',
+              idx > 0 && 'sm:border-l'
             )}
           >
-            <div className="flex items-center gap-2 mb-3">
-              <div className={cn('w-2 h-2 rounded-full', kpi.dotClass)} />
-              <Icon className="w-4 h-4 text-muted-foreground" />
+            <div className="flex items-center gap-1.5">
+              <p className={cn('text-xs', kpi.highlight ? 'font-medium text-foreground' : 'text-muted-foreground')}>
+                {kpi.label}
+              </p>
               {kpi.info && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <button type="button" className="ml-auto text-muted-foreground/60 hover:text-foreground transition-colors" aria-label="Qué es Dinero Libre">
+                    <button type="button" className="ml-auto text-muted-foreground/60 hover:text-foreground transition-colors" aria-label="Qué es Dinero libre">
                       <Info className="w-3.5 h-3.5" />
                     </button>
                   </TooltipTrigger>
@@ -119,28 +116,17 @@ export const KPICards = ({
                 </Tooltip>
               )}
             </div>
-            <p className={cn(
-              'text-xl font-bold tracking-tight font-mono',
-              kpi.valueClass,
-              kpi.highlight && 'text-2xl'
-            )}>
-              {formatCurrencyCompact(kpi.value)}
-            </p>
-            <p className={cn(
-              'text-[11px] text-muted-foreground mt-1 font-medium',
-              kpi.highlight && 'font-semibold text-foreground'
-            )}>
-              {kpi.label}
+            <p className={cn('mt-2 text-xl sm:text-2xl font-semibold tracking-tight font-mono', kpi.valueClass)}>
+              {formatCurrency(kpi.value)}
             </p>
             {kpi.subtitle && (
-              <p className="text-[10px] mt-1 leading-tight text-muted-foreground/60">
+              <p className="text-[11px] mt-1 leading-snug text-muted-foreground">
                 {kpi.subtitle}
               </p>
             )}
           </div>
-        );
-      })}
-    </div>
+        ))}
+      </div>
     </TooltipProvider>
   );
 };

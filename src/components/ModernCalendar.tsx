@@ -87,30 +87,30 @@ export const ModernCalendar = ({ selectedDate, onSelectDate, minDate }: ModernCa
   };
 
   return (
-    <div className="bg-white rounded-xl border-2 border-gray-200 p-3">
+    <div className="bg-card rounded-xl border-2 border-border p-3">
       {/* Header con mes y año */}
       <div className="flex items-center justify-between mb-3">
         <button
           onClick={previousMonth}
-          className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-1.5 hover:bg-muted rounded-lg transition-colors"
         >
-          <ChevronLeft className="w-4 h-4 text-gray-600" />
+          <ChevronLeft className="w-4 h-4 text-muted-foreground" />
         </button>
         
         <div className="text-center">
-          <div className="font-bold text-gray-900 text-base">
+          <div className="font-semibold text-foreground text-base">
             {monthNames[currentMonth.getMonth()]}
           </div>
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-muted-foreground">
             {currentMonth.getFullYear()}
           </div>
         </div>
         
         <button
           onClick={nextMonth}
-          className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-1.5 hover:bg-muted rounded-lg transition-colors"
         >
-          <ChevronRight className="w-4 h-4 text-gray-600" />
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
         </button>
       </div>
 
@@ -119,7 +119,7 @@ export const ModernCalendar = ({ selectedDate, onSelectDate, minDate }: ModernCa
         {dayNames.map((day, idx) => (
           <div
             key={idx}
-            className="text-center text-xs font-semibold text-gray-600 py-1"
+            className="text-center text-xs font-semibold text-muted-foreground py-1"
           >
             {day}
           </div>
@@ -141,10 +141,10 @@ export const ModernCalendar = ({ selectedDate, onSelectDate, minDate }: ModernCa
               className={`
                 aspect-square rounded-lg text-xs font-medium transition-all
                 ${!day ? 'invisible' : ''}
-                ${past ? 'text-gray-300 cursor-not-allowed' : ''}
-                ${!past && !selected && day ? 'hover:bg-blue-50 text-gray-700' : ''}
-                ${today && !selected ? 'border-2 border-blue-400' : ''}
-                ${selected ? 'bg-gradient-to-br from-blue-600 to-purple-600 text-white shadow-lg shadow-blue-500/30 scale-105' : ''}
+                ${past ? 'text-muted-foreground/50 cursor-not-allowed' : ''}
+                ${!past && !selected && day ? 'hover:bg-muted text-foreground/80' : ''}
+                ${today && !selected ? 'border-2 border-foreground' : ''}
+                ${selected ? 'bg-foreground text-background' : ''}
               `}
             >
               {day?.getDate()}
@@ -154,14 +154,14 @@ export const ModernCalendar = ({ selectedDate, onSelectDate, minDate }: ModernCa
       </div>
 
       {/* Leyenda compacta */}
-      <div className="flex items-center justify-center gap-3 mt-3 pt-3 border-t border-gray-200">
+      <div className="flex items-center justify-center gap-3 mt-3 pt-3 border-t border-border">
         <div className="flex items-center gap-1 text-xs">
-          <div className="w-2.5 h-2.5 border-2 border-blue-400 rounded"></div>
-          <span className="text-gray-600">Hoy</span>
+          <div className="w-2.5 h-2.5 border-2 border-foreground rounded"></div>
+          <span className="text-muted-foreground">Hoy</span>
         </div>
         <div className="flex items-center gap-1 text-xs">
-          <div className="w-2.5 h-2.5 bg-gradient-to-br from-blue-600 to-purple-600 rounded"></div>
-          <span className="text-gray-600">Elegido</span>
+          <div className="w-2.5 h-2.5 bg-foreground rounded"></div>
+          <span className="text-muted-foreground">Elegido</span>
         </div>
       </div>
     </div>

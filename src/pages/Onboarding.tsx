@@ -99,12 +99,12 @@ export default function Onboarding() {
         description="Configura tu nómina, objetivo de ahorro y bancos para empezar a usar MiCartera."
         path="https://micartera.lovable.app/onboarding"
       />
-      <Card className="w-full max-w-md border-none shadow-2xl rounded-3xl">
+      <Card className="w-full max-w-md border border-border shadow-none rounded-xl">
         <CardHeader className="text-center pb-2">
-          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
+          <div className="mx-auto w-16 h-16 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
             <Wallet className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold">
+          <h1 className="text-2xl font-semibold">
             {step === 1 ? 'Configura tu Nómina' : 'Selecciona tus Bancos'}
           </h1>
           <CardDescription>
@@ -160,14 +160,14 @@ export default function Onboarding() {
                       key={bank.id}
                       onClick={() => toggleBank(bank.id)}
                       className={cn(
-                        'flex flex-col items-center gap-2 p-4 rounded-2xl border-2 transition-all',
+                        'flex flex-col items-center gap-2 p-4 rounded-xl border transition-all',
                         isSelected 
-                          ? 'border-primary bg-primary/5' 
+                          ? 'border-foreground bg-card' 
                           : 'border-border hover:border-primary/50'
                       )}
                     >
-                      <div className={cn('w-12 h-12 rounded-xl flex items-center justify-center', bank.color)}>
-                        <Icon className="w-6 h-6 text-white" />
+                      <div className="w-12 h-12 rounded-lg flex items-center justify-center bg-muted">
+                        <Icon className="w-6 h-6 text-foreground" />
                       </div>
                       <span className="font-medium text-sm">{bank.name}</span>
                     </button>

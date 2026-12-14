@@ -39,11 +39,11 @@ export const AddExpenseForm = ({ onAddExpense }: AddExpenseFormProps) => {
   const parsedAmount = parseFloat(amount) || 0;
 
   return (
-    <Card className="glass-card animate-fade-in rounded-2xl">
+    <Card className="glass-card animate-fade-in rounded-xl">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-lg font-medium">
-          <div className="p-2 rounded-xl bg-expense-light">
-            <Receipt className="h-5 w-5 text-expense" />
+          <div className="p-2 rounded-lg bg-muted">
+            <Receipt className="h-5 w-5 text-muted-foreground" />
           </div>
           Añadir Gasto
         </CardTitle>
@@ -118,7 +118,7 @@ export const AddExpenseForm = ({ onAddExpense }: AddExpenseFormProps) => {
 
           <Button
             type="submit"
-            className="w-full bg-expense hover:bg-expense/90 rounded-xl h-12 text-base"
+            className="w-full bg-foreground hover:bg-foreground/90 text-background rounded-xl h-12 text-base"
             disabled={!name.trim() || !amount}
           >
             <Plus className="h-4 w-4 mr-2" />

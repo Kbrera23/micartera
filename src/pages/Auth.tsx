@@ -135,129 +135,32 @@ export default function Auth() {
     }
   };
 
-  const bgStyle = {
-    background: `radial-gradient(ellipse at 0% 0%, hsl(195 60% 16%) 0%, transparent 55%),
-                 radial-gradient(ellipse at 100% 100%, hsl(210 50% 12%) 0%, transparent 55%),
-                 hsl(200 45% 10%)`,
-  };
-
   return (
-    <main
-      ref={containerRef as React.RefObject<HTMLElement>}
-      className="min-h-screen flex items-center justify-center overflow-hidden relative"
-      style={bgStyle}
-      onMouseMove={handleMouseMove as unknown as React.MouseEventHandler<HTMLElement>}
-      onMouseLeave={handleMouseLeave}
-    >
+    <main className="min-h-screen flex flex-col items-center justify-center bg-background px-4">
       <SEO
         title="Iniciar sesión — MiCartera"
         description="Accede a MiCartera para gestionar tu nómina, gastos, ahorro y objetivos financieros."
         path="https://micartera.lovable.app/auth"
       />
-      {/* Animated grid */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
-        style={{
-          backgroundImage: `linear-gradient(hsl(186 100% 50% / 0.5) 1px, transparent 1px),
-                            linear-gradient(90deg, hsl(186 100% 50% / 0.5) 1px, transparent 1px)`,
-          backgroundSize: '40px 40px',
-          transform: `translate(${(mouse.x - 0.5) * -10}px, ${(mouse.y - 0.5) * -10}px)`,
-          transition: 'transform 0.3s ease-out',
-        }}
-      />
 
-      {/* Floating orbs */}
-      {orbs.map((orb) => (
-        <div
-          key={orb.id}
-          className="pointer-events-none absolute rounded-full blur-3xl animate-pulse-glow"
-          style={{
-            width: orb.size,
-            height: orb.size,
-            left: `${orb.x}%`,
-            top: `${orb.y}%`,
-            background: `radial-gradient(circle, hsl(${orb.hue} 80% 50% / 0.14), transparent 70%)`,
-            transform: `translate(${(mouse.x - 0.5) * -(20 + orb.id * 8)}px, ${(mouse.y - 0.5) * -(20 + orb.id * 8)}px)`,
-            transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-            animationDelay: `${orb.delay}s`,
-            animationDuration: `${orb.duration}s`,
-          }}
-        />
-      ))}
+      <div className="w-full max-w-[400px]">
+        <div className="mb-8 text-center">
+          <p className="text-[15px] font-semibold tracking-tight text-foreground">micartera</p>
+        </div>
 
-      {/* Mouse spotlight */}
-      <div
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background: `radial-gradient(600px circle at ${mouse.x * 100}% ${mouse.y * 100}%, hsl(186 100% 50% / 0.10), transparent 50%),
-                       radial-gradient(300px circle at ${mouse.x * 100}% ${mouse.y * 100}%, hsl(195 90% 45% / 0.05), transparent 60%)`,
-          transition: 'background 0.15s ease-out',
-        }}
-      />
-
-      {/* Card */}
-      <div
-        className="relative z-10 w-full max-w-[420px] mx-4"
-        style={{
-          transform: `perspective(1200px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale3d(1.01, 1.01, 1.01)`,
-          transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-          willChange: 'transform',
-          transformStyle: 'preserve-3d',
-        }}
-      >
-        <div
-          className="absolute -inset-[1px] rounded-3xl opacity-70"
-          style={{
-            background: `conic-gradient(from ${mouse.x * 360}deg at ${mouse.x * 100}% ${mouse.y * 100}%, hsl(186 100% 50% / 0.45), transparent 35%, hsl(195 90% 50% / 0.30), transparent 70%, hsl(186 100% 50% / 0.45))`,
-            transition: 'background 0.3s ease-out',
-          }}
-        />
-
-        <div
-          className="relative rounded-3xl overflow-hidden"
-          style={{
-            background: 'hsl(200 40% 12% / 0.92)',
-            backdropFilter: 'blur(40px)',
-            WebkitBackdropFilter: 'blur(40px)',
-            border: '1px solid hsl(186 60% 50% / 0.10)',
-          }}
-        >
-          <div
-            className="pointer-events-none absolute inset-0 rounded-3xl"
-            style={{
-              background: `radial-gradient(400px circle at ${mouse.x * 100}% ${mouse.y * 100}%, hsl(186 100% 50% / 0.07), transparent 60%)`,
-            }}
-          />
-
+        <div className="rounded-xl border border-border bg-card">
           {/* Header */}
-          <div className="relative z-10 pt-10 pb-4 px-8 text-center">
-            <div
-              className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-5"
-              style={{
-                background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))',
-                transform: `translateX(${tilt.y * 2}px) translateY(${tilt.x * 2}px) translateZ(30px)`,
-                transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                boxShadow: '0 8px 32px hsl(186 100% 50% / 0.25)',
-              }}
-            >
-              <Wallet className="w-7 h-7" style={{ color: 'hsl(200 45% 8%)' }} />
-            </div>
-            <h1
-              className="text-2xl font-bold tracking-tight text-white mb-1"
-              style={{
-                transform: `translateX(${tilt.y * 0.5}px) translateY(${tilt.x * 0.5}px)`,
-                transition: 'transform 0.2s ease-out',
-              }}
-            >
-              MiCartera — Control financiero inteligente
+          <div className="pt-8 pb-2 px-8">
+            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+              {view === 'forgot' ? 'Recupera tu acceso' : 'Accede a tu cuenta'}
             </h1>
-            <p className="text-sm text-white/40">
-              {view === 'forgot' ? 'Recupera tu acceso' : 'Control financiero inteligente'}
+            <p className="mt-1 text-sm text-muted-foreground">
+              {view === 'forgot' ? 'Te enviaremos un enlace por email.' : 'Tus finanzas personales, en orden.'}
             </p>
           </div>
 
           {/* Content */}
-          <div className="relative z-10 px-8 pb-8">
+          <div className="px-8 pb-8 pt-4">
 
             {/* ===== VISTA RECUPERAR CONTRASEÑA ===== */}
             {view === 'forgot' ? (
@@ -265,24 +168,24 @@ export default function Auth() {
                 {forgotSent ? (
                   <div className="text-center space-y-4 py-4">
                     <div className="text-4xl">📬</div>
-                    <p className="text-white/80 text-sm leading-relaxed">
-                      Te hemos enviado un enlace a <span className="text-white font-medium">{forgotEmail}</span>. Revisa tu bandeja de entrada.
+                    <p className="text-foreground/80 text-sm leading-relaxed">
+                      Te hemos enviado un enlace a <span className="text-foreground font-medium">{forgotEmail}</span>. Revisa tu bandeja de entrada.
                     </p>
                     <button
                       onClick={() => { setView('auth'); setForgotSent(false); setForgotEmail(''); }}
-                      className="text-sm text-white/50 hover:text-white transition-colors flex items-center gap-1 mx-auto"
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 mx-auto"
                     >
                       <ArrowLeft className="w-3 h-3" /> Volver al inicio de sesión
                     </button>
                   </div>
                 ) : (
                   <>
-                    <p className="text-white/50 text-sm">
+                    <p className="text-muted-foreground text-sm">
                       Introduce tu email y te enviaremos un enlace para restablecer tu contraseña.
                     </p>
                     <form onSubmit={handleForgotPassword} className="space-y-4">
                       <div className="space-y-2">
-                        <Label htmlFor="forgot-email" className="text-xs font-medium text-white/50 uppercase tracking-wider">
+                        <Label htmlFor="forgot-email" className="text-sm font-medium text-foreground">
                           Email
                         </Label>
                         <Input
@@ -291,20 +194,15 @@ export default function Auth() {
                           placeholder="tu@email.com"
                           value={forgotEmail}
                           onChange={(e) => setForgotEmail(e.target.value)}
-                          className="h-12 rounded-xl text-white placeholder:text-white/25 focus:ring-2 focus:ring-primary/30 transition-all"
-                          style={{ background: "hsl(200 35% 16%)", border: "1px solid hsl(186 60% 50% / 0.12)" }}
+                          className="h-11 rounded-md text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 transition-all"
+
                           autoComplete="email"
                           required
                         />
                       </div>
                       <Button
                         type="submit"
-                        className="w-full h-12 rounded-xl text-sm font-semibold"
-                        style={{
-                          background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))',
-                          boxShadow: '0 4px 24px hsl(186 100% 50% / 0.20)',
-                          color: 'hsl(200 45% 8%)',
-                        }}
+                        className="w-full h-11 rounded-md text-sm font-semibold"
                         disabled={loading}
                       >
                         {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Enviar enlace'}
@@ -312,7 +210,7 @@ export default function Auth() {
                     </form>
                     <button
                       onClick={() => setView('auth')}
-                      className="text-sm text-white/50 hover:text-white transition-colors flex items-center gap-1 mx-auto"
+                      className="text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 mx-auto"
                     >
                       <ArrowLeft className="w-3 h-3" /> Volver
                     </button>
@@ -323,16 +221,16 @@ export default function Auth() {
 
             /* ===== VISTA LOGIN / REGISTRO ===== */
             <Tabs defaultValue="login" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/5 border border-white/5 rounded-xl h-11">
+              <TabsList className="grid w-full grid-cols-2 mb-6 bg-muted border border-border rounded-xl h-11">
                 <TabsTrigger
                   value="login"
-                  className="rounded-lg text-sm font-medium data-[state=active]:bg-white/10 data-[state=active]:text-white text-white/40 transition-all"
+                  className="rounded-lg text-sm font-medium data-[state=active]:bg-background data-[state=active]:text-foreground text-muted-foreground transition-all"
                 >
                   Iniciar Sesión
                 </TabsTrigger>
                 <TabsTrigger
                   value="register"
-                  className="rounded-lg text-sm font-medium data-[state=active]:bg-white/10 data-[state=active]:text-white text-white/40 transition-all"
+                  className="rounded-lg text-sm font-medium data-[state=active]:bg-background data-[state=active]:text-foreground text-muted-foreground transition-all"
                 >
                   Registrarse
                 </TabsTrigger>
@@ -341,29 +239,29 @@ export default function Auth() {
               <TabsContent value="login">
                 <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email" className="text-xs font-medium text-white/50 uppercase tracking-wider">Email</Label>
+                    <Label htmlFor="login-email" className="text-sm font-medium text-foreground">Email</Label>
                     <Input
                       id="login-email"
                       type="email"
                       placeholder="tu@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="h-12 rounded-xl text-white placeholder:text-white/25 focus:ring-2 focus:ring-primary/30 transition-all"
-                      style={{ background: "hsl(200 35% 16%)", border: "1px solid hsl(186 60% 50% / 0.12)" }}
+                      className="h-11 rounded-md text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 transition-all"
+
                       autoComplete="email"
                       required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="login-password" className="text-xs font-medium text-white/50 uppercase tracking-wider">Contraseña</Label>
+                    <Label htmlFor="login-password" className="text-sm font-medium text-foreground">Contraseña</Label>
                     <Input
                       id="login-password"
                       type="password"
                       placeholder="••••••••"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-12 rounded-xl text-white placeholder:text-white/25 focus:ring-2 focus:ring-primary/30 transition-all"
-                      style={{ background: "hsl(200 35% 16%)", border: "1px solid hsl(186 60% 50% / 0.12)" }}
+                      className="h-11 rounded-md text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 transition-all"
+
                       autoComplete="current-password"
                       required
                     />
@@ -374,7 +272,7 @@ export default function Auth() {
                     <button
                       type="button"
                       onClick={() => setView('forgot')}
-                      className="text-xs text-white/40 hover:text-white/70 transition-colors"
+                      className="text-xs text-muted-foreground hover:text-foreground transition-colors"
                     >
                       ¿Olvidaste tu contraseña?
                     </button>
@@ -382,12 +280,7 @@ export default function Auth() {
 
                   <Button
                     type="submit"
-                    className="w-full h-12 rounded-xl text-sm font-semibold group relative overflow-hidden"
-                    style={{
-                      background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))',
-                      boxShadow: '0 4px 24px hsl(186 100% 50% / 0.20)',
-                      color: 'hsl(200 45% 8%)',
-                    }}
+                    className="w-full h-11 rounded-md text-sm font-semibold group relative overflow-hidden"
                     disabled={loading}
                   >
                     {loading ? (
@@ -395,7 +288,7 @@ export default function Auth() {
                     ) : (
                       <>
                         Entrar
-                        <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-4 h-4 ml-2 " />
                       </>
                     )}
                   </Button>
@@ -405,41 +298,36 @@ export default function Auth() {
               <TabsContent value="register">
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="register-email" className="text-xs font-medium text-white/50 uppercase tracking-wider">Email</Label>
+                    <Label htmlFor="register-email" className="text-sm font-medium text-foreground">Email</Label>
                     <Input
                       id="register-email"
                       type="email"
                       placeholder="tu@email.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="h-12 rounded-xl text-white placeholder:text-white/25 focus:ring-2 focus:ring-primary/30 transition-all"
-                      style={{ background: "hsl(200 35% 16%)", border: "1px solid hsl(186 60% 50% / 0.12)" }}
+                      className="h-11 rounded-md text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 transition-all"
+
                       autoComplete="email"
                       required
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="register-password" className="text-xs font-medium text-white/50 uppercase tracking-wider">Contraseña</Label>
+                    <Label htmlFor="register-password" className="text-sm font-medium text-foreground">Contraseña</Label>
                     <Input
                       id="register-password"
                       type="password"
                       placeholder="Mínimo 6 caracteres"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-12 rounded-xl text-white placeholder:text-white/25 focus:ring-2 focus:ring-primary/30 transition-all"
-                      style={{ background: "hsl(200 35% 16%)", border: "1px solid hsl(186 60% 50% / 0.12)" }}
+                      className="h-11 rounded-md text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/30 transition-all"
+
                       autoComplete="new-password"
                       required
                     />
                   </div>
                   <Button
                     type="submit"
-                    className="w-full h-12 rounded-xl text-sm font-semibold group relative overflow-hidden"
-                    style={{
-                      background: 'linear-gradient(135deg, hsl(186 100% 45%), hsl(195 80% 35%))',
-                      boxShadow: '0 4px 24px hsl(186 100% 50% / 0.20)',
-                      color: 'hsl(200 45% 8%)',
-                    }}
+                    className="w-full h-11 rounded-md text-sm font-semibold group relative overflow-hidden"
                     disabled={loading}
                   >
                     {loading ? (
@@ -447,7 +335,7 @@ export default function Auth() {
                     ) : (
                       <>
                         Crear Cuenta
-                        <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-4 h-4 ml-2 " />
                       </>
                     )}
                   </Button>
@@ -459,7 +347,7 @@ export default function Auth() {
         </div>
       </div>
 
-      <p className="absolute bottom-6 text-[11px] text-white/15 tracking-widest uppercase font-medium">
+      <p className="absolute bottom-6 text-[11px] text-muted-foreground tracking-widest uppercase font-medium">
         MiCartera · v3.0
       </p>
     </main>

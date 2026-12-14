@@ -81,21 +81,21 @@ const CategoryModal = ({ initial, title, onClose, onSave }: CategoryModalProps) 
 
   return createPortal(
     <div className="fixed inset-0 bg-background/80 backdrop-blur-xl flex items-center justify-center z-50 p-4">
-      <div className="glass-card-elevated rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+      <div className="glass-card-elevated rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-border/50">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-primary/10 border border-primary/20">
+            <div className="p-2 rounded-lg bg-muted">
               <Tag className="w-5 h-5 text-primary" />
             </div>
-            <h3 className="text-lg font-bold text-foreground">{title}</h3>
+            <h3 className="text-lg font-semibold text-foreground">{title}</h3>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-muted/50 rounded-lg transition-colors text-muted-foreground">✕</button>
         </div>
 
         <div className="p-6 space-y-5">
           {/* Preview */}
-          <div className="flex items-center gap-3 p-4 rounded-xl" style={{ background: 'hsl(200 35% 16%)' }}>
-            <span className="text-2xl grid h-11 w-11 place-items-center rounded-xl border border-border/50" style={{ background: 'hsl(200 40% 13%)' }}>{icon}</span>
+          <div className="flex items-center gap-3 p-4 rounded-xl" style={{ background: 'hsl(var(--muted))' }}>
+            <span className="text-2xl grid h-11 w-11 place-items-center rounded-xl border border-border/50" style={{ background: 'hsl(var(--card))' }}>{icon}</span>
             <div>
               <p className="font-semibold text-foreground">{name || 'Nombre categoría'}</p>
               <p className="text-xs text-muted-foreground">
@@ -110,7 +110,7 @@ const CategoryModal = ({ initial, title, onClose, onSave }: CategoryModalProps) 
             <input type="text" value={name} onChange={e => setName(e.target.value)}
               placeholder="Ej: Restaurantes, Gym..."
               className="w-full px-4 py-3 rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-              style={{ background: 'hsl(200 35% 16%)', border: '1px solid hsl(200 30% 22%)' }} />
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }} />
           </div>
 
           <div>
@@ -145,7 +145,7 @@ const CategoryModal = ({ initial, title, onClose, onSave }: CategoryModalProps) 
               <input type="number" value={budgetLimit} onChange={e => setBudgetLimit(e.target.value)}
                 placeholder="0"
                 className="w-full pl-8 pr-4 py-3 rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 transition-all"
-                style={{ background: 'hsl(200 35% 16%)', border: '1px solid hsl(200 30% 22%)' }} />
+                style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }} />
             </div>
             <p className="text-xs text-muted-foreground mt-1">Deja en 0 para sin límite</p>
           </div>
@@ -153,7 +153,7 @@ const CategoryModal = ({ initial, title, onClose, onSave }: CategoryModalProps) 
 
         <div className="flex gap-3 p-6 border-t border-border/50">
           <Button variant="outline" onClick={onClose} disabled={saving} className="flex-1 rounded-xl">Cancelar</Button>
-          <Button onClick={handleSave} disabled={saving || !name.trim()} className="flex-1 rounded-xl shadow-lg shadow-primary/20">
+          <Button onClick={handleSave} disabled={saving || !name.trim()} className="flex-1 rounded-xl">
             {saving ? 'Guardando...' : 'Guardar'}
           </Button>
         </div>
@@ -213,56 +213,44 @@ export const CategoriesSection = ({
   const isOverall = totalSpent > totalBudget;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="glass-card-elevated rounded-2xl p-5 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative flex items-center justify-between">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              <Sparkles className="h-3.5 w-3.5" />
-              Control visual
-            </div>
-            <h1 className="text-2xl font-bold text-foreground">Categorías</h1>
-            <p className="text-sm text-muted-foreground mt-0.5">Organiza y controla tus gastos.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {availableMonths.length > 0 && (
-              <select
-                value={mesActivo}
-                onChange={e => setMes(e.target.value)}
-                className="h-9 rounded-xl text-sm px-3 bg-transparent border border-white/10 text-foreground"
-                aria-label="Mes"
-              >
-                {availableMonths.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
-              </select>
-            )}
-            <Button onClick={() => setShowAddModal(true)} className="rounded-xl gap-2 shadow-lg shadow-primary/20">
-              <Plus className="h-4 w-4" />Nueva
-            </Button>
-          </div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorías</h1>
+          <p className="text-sm text-muted-foreground mt-1">Presupuesto y gasto por categoría.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {availableMonths.length > 0 && (
+            <select
+              value={mesActivo}
+              onChange={e => setMes(e.target.value)}
+              className="h-9 rounded-md text-sm px-3 bg-card border border-border text-foreground"
+              aria-label="Mes"
+            >
+              {availableMonths.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
+            </select>
+          )}
+          <Button onClick={() => setShowAddModal(true)} size="sm" className="h-9 gap-1.5">
+            <Plus className="h-4 w-4" />Nueva
+          </Button>
         </div>
       </div>
 
       {/* Summary */}
       {totalBudget > 0 && (
-        <div className="glass-card rounded-2xl p-5">
+        <div className="glass-card rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
-                <TrendingUp className="h-4 w-4 text-primary" />
-              </div>
-              <span className="font-semibold text-foreground">Resumen · {monthLabel(mesActivo)}</span>
-            </div>
+            <span className="text-sm font-medium text-foreground">Presupuesto · {monthLabel(mesActivo)}</span>
             <span className={cn('text-sm font-medium', isOverall ? 'text-destructive' : 'text-muted-foreground')}>
               {formatCurrencyCompact(totalSpent)} / {formatCurrencyCompact(totalBudget)}
             </span>
           </div>
 
           {/* Barra de progreso custom */}
-          <div className="h-2.5 rounded-full overflow-hidden mb-2" style={{ background: 'hsl(200 35% 16%)' }}>
+          <div className="h-2.5 rounded-full overflow-hidden mb-2" style={{ background: 'hsl(var(--muted))' }}>
             <div
-              className={cn('h-full rounded-full transition-all duration-700', isOverall ? 'bg-destructive' : 'bg-gradient-to-r from-primary to-primary/70')}
+              className={cn('h-full rounded-full transition-all duration-700', isOverall ? 'bg-destructive' : 'bg-foreground')}
               style={{ width: `${Math.min(totalPct, 100)}%` }}
             />
           </div>
@@ -281,8 +269,8 @@ export const CategoriesSection = ({
 
           if (withSpend.length === 0) {
             return (
-              <div className="col-span-full glass-card rounded-2xl py-14 flex flex-col items-center justify-center text-center">
-                <div className="w-16 h-16 mb-4 rounded-2xl bg-muted/50 flex items-center justify-center">
+              <div className="col-span-full glass-card rounded-xl py-14 flex flex-col items-center justify-center text-center">
+                <div className="w-16 h-16 mb-4 rounded-xl bg-muted/50 flex items-center justify-center">
                   <FolderOpen className="w-8 h-8 text-muted-foreground/50" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground mb-1">No hay gastos categorizados</h3>
@@ -300,16 +288,11 @@ export const CategoriesSection = ({
 
             return (
               <div key={cat.id}
-                className="glass-card rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/5 relative overflow-hidden">
-
-                {/* Glow de color de categoría */}
-                <div className="absolute top-0 right-0 w-20 h-20 rounded-full blur-2xl opacity-20 pointer-events-none"
-                  style={{ backgroundColor: cat.color }} />
+                className="glass-card rounded-xl p-5 transition-colors hover:border-foreground/20">
 
                 <div className="relative flex items-start justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shadow-lg"
-                      style={{ backgroundColor: cat.color + '25', border: `1px solid ${cat.color}30` }}>
+                    <div className="w-9 h-9 rounded-lg flex items-center justify-center text-base bg-muted">
                       {cat.icon}
                     </div>
                     <div>
@@ -335,10 +318,10 @@ export const CategoriesSection = ({
                 </div>
 
                 <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-2xl font-bold text-foreground">{formatCurrencyCompact(spent)}</span>
+                  <span className="text-2xl font-semibold text-foreground">{formatCurrencyCompact(spent)}</span>
                   {cat.budget_limit > 0 && (
-                    <span className={cn('text-sm font-bold',
-                      isOverBudget ? 'text-destructive' : isWarning ? 'text-yellow-400' : 'text-primary'
+                    <span className={cn('text-sm font-semibold',
+                      isOverBudget ? 'text-destructive' : isWarning ? 'text-amber-600' : 'text-primary'
                     )}>
                       {Math.round(pct)}%
                     </span>
@@ -347,7 +330,7 @@ export const CategoriesSection = ({
 
                 {cat.budget_limit > 0 && (
                   <>
-                    <div className="h-1.5 rounded-full overflow-hidden mb-2" style={{ background: 'hsl(200 35% 18%)' }}>
+                    <div className="h-1.5 rounded-full overflow-hidden mb-2" style={{ background: 'hsl(var(--muted))' }}>
                       <div
                         className="h-full rounded-full transition-all duration-700"
                         style={{
@@ -374,10 +357,10 @@ export const CategoriesSection = ({
       </div>
 
       {/* Ahorros mensuales */}
-      <div className="glass-card-elevated rounded-2xl p-5">
+      <div className="glass-card-elevated rounded-xl p-5">
         <div className="flex items-center gap-2 mb-4">
-          <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
-            <PiggyBank className="h-4 w-4 text-primary" />
+          <div className="p-1.5 rounded-lg bg-muted">
+            <PiggyBank className="h-4 w-4 text-muted-foreground" />
           </div>
           <h2 className="font-semibold text-foreground">Ahorros mensuales</h2>
         </div>
@@ -386,7 +369,7 @@ export const CategoriesSection = ({
         ) : (
           <ul className="space-y-2">
             {monthlySavings.map(s => (
-              <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 bg-white/5">
+              <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 bg-muted">
                 <div className="min-w-0">
                   <p className="text-sm font-medium truncate">
                     {capitalize(MONTHS_ES[s.month - 1])} {s.year}

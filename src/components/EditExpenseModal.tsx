@@ -162,16 +162,16 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
       onClick={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}
     >
       <div
-        className="glass-card-elevated rounded-2xl w-full animate-in zoom-in-95 duration-200 flex flex-col"
+        className="glass-card-elevated rounded-xl w-full animate-in zoom-in-95 duration-200 flex flex-col"
         style={{ maxWidth: '480px', maxHeight: 'min(680px, 85vh)' }}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border flex-shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 bg-primary/10 rounded-lg">
-              <DollarSign className="w-4 h-4 text-primary" />
+              <DollarSign className="w-4 h-4 text-muted-foreground" />
             </div>
-            <h3 className="text-base font-bold text-foreground">Editar Gasto</h3>
+            <h3 className="text-base font-semibold text-foreground">Editar Gasto</h3>
           </div>
           <button
             onClick={() => { if (!saving) onClose(); }}
@@ -250,7 +250,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
                     disabled={saving}
                     className={`py-2 rounded-xl font-medium text-sm transition-all disabled:opacity-50 ${
                       frequency === freq.value
-                        ? 'bg-primary text-primary-foreground shadow-md'
+                        ? 'bg-primary text-primary-foreground '
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
@@ -338,7 +338,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
                 </div>
               )}
               {recordar && comercio.trim().length <= 2 && (
-                <p className="text-amber-400">Escribe al menos 3 letras del comercio.</p>
+                <p className="text-amber-700">Escribe al menos 3 letras del comercio.</p>
               )}
             </div>
           )}

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,121 +6,73 @@
 
 @layer base {
   :root {
-    /* ── Teal Premium Dark ── */
-    --background: 200 45% 10%;
-    --foreground: 195 30% 94%;
+    /* ── Minimal claro · monocromo ──
+       Neutros cálidos (stone/zinc). El color se reserva para
+       ingresos (verde) y gastos (rojo). */
+    --background: 60 9% 98%;          /* #FAFAF9 */
+    --foreground: 240 6% 10%;         /* #18181B */
 
-    --card: 200 40% 13%;
-    --card-foreground: 195 30% 94%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 10%;
 
-    --popover: 200 40% 13%;
-    --popover-foreground: 195 30% 94%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
 
-    /* Primary: cyan eléctrico */
-    --primary: 186 100% 50%;
-    --primary-foreground: 200 45% 8%;
-    --primary-glow: 186 100% 60%;
+    --primary: 240 6% 10%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 240 6% 10%;
 
-    --secondary: 200 35% 17%;
-    --secondary-foreground: 195 20% 80%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 10%;
 
-    --muted: 200 35% 17%;
-    --muted-foreground: 200 15% 52%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;   /* #71717A */
 
-    --accent: 200 35% 20%;
-    --accent-foreground: 186 100% 50%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 6% 10%;
 
-    --destructive: 0 72% 51%;
+    --destructive: 0 72% 42%;
     --destructive-foreground: 0 0% 100%;
 
     /* Finanzas */
-    --income: 158 64% 42%;
+    --income: 152 62% 30%;
     --income-foreground: 0 0% 100%;
-    --income-light: 158 35% 12%;
+    --income-light: 150 40% 96%;
 
-    --expense: 4 74% 52%;
+    --expense: 0 66% 44%;
     --expense-foreground: 0 0% 100%;
-    --expense-light: 4 50% 11%;
+    --expense-light: 0 70% 97%;
 
-    --recurring: 186 100% 40%;
-    --recurring-foreground: 200 45% 8%;
-    --recurring-light: 186 50% 12%;
+    --recurring: 240 4% 46%;
+    --recurring-foreground: 0 0% 100%;
+    --recurring-light: 240 5% 96%;
 
-    --goal: 270 60% 58%;
+    --goal: 240 6% 25%;
     --goal-foreground: 0 0% 100%;
-    --goal-light: 270 40% 12%;
+    --goal-light: 240 5% 96%;
 
-    /* Bancos */
-    --santander: 0 100% 46%;
-    --lacaixa: 189 100% 41%;
-    --ing: 25 100% 50%;
-    --revolut: 195 30% 94%;
-    --bbva: 211 100% 35%;
-    --traderepublic: 0 0% 14%;
+    /* Bancos (apagados: solo para puntos y líneas finas) */
+    --santander: 4 45% 52%;
+    --lacaixa: 212 35% 50%;
+    --ing: 25 50% 55%;
+    --revolut: 250 12% 60%;
+    --bbva: 215 40% 42%;
+    --traderepublic: 240 5% 26%;
 
-    --border: 200 30% 20%;
-    --input: 200 30% 18%;
-    --ring: 186 100% 50%;
+    --border: 240 6% 90%;             /* #E4E4E7 */
+    --input: 240 6% 88%;
+    --ring: 240 6% 10%;
 
-    --radius: 0.875rem;
+    --radius: 0.625rem;
 
-    /* Sidebar */
-    --sidebar-background: 200 45% 8%;
-    --sidebar-foreground: 195 20% 80%;
-    --sidebar-primary: 186 100% 50%;
-    --sidebar-primary-foreground: 200 45% 8%;
-    --sidebar-accent: 200 35% 14%;
-    --sidebar-accent-foreground: 186 100% 50%;
-    --sidebar-border: 200 30% 16%;
-    --sidebar-ring: 186 100% 50%;
-  }
-
-  .dark {
-    --background: 200 45% 10%;
-    --foreground: 195 30% 94%;
-    --card: 200 40% 13%;
-    --card-foreground: 195 30% 94%;
-    --popover: 200 40% 13%;
-    --popover-foreground: 195 30% 94%;
-    --primary: 186 100% 50%;
-    --primary-foreground: 200 45% 8%;
-    --secondary: 200 35% 17%;
-    --secondary-foreground: 195 20% 80%;
-    --muted: 200 35% 17%;
-    --muted-foreground: 200 15% 52%;
-    --accent: 200 35% 20%;
-    --accent-foreground: 186 100% 50%;
-    --destructive: 0 62% 48%;
-    --destructive-foreground: 0 0% 100%;
-    --income: 158 60% 48%;
-    --income-foreground: 0 0% 100%;
-    --income-light: 158 35% 10%;
-    --expense: 4 80% 52%;
-    --expense-foreground: 0 0% 100%;
-    --expense-light: 4 50% 10%;
-    --recurring: 186 100% 40%;
-    --recurring-foreground: 200 45% 8%;
-    --recurring-light: 186 50% 12%;
-    --goal: 270 60% 58%;
-    --goal-foreground: 0 0% 100%;
-    --goal-light: 270 40% 12%;
-    --santander: 0 100% 46%;
-    --lacaixa: 189 100% 41%;
-    --ing: 25 100% 50%;
-    --revolut: 195 30% 94%;
-    --bbva: 211 100% 35%;
-    --traderepublic: 0 0% 14%;
-    --border: 200 30% 20%;
-    --input: 200 30% 18%;
-    --ring: 186 100% 50%;
-    --sidebar-background: 200 45% 8%;
-    --sidebar-foreground: 195 20% 80%;
-    --sidebar-primary: 186 100% 50%;
-    --sidebar-primary-foreground: 200 45% 8%;
-    --sidebar-accent: 200 35% 14%;
-    --sidebar-accent-foreground: 186 100% 50%;
-    --sidebar-border: 200 30% 16%;
-    --sidebar-ring: 186 100% 50%;
+    --sidebar-background: 60 9% 98%;
+    --sidebar-foreground: 240 4% 46%;
+    --sidebar-primary: 240 6% 10%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 5% 94%;
+    --sidebar-accent-foreground: 240 6% 10%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 240 6% 10%;
   }
 }
 
@@ -147,13 +99,8 @@
     padding: 0;
     overscroll-behavior: none;
     -webkit-overflow-scrolling: touch;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    letter-spacing: -0.01em;
-    background:
-      radial-gradient(ellipse at 0% 0%, hsl(195 60% 16%) 0%, transparent 55%),
-      radial-gradient(ellipse at 100% 100%, hsl(210 50% 12%) 0%, transparent 55%),
-      radial-gradient(ellipse at 50% 50%, hsl(200 45% 11%) 0%, transparent 70%),
-      hsl(200 45% 10%);
+    font-feature-settings: 'cv11', 'ss01';
+    letter-spacing: -0.006em;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -181,16 +128,13 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  input,
-  input[type="text"],
-  input[type="number"],
-  input[type="email"],
-  input[type="password"],
-  input[type="tel"],
-  textarea,
-  select,
-  button {
-    font-size: 16px !important;
+  /* iOS hace zoom en campos de menos de 16px: solo en pantallas táctiles pequeñas */
+  @media (max-width: 1024px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   }
 
   .overflow-auto, .overflow-y-auto {
@@ -204,96 +148,29 @@
 }
 
 @layer utilities {
-  /* ── Gradientes ── */
-  .gradient-income {
-    background: linear-gradient(135deg, hsl(var(--income)) 0%, hsl(158 70% 32%) 100%);
-  }
-  .gradient-expense {
-    background: linear-gradient(135deg, hsl(var(--expense)) 0%, hsl(4 80% 44%) 100%);
-  }
-  .gradient-recurring {
-    background: linear-gradient(135deg, hsl(186 100% 40%) 0%, hsl(195 80% 30%) 100%);
-  }
-  .gradient-goal {
-    background: linear-gradient(135deg, hsl(var(--goal)) 0%, hsl(262 70% 40%) 100%);
-  }
-  .gradient-cyan {
-    background: linear-gradient(135deg, hsl(186 100% 50%) 0%, hsl(195 90% 40%) 100%);
-  }
+  /* ── Rellenos planos (antes degradados) ── */
+  .gradient-income    { background: hsl(var(--income)); }
+  .gradient-expense   { background: hsl(var(--expense)); }
+  .gradient-recurring { background: hsl(var(--foreground)); }
+  .gradient-goal      { background: hsl(var(--foreground)); }
+  .gradient-cyan      { background: hsl(var(--foreground)); }
 
-  /* ── Glassmorphism Teal Premium ── */
-  .glass-card {
-    background: linear-gradient(
-      135deg,
-      hsl(200 40% 16% / 0.85) 0%,
-      hsl(200 35% 13% / 0.90) 100%
-    );
-    border: 1px solid hsl(186 60% 60% / 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    box-shadow:
-      0 1px 0 hsl(186 100% 80% / 0.04) inset,
-      0 4px 24px -4px hsl(200 45% 4% / 0.5),
-      0 12px 48px -12px hsl(200 45% 4% / 0.35);
-  }
-
-  .glass-card-elevated {
-    background: linear-gradient(
-      135deg,
-      hsl(200 40% 18% / 0.90) 0%,
-      hsl(200 35% 14% / 0.95) 100%
-    );
-    border: 1px solid hsl(186 60% 60% / 0.12);
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
-    box-shadow:
-      0 1px 0 hsl(186 100% 80% / 0.06) inset,
-      0 8px 32px -8px hsl(200 45% 4% / 0.6),
-      0 24px 64px -16px hsl(200 45% 4% / 0.45),
-      0 0 0 1px hsl(186 100% 50% / 0.04);
-  }
-
+  /* ── Tarjetas: blanco, borde fino, sin sombra ── */
+  .glass-card,
+  .glass-card-elevated,
   .glass-card-cyan {
-    background: linear-gradient(
-      135deg,
-      hsl(186 40% 16% / 0.90) 0%,
-      hsl(200 40% 14% / 0.95) 100%
-    );
-    border: 1px solid hsl(186 100% 50% / 0.20);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow:
-      0 1px 0 hsl(186 100% 70% / 0.08) inset,
-      0 8px 32px -8px hsl(186 50% 4% / 0.4),
-      0 0 32px -8px hsl(186 100% 50% / 0.06);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: none;
   }
 
-  /* ── Animaciones ── */
-  .animate-fade-in {
-    animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .animate-slide-up {
-    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .animate-section-enter {
-    animation: sectionEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-  .animate-pulse-glow {
-    animation: pulse-glow 3s ease-in-out infinite;
-  }
-  .animate-shimmer {
-    animation: shimmer 2.5s ease-in-out infinite;
-  }
+  /* ── Animaciones (discretas) ── */
+  .animate-fade-in       { animation: fadeIn 0.25s ease-out both; }
+  .animate-slide-up      { animation: fadeIn 0.25s ease-out both; }
+  .animate-section-enter { animation: fadeIn 0.2s ease-out both; }
+  .animate-float, .animate-pulse-glow, .animate-shimmer { animation: none; }
 
-  /* Stagger */
-  .stagger-1 { animation-delay: 60ms; }
-  .stagger-2 { animation-delay: 120ms; }
-  .stagger-3 { animation-delay: 180ms; }
-  .stagger-4 { animation-delay: 240ms; }
-  .stagger-5 { animation-delay: 300ms; }
+  .stagger-1, .stagger-2, .stagger-3, .stagger-4, .stagger-5 { animation-delay: 0ms; }
 
   /* ── Utilidades ── */
   .safe-area-pb {
@@ -304,75 +181,29 @@
     scrollbar-width: none;
   }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+  /* Cifras: misma fuente, dígitos de ancho fijo para que las columnas cuadren */
   .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
-  .text-cyan {
-    color: hsl(186 100% 50%);
-  }
-  .text-cyan-gradient {
-    background: linear-gradient(135deg, hsl(186 100% 60%) 0%, hsl(195 90% 45%) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .tabular { font-variant-numeric: tabular-nums; }
+  .text-cyan, .text-cyan-gradient {
+    color: hsl(var(--foreground));
   }
 
-  /* ── Keyframes ── */
+  /* Etiqueta pequeña en mayúsculas para encabezados de tarjeta */
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+
   @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0; transform: translateY(4px); }
     to   { opacity: 1; transform: translateY(0); }
   }
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes sectionEnter {
-    from { opacity: 0; transform: translateY(12px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    33%       { transform: translateY(-12px) rotate(1deg); }
-    66%       { transform: translateY(-6px) rotate(-1deg); }
-  }
-  @keyframes pulse-glow {
-    0%, 100% { opacity: 0.4; }
-    50%       { opacity: 0.8; }
-  }
-  @keyframes shimmer {
-    0%   { background-position: -200% center; }
-    100% { background-position: 200% center; }
-  }
-}/* Scrollbar personalizado */
-::-webkit-scrollbar {
-  width: 4px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: transparent;
-  border-radius: 999px;
-  transition: background 0.3s ease;
-}
-
-/* Solo aparece al hacer hover en el contenedor */
-*:hover::-webkit-scrollbar-thumb {
-  background: hsl(186 100% 45% / 0.5);
-}
-
-*::-webkit-scrollbar-thumb:hover {
-  background: hsl(186 100% 45% / 0.8);
-}
-
-/* Firefox */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-*:hover {
-  scrollbar-color: hsl(186 100% 45% / 0.5) transparent;
 }

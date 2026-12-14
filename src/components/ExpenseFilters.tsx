@@ -128,14 +128,14 @@ export const ExpenseFilters = ({
           onClick={() => setShowAdvanced(!showAdvanced)}
           className={`px-4 py-3 rounded-xl font-medium transition-all flex items-center gap-2 whitespace-nowrap ${
             showAdvanced || activeFiltersCount > 0
-              ? 'bg-primary text-primary-foreground shadow-md'
+              ? 'bg-primary text-primary-foreground '
               : 'bg-muted text-muted-foreground hover:bg-accent'
           }`}
         >
           <Filter className="w-5 h-5" />
           Filtros
           {activeFiltersCount > 0 && (
-            <span className="px-2 py-0.5 bg-primary-foreground text-primary rounded-full text-xs font-bold">
+            <span className="px-2 py-0.5 bg-primary-foreground text-primary rounded-full text-xs font-semibold">
               {activeFiltersCount}
             </span>
           )}
@@ -184,7 +184,7 @@ export const ExpenseFilters = ({
                 onClick={() => toggleType('recurring')}
                 className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
                   filters.types.includes('recurring')
-                    ? 'bg-primary text-primary-foreground shadow-md'
+                    ? 'bg-primary text-primary-foreground '
                     : 'bg-background text-muted-foreground hover:bg-accent border-2 border-border'
                 }`}
               >
@@ -194,7 +194,7 @@ export const ExpenseFilters = ({
                 onClick={() => toggleType('oneTime')}
                 className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
                   filters.types.includes('oneTime')
-                    ? 'bg-primary text-primary-foreground shadow-md'
+                    ? 'bg-primary text-primary-foreground '
                     : 'bg-background text-muted-foreground hover:bg-accent border-2 border-border'
                 }`}
               >
@@ -216,7 +216,7 @@ export const ExpenseFilters = ({
                     onClick={() => toggleFrequency(freq.value)}
                     className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
                       filters.frequencies.includes(freq.value)
-                        ? 'bg-secondary text-secondary-foreground shadow-md'
+                        ? 'bg-secondary text-secondary-foreground '
                         : 'bg-background text-muted-foreground hover:bg-accent border-2 border-border'
                     }`}
                   >
@@ -239,7 +239,7 @@ export const ExpenseFilters = ({
                   onClick={() => toggleBank(bank.value)}
                   className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
                     filters.banks.includes(bank.value)
-                      ? 'bg-accent text-accent-foreground shadow-md'
+                      ? 'bg-accent text-accent-foreground '
                       : 'bg-background text-muted-foreground hover:bg-accent border-2 border-border'
                   }`}
                 >
@@ -258,7 +258,7 @@ export const ExpenseFilters = ({
             <span>Mostrando {totalExpenses} {totalExpenses === 1 ? 'gasto' : 'gastos'}</span>
           ) : (
             <span>
-              Mostrando <span className="text-primary font-bold">{filteredCount}</span> de {totalExpenses} gastos
+              Mostrando <span className="text-primary font-semibold">{filteredCount}</span> de {totalExpenses} gastos
             </span>
           )}
         </div>

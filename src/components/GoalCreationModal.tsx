@@ -143,23 +143,23 @@ export const GoalCreationModal = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-start justify-center z-50 p-4 py-8 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full my-auto flex flex-col animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 bg-zinc-950/30 backdrop-blur-sm flex items-start justify-center z-50 p-4 py-8 overflow-y-auto animate-in fade-in duration-200">
+      <div className="bg-card rounded-xl shadow-2xl max-w-3xl w-full my-auto flex flex-col animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="flex items-center justify-between p-3 border-b border-gray-200 flex-shrink-0">
+        <div className="flex items-center justify-between p-3 border-b border-border flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-100 rounded-lg">
-              <TrendingUp className="w-6 h-6 text-blue-600" />
+            <div className="p-2 bg-muted rounded-lg">
+              <TrendingUp className="w-6 h-6 text-foreground" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900">
+            <h3 className="text-xl font-semibold text-foreground">
               Nuevo Objetivo
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-muted rounded-lg transition-colors"
           >
-            <X className="w-5 h-5 text-gray-500" />
+            <X className="w-5 h-5 text-muted-foreground" />
           </button>
         </div>
 
@@ -169,7 +169,7 @@ export const GoalCreationModal = ({
           <div className="space-y-3">
           {/* Nombre del objetivo */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold text-foreground/80 mb-2">
               ¿Qué quieres conseguir?
             </label>
             <input
@@ -177,13 +177,13 @@ export const GoalCreationModal = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ej: Viaje a Japón, MacBook Pro, Coche..."
-              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900 placeholder-gray-400"
+              className="w-full px-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-foreground/20 focus:border-transparent transition-all text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
           {/* Monto objetivo */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold text-foreground/80 mb-2">
               ¿Cuánto necesitas?
             </label>
             <div className="relative">
@@ -192,9 +192,9 @@ export const GoalCreationModal = ({
                 value={targetAmount}
                 onChange={(e) => setTargetAmount(e.target.value)}
                 placeholder="0"
-                className="w-full px-4 py-3 pr-12 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900"
+                className="w-full px-4 py-3 pr-12 border-2 border-border rounded-xl focus:ring-2 focus:ring-foreground/20 focus:border-transparent transition-all text-foreground"
               />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
                 €
               </span>
             </div>
@@ -231,16 +231,16 @@ export const GoalCreationModal = ({
 
           {/* Toggle: Fecha vs Cuota */}
           <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-3">
+            <label className="block text-sm font-semibold text-foreground/80 mb-3">
               ¿Cómo quieres calcularlo?
             </label>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-gray-100 rounded-xl">
+            <div className="grid grid-cols-2 gap-2 p-1 bg-muted rounded-xl">
               <button
                 onClick={() => setCalculationMode('date')}
                 className={`px-4 py-2.5 rounded-lg font-medium text-sm transition-all ${
                   calculationMode === 'date'
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-card text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 <Calendar className="w-4 h-4 inline mr-2" />
@@ -250,8 +250,8 @@ export const GoalCreationModal = ({
                 onClick={() => setCalculationMode('quota')}
                 className={`px-4 py-2.5 rounded-lg font-medium text-sm transition-all ${
                   calculationMode === 'quota'
-                    ? 'bg-white text-blue-600 shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-card text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 <Euro className="w-4 h-4 inline mr-2" />
@@ -266,7 +266,7 @@ export const GoalCreationModal = ({
           {/* Modo FECHA */}
           {calculationMode === 'date' && (
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-3">
+              <label className="block text-sm font-semibold text-foreground/80 mb-3">
                 ¿Para cuándo lo necesitas?
               </label>
               <ModernCalendar
@@ -280,7 +280,7 @@ export const GoalCreationModal = ({
           {/* Modo CUOTA */}
           {calculationMode === 'quota' && (
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-foreground/80 mb-2">
                 ¿Cuánto puedes ahorrar al mes?
               </label>
               <div className="relative">
@@ -290,13 +290,13 @@ export const GoalCreationModal = ({
                   onChange={(e) => setMonthlyQuota(e.target.value)}
                   placeholder="0"
                   max={dineroLibre}
-                  className="w-full px-4 py-3 pr-16 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-gray-900"
+                  className="w-full px-4 py-3 pr-16 border-2 border-border rounded-xl focus:ring-2 focus:ring-foreground/20 focus:border-transparent transition-all text-foreground"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 font-medium">
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
                   € / mes
                 </span>
               </div>
-              <p className="text-xs text-gray-500 mt-2">
+              <p className="text-xs text-muted-foreground mt-2">
                 Tienes {dineroLibre.toFixed(0)}€ disponibles al mes
               </p>
             </div>
@@ -304,36 +304,36 @@ export const GoalCreationModal = ({
 
           {/* Preview de cálculos */}
           {targetAmount && ((calculationMode === 'date' && targetDate) || (calculationMode === 'quota' && monthlyQuota)) && (
-            <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-3 border-2 border-blue-100">
+            <div className="bg-muted rounded-lg p-3 border border-border">
               <div className="flex items-center gap-2 mb-1">
-                <DollarSign className="w-4 h-4 text-blue-600" />
-                <h4 className="font-semibold text-gray-900 text-sm">Resumen</h4>
+                <DollarSign className="w-4 h-4 text-foreground" />
+                <h4 className="font-semibold text-foreground text-sm">Resumen</h4>
               </div>
               
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="text-xs text-gray-600 mb-1">Cuota mensual</div>
-                  <div className="text-lg font-bold text-blue-600">
+                  <div className="text-xs text-muted-foreground mb-1">Cuota mensual</div>
+                  <div className="text-lg font-semibold text-foreground">
                     {calculatedQuota.toFixed(0)}€
                   </div>
-                  <div className="text-xs text-gray-500">por mes</div>
+                  <div className="text-xs text-muted-foreground">por mes</div>
                 </div>
                 
                 <div>
-                  <div className="text-xs text-gray-600 mb-1">Duración</div>
-                  <div className="text-lg font-bold text-purple-600">
+                  <div className="text-xs text-muted-foreground mb-1">Duración</div>
+                  <div className="text-lg font-semibold text-foreground">
                     {monthsNeeded}
                   </div>
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-muted-foreground">
                     {monthsNeeded === 1 ? 'mes' : 'meses'}
                   </div>
                 </div>
               </div>
 
               {calculatedDate && (
-                <div className="mt-2 pt-2 border-t border-blue-200">
-                  <div className="text-xs text-gray-600 mb-1">Fecha estimada</div>
-                  <div className="text-sm font-semibold text-gray-900">
+                <div className="mt-2 pt-2 border-t border-border">
+                  <div className="text-xs text-muted-foreground mb-1">Fecha estimada</div>
+                  <div className="text-sm font-semibold text-foreground">
                     📅 {formatDate(calculatedDate)}
                   </div>
                 </div>
@@ -353,16 +353,16 @@ export const GoalCreationModal = ({
         </div>
 
         {/* Footer - Fijo abajo */}
-        <div className="flex gap-3 p-3 border-t border-gray-200 bg-gray-50 rounded-b-2xl flex-shrink-0">
+        <div className="flex gap-3 p-3 border-t border-border bg-muted rounded-b-2xl flex-shrink-0">
           <button
             onClick={onClose}
-            className="flex-1 px-4 py-2.5 bg-white border-2 border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-semibold transition-colors"
+            className="flex-1 px-4 py-2.5 bg-card border-2 border-border hover:bg-muted text-foreground/80 rounded-xl font-semibold transition-colors"
           >
             Cancelar
           </button>
           <button
             onClick={handleSubmit}
-            className="flex-1 px-4 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl font-semibold transition-all shadow-lg shadow-blue-500/30"
+            className="flex-1 px-4 py-2.5 bg-foreground hover:bg-foreground/90 text-white rounded-xl font-semibold transition-all"
           >
             Crear Objetivo
           </button>

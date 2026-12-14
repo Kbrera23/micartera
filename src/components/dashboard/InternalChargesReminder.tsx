@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Undo2, CalendarClock } from 'lucide-react';
+import { Check, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -117,10 +117,9 @@ export const InternalChargesReminder = ({ refetch }: Props) => {
   if (!visibles.length) return null;
 
   return (
-    <Card className="glass-card border-0 rounded-2xl animate-fade-in">
-      <CardContent className="p-4 space-y-3">
+    <Card className="glass-card rounded-xl animate-fade-in">
+      <CardContent className="p-5 space-y-3">
         <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <CalendarClock className="w-4 h-4 text-primary" />
           Cargos a confirmar
         </div>
 
@@ -131,7 +130,7 @@ export const InternalChargesReminder = ({ refetch }: Props) => {
               <div className="flex-1 min-w-[160px]">
                 <p className="text-sm text-foreground">
                   {c.nombre}{' '}
-                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-sky-500/40 text-sky-400 bg-sky-500/10">
+                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-border text-foreground bg-muted">
                     {BANCO_LABEL[c.banco] || c.banco}
                   </Badge>
                 </p>

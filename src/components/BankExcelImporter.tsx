@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import * as XLSX from 'xlsx';
 import { Upload, Check, X, FileSpreadsheet, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ import {
   parseFechaCelda,
   esGasto,
 } from '@/lib/bankParsing';
-import { esMismoMovimiento } from '@/lib/duplicateDetection';
+import { esMismoMovimiento, esMismoImporteYDia } from '@/lib/duplicateDetection';
 import { categoriaPorReglas, extraerComercio } from '@/lib/categoryRules';
 import { normalizar, conceptoContieneNombre, buscarCargosNoEncontrados, CargoFijo } from '@/lib/fixedCharges';
 import { detectarTransferencia, TransferRule } from '@/lib/transferRules';
@@ -96,6 +96,16 @@ interface Movimiento {
   esTransferencia?: boolean;
   transferBanco?: string;
   transferTipo?: string;
+  /** Id del movimiento en bank_transactions cuando viene de la sincronización bancaria. */
+  origenId?: string;
+}
+
+/** Fila bruta (de un Excel o de la sincronización bancaria) antes de clasificarla. */
+export interface FilaMovimiento {
+  concepto: string;
+  importe: number;        // con signo: negativo = cargo
+  fecha: string | null;   // ISO
+  origenId?: string;      // id en bank_transactions (solo sincronización bancaria)
 }
 
 type Regla = { comercio: string; categoria: string };
@@ -142,18 +152,41 @@ const parseExcelFile = async (
     }
   }
 
-  const fijosSet = new Set(reglasFijos.map(normalizar).filter(Boolean));
-  const recurrentes = nombresRecurrentes.filter(n => normalizar(n).length > 2);
-
-  const movimientos: Movimiento[] = [];
+  const filas: FilaMovimiento[] = [];
   for (let i = headerRowIdx + 1; i < rows.length; i++) {
     const row = rows[i];
     if (!row?.length) continue;
     const concepto = String(row[conceptoIdx] || '').trim();
     const importeRaw = String(row[importeIdx] || '').trim();
     if (!concepto || !importeRaw) continue;
-    const importe = parseImporte(importeRaw);
-    const fecha = fechaIdx !== -1 ? parseFechaCelda(row[fechaIdx]) : null;
+    filas.push({
+      concepto,
+      importe: parseImporte(importeRaw),
+      fecha: fechaIdx !== -1 ? parseFechaCelda(row[fechaIdx]) : null,
+    });
+  }
+  const movimientos = clasificarFilas(filas, reglas, reglasFijos, nombresRecurrentes, reglasTransfer);
+  if (!movimientos.length) throw new Error('El archivo no contiene movimientos');
+  return { movimientos, saldoSantander };
+};
+
+/**
+ * Clasifica filas brutas (Excel o banco): ingresos, transferencias internas,
+ * gastos fijos y categoría por reglas/palabras clave. Mismo criterio para ambos orígenes.
+ */
+export const clasificarFilas = (
+  filas: FilaMovimiento[],
+  reglas: Regla[] = [],
+  reglasFijos: string[] = [],
+  nombresRecurrentes: string[] = [],
+  reglasTransfer: TransferRule[] = [],
+): Movimiento[] => {
+  const fijosSet = new Set(reglasFijos.map(normalizar).filter(Boolean));
+  const recurrentes = nombresRecurrentes.filter(n => normalizar(n).length > 2);
+
+  const movimientos: Movimiento[] = [];
+  for (let i = 0; i < filas.length; i++) {
+    const { concepto, importe, fecha, origenId } = filas[i];
 
     if (!esGasto(importe)) {
       // Positivo: ingreso (Bizum recibido, nómina...). Sin fijos ni categorización.
@@ -161,6 +194,7 @@ const parseExcelFile = async (
       const low = concepto.toLowerCase();
       movimientos.push({
         id: `${i}-${Math.random().toString(36).slice(2, 8)}`,
+        origenId,
         concepto: limpiarConcepto(concepto),
         conceptoOriginal: concepto,
         importe: Math.abs(importe),
@@ -181,6 +215,7 @@ const parseExcelFile = async (
     if (transfer) {
       movimientos.push({
         id: `${i}-${Math.random().toString(36).slice(2, 8)}`,
+        origenId,
         concepto: limpiarConcepto(concepto),
         conceptoOriginal: concepto,
         importe: Math.abs(importe),
@@ -211,6 +246,7 @@ const parseExcelFile = async (
 
     movimientos.push({
       id: `${i}-${Math.random().toString(36).slice(2, 8)}`,
+      origenId,
       concepto: limpiarConcepto(concepto),
       conceptoOriginal: concepto,
       importe: Math.abs(importe),
@@ -223,17 +259,31 @@ const parseExcelFile = async (
       esIngreso: false,
     });
   }
-  if (!movimientos.length) throw new Error('El archivo no contiene movimientos');
-  return { movimientos, saldoSantander };
+  return movimientos;
 };
 
 
-interface Props { onImported?: () => void; gastosRecurrentes?: CargoFijo[]; }
+interface Props {
+  onImported?: () => void;
+  gastosRecurrentes?: CargoFijo[];
+  /** Modo banco: movimientos sincronizados pendientes de revisar (en vez de subir un Excel). */
+  filasBanco?: FilaMovimiento[];
+  /** Control externo del diálogo (modo banco). */
+  abierto?: boolean;
+  onAbiertoChange?: (o: boolean) => void;
+  /** Oculta el botón "Importar movimientos" (cuando otro componente abre el diálogo). */
+  sinBoton?: boolean;
+}
 
-export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props) => {
+export const BankExcelImporter = ({
+  onImported, gastosRecurrentes = [], filasBanco, abierto, onAbiertoChange, sinBoton,
+}: Props) => {
 
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
+  const modoBanco = !!filasBanco;
+  const [openInterno, setOpenInterno] = useState(false);
+  const open = abierto ?? openInterno;
+  const setOpen = (o: boolean) => { if (abierto === undefined) setOpenInterno(o); onAbiertoChange?.(o); };
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -252,6 +302,11 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
   const reset = () => { setFile(null); setMovimientos([]); setSaldoSantander(null); setProcessing(false); setSaving(false); setFiltro(null); };
   const handleClose = (o: boolean) => { setOpen(o); if (!o) reset(); };
 
+  useEffect(() => {
+    if (open && modoBanco && !movimientos.length && !processing) handleProcess();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, modoBanco]);
+
   const validateAndSetFile = (f: File) => {
     const name = f.name.toLowerCase();
     if (!name.endsWith('.xls') && !name.endsWith('.xlsx')) { toast.error('Solo se permiten archivos .xls o .xlsx'); return; }
@@ -265,7 +320,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
   }, []);
 
   const handleProcess = async () => {
-    if (!file) return;
+    if (!file && !modoBanco) return;
     setProcessing(true);
     try {
       // Cargar las reglas aprendidas del usuario (sin bloquear si falla)
@@ -318,14 +373,27 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
         }
       }
 
-      const { movimientos: movs, saldoSantander: saldo } = await parseExcelFile(
-        file,
-        reglasActuales,
-        fijosActuales,
-        gastosRecurrentes.map(g => g.name),
-        transferActuales,
-      );
-      setSaldoSantander(saldo);
+      let movs: Movimiento[];
+      if (modoBanco) {
+        movs = clasificarFilas(
+          filasBanco || [],
+          reglasActuales,
+          fijosActuales,
+          gastosRecurrentes.map(g => g.name),
+          transferActuales,
+        );
+        setSaldoSantander(null); // el saldo ya lo actualiza la sincronización
+      } else {
+        const r = await parseExcelFile(
+          file!,
+          reglasActuales,
+          fijosActuales,
+          gastosRecurrentes.map(g => g.name),
+          transferActuales,
+        );
+        movs = r.movimientos;
+        setSaldoSantander(r.saldoSantander);
+      }
 
 
 
@@ -366,7 +434,10 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
             }));
             for (const m of gastosMovs) {
               if (m.duplicado) continue;
-              if (existentes.some(e => esMismoMovimiento(m, e))) {
+              // Del banco el texto puede venir distinto que en el Excel: ahí basta con
+              // mismo importe y mismo día para marcarlo (queda desmarcado, tú decides).
+              const coincide = modoBanco ? esMismoImporteYDia : esMismoMovimiento;
+              if (existentes.some(e => coincide(m, e))) {
                 m.duplicado = true;
                 m.incluir = false;
               }
@@ -390,9 +461,10 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
               importe: Number(r.amount),
               fecha: (r.fecha as string) || null,
             }));
+            const coincide = modoBanco ? esMismoImporteYDia : esMismoMovimiento;
             for (const m of ingresosMovs) {
               if (m.duplicado) continue;
-              if (existentes.some(e => esMismoMovimiento(m, e))) {
+              if (existentes.some(e => coincide(m, e))) {
                 m.duplicado = true;
                 m.incluir = false;
               }
@@ -515,7 +587,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
       if (seleccionados.length) {
         const { error } = await supabase.from('pending_imports').insert({
           user_id: user.id,
-          file_name: file?.name || 'Archivo bancario',
+          file_name: modoBanco ? 'Banco (sincronizado)' : (file?.name || 'Archivo bancario'),
           movimientos: seleccionados.map(m => ({
             concepto: m.concepto,
             importe: m.importe,
@@ -585,6 +657,19 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
           .eq('bank', 'santander');
         if (bankErr) console.error('Error actualizando saldo Santander', bankErr);
       }
+      if (modoBanco) {
+        // Todo lo que se ha mostrado queda revisado (incluido lo que desmarcaste):
+        // no vuelve a aparecer. Los movimientos del banco no se tocan.
+        const ids = (filasBanco || []).map(f => f.origenId).filter((x): x is string => !!x);
+        for (let i = 0; i < ids.length; i += 200) {
+          const { error: revErr } = await supabase
+            .from('bank_transactions' as any)
+            .update({ reviewed: true } as any)
+            .in('id', ids.slice(i, i + 200));
+          if (revErr) console.error('Error marcando movimientos revisados', revErr);
+        }
+        window.dispatchEvent(new Event('bank-transactions-updated'));
+      }
       window.dispatchEvent(new Event('pending-import-updated'));
       if (seleccionados.length) toast.success(`${seleccionados.length} movimientos listos — confírmalos en el Dashboard`);
       onImported?.();
@@ -629,36 +714,46 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
 
   return (
     <>
-      <Button
+      {!sinBoton && <Button
         variant="outline"
         className="w-full h-11 rounded-xl font-medium gap-2 border-primary/20 hover:border-primary/40 hover:bg-primary/5 transition-all"
-        style={{ background: 'hsl(186 30% 14%)', color: 'hsl(186 100% 65%)' }}
+        style={{ background: 'hsl(var(--card))', color: 'hsl(var(--foreground))' }}
         onClick={() => setOpen(true)}
       >
         <Upload className="w-4 h-4" />
-        Importar Movimientos Bancarios
-      </Button>
+        Importar movimientos (Excel)
+      </Button>}
 
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent
-          className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col p-0 border-0 rounded-2xl"
-          style={{ background: 'hsl(200 40% 11%)', border: '1px solid hsl(186 60% 50% / 0.12)' }}
+          className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col p-0 border-0 rounded-xl"
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}
         >
-          <DialogHeader className="px-6 pt-6 pb-3 border-b" style={{ borderColor: 'hsl(200 30% 18%)' }}>
+          <DialogHeader className="px-6 pt-6 pb-3 border-b" style={{ borderColor: 'hsl(var(--border))' }}>
             <DialogTitle className="text-xl text-foreground flex items-center gap-3">
-              <div className="p-2 rounded-xl" style={{ background: 'hsl(186 30% 16%)', border: '1px solid hsl(186 100% 50% / 0.20)' }}>
+              <div className="p-2 rounded-xl" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
                 <FileSpreadsheet className="w-5 h-5 text-primary" />
               </div>
-              Importar Movimientos Bancarios
+              {modoBanco ? 'Movimientos nuevos del banco' : 'Importar movimientos bancarios'}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Sube un archivo Excel del banco y categoriza automáticamente tus gastos.
+              {modoBanco
+                ? 'Revisa lo que ha llegado de tu banco. Lo que confirmes se añade a tus gastos e ingresos.'
+                : 'Sube un archivo Excel del banco y categoriza automáticamente tus gastos.'}
             </DialogDescription>
           </DialogHeader>
 
           <div className="flex-1 overflow-y-auto px-6 pb-6 space-y-4 mt-4">
+            {modoBanco && !movimientos.length && (
+              <div className="py-10 text-center text-sm text-muted-foreground">
+                {processing
+                  ? <><Loader2 className="w-5 h-5 mx-auto mb-2 animate-spin" />Clasificando movimientos…</>
+                  : 'No hay movimientos nuevos.'}
+              </div>
+            )}
+
             {/* Dropzone */}
-            {!movimientos.length && (
+            {!modoBanco && !movimientos.length && (
               <div
                 onDragOver={e => { e.preventDefault(); setDragActive(true); }}
                 onDragLeave={() => setDragActive(false)}
@@ -670,10 +765,10 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                     ? 'border-primary bg-primary/5'
                     : 'hover:border-primary/50 hover:bg-primary/3'
                 )}
-                style={{ borderColor: dragActive ? 'hsl(186 100% 50%)' : 'hsl(200 30% 22%)' }}
+                style={{ borderColor: dragActive ? 'hsl(var(--foreground))' : 'hsl(var(--border))' }}
               >
-                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl flex items-center justify-center"
-                  style={{ background: 'hsl(186 30% 16%)', border: '1px solid hsl(186 100% 50% / 0.15)' }}>
+                <div className="w-14 h-14 mx-auto mb-4 rounded-xl flex items-center justify-center"
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
                   <Upload className="w-7 h-7 text-primary" />
                 </div>
                 <p className="text-foreground font-medium">
@@ -687,7 +782,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
 
             {file && !movimientos.length && (
               <div className="flex gap-2">
-                <Button className="flex-1 h-11 rounded-xl shadow-lg shadow-primary/20" onClick={handleProcess} disabled={processing}>
+                <Button className="flex-1 h-11 rounded-xl" onClick={handleProcess} disabled={processing}>
                   {processing ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Procesando...</> : <><FileSpreadsheet className="w-4 h-4 mr-2" />Procesar archivo</>}
                 </Button>
                 <Button variant="outline" className="rounded-xl" onClick={reset}><X className="w-4 h-4" /></Button>
@@ -698,7 +793,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
             {movimientos.length > 0 && (
               <div className="space-y-4">
                 <div className="flex flex-col gap-2 px-4 py-3 rounded-xl"
-                  style={{ background: 'hsl(200 35% 15%)', border: '1px solid hsl(200 30% 20%)' }}>
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">
                       <span className="font-semibold text-foreground">{incluidos.length}</span> de {movimientos.length - ingresosDetectados - transferenciasDetectadas} gastos seleccionados
@@ -710,21 +805,21 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                   {duplicadosCount > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('duplicados')}
-                      className={cn('text-left text-xs text-amber-400 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-amber-400/10',
-                        filtro === 'duplicados' && 'underline underline-offset-4 bg-amber-400/10')}>
+                      className={cn('text-left text-xs text-amber-700 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-amber-50',
+                        filtro === 'duplicados' && 'underline underline-offset-4 bg-amber-50')}>
                       ⚠ {duplicadosCount} {duplicadosCount === 1 ? 'movimiento ya existe' : 'movimientos ya existen'} — desmarcados, revísalos antes de confirmar.
                     </button>
                   )}
                   {fijosCount > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('fijos')}
-                      className={cn('text-left text-xs text-muted-foreground cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-white/5',
-                        filtro === 'fijos' && 'underline underline-offset-4 bg-white/5')}>
+                      className={cn('text-left text-xs text-muted-foreground cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-muted',
+                        filtro === 'fijos' && 'underline underline-offset-4 bg-muted')}>
                       🔁 {fijosCount} {fijosCount === 1 ? 'gasto fijo detectado' : 'gastos fijos detectados'} — fuera del recuento porque ya están contados.
                     </button>
                   )}
                   {cargosNoEncontrados.length > 0 && (
-                    <div className="text-left text-xs text-amber-400 -mx-2 px-2 py-1 rounded-lg bg-amber-400/5 space-y-1">
+                    <div className="text-left text-xs text-amber-700 -mx-2 px-2 py-1 rounded-lg bg-amber-50 space-y-1">
                       <p>
                         ⚠ {cargosNoEncontrados.length === 1
                           ? 'Un gasto fijo no aparece en este extracto:'
@@ -737,7 +832,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                           </li>
                         ))}
                       </ul>
-                      <p className="text-amber-400/70">
+                      <p className="text-amber-700/80">
                         Puede que se haya cobrado con otro concepto. Si lo ves en la lista, pulsa «Marcar como gasto fijo» en ese movimiento y el aviso desaparece (si el importe coincide).
                       </p>
                     </div>
@@ -745,24 +840,24 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                   {sinFecha > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('sinfecha')}
-                      className={cn('text-left text-xs text-amber-400 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-amber-400/10',
-                        filtro === 'sinfecha' && 'underline underline-offset-4 bg-amber-400/10')}>
+                      className={cn('text-left text-xs text-amber-700 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-amber-50',
+                        filtro === 'sinfecha' && 'underline underline-offset-4 bg-amber-50')}>
                       ⚠ {sinFecha} {sinFecha === 1 ? 'movimiento sin fecha' : 'movimientos sin fecha'} — se registrarán con la fecha de hoy.
                     </button>
                   )}
                   {ingresosDetectados > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('ingresos')}
-                      className={cn('text-left text-xs text-emerald-400 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-emerald-400/10',
-                        filtro === 'ingresos' && 'underline underline-offset-4 bg-emerald-400/10')}>
+                      className={cn('text-left text-xs text-income cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-income-light',
+                        filtro === 'ingresos' && 'underline underline-offset-4 bg-income-light')}>
                       + {ingresosDetectados} {ingresosDetectados === 1 ? 'ingreso detectado' : 'ingresos detectados'} ({ingresosIncluidos.length} seleccionados, +{formatCurrency(ingresosIncluidos.reduce((s, m) => s + m.importe, 0))})
                     </button>
                   )}
                   {transferenciasDetectadas > 0 && (
                     <button type="button"
                       onClick={() => toggleFiltro('transferencias')}
-                      className={cn('text-left text-xs text-sky-400 cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-sky-400/10',
-                        filtro === 'transferencias' && 'underline underline-offset-4 bg-sky-400/10')}>
+                      className={cn('text-left text-xs text-foreground cursor-pointer -mx-2 px-2 py-1 rounded-lg transition-colors hover:bg-muted',
+                        filtro === 'transferencias' && 'underline underline-offset-4 bg-muted')}>
                       ↔ {transferenciasDetectadas} {transferenciasDetectadas === 1 ? 'transferencia interna detectada' : 'transferencias internas detectadas'} ({transferenciasIncluidas.length} seleccionadas, {formatCurrency(transferenciasIncluidas.reduce((s, m) => s + m.importe, 0))}) — salen del Dinero Libre, no cuentan como gasto.
                     </button>
                   )}
@@ -777,10 +872,10 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                 </div>
 
 
-                <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(200 30% 18%)' }}>
+                <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
                   <div className="max-h-[45vh] overflow-y-auto">
                     <table className="w-full text-sm">
-                      <thead className="sticky top-0 z-10" style={{ background: 'hsl(200 40% 13%)' }}>
+                      <thead className="sticky top-0 z-10" style={{ background: 'hsl(var(--card))' }}>
                         <tr className="text-left text-muted-foreground">
                           <th className="px-3 py-3 font-medium w-10"></th>
                           <th className="px-4 py-3 font-medium">Concepto</th>
@@ -793,16 +888,16 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                       <tbody>
                         {movimientosVisibles.map((m, i) => {
                           const meta = getCategoryMeta(m.categoria);
-                          const baseBg = i % 2 === 0 ? 'hsl(200 40% 11%)' : 'hsl(200 35% 13%)';
+                          const baseBg = i % 2 === 0 ? 'hsl(var(--card))' : 'hsl(var(--muted) / 0.5)';
                           return (
                             <tr key={m.id}
                               className={cn(
-                                'border-t transition-colors hover:bg-white/3',
-                                m.duplicado && 'bg-amber-500/10',
+                                'border-t transition-colors hover:bg-muted',
+                                m.duplicado && 'bg-amber-50',
                                 m.esFijo && 'opacity-50',
                                 !m.incluir && !m.esFijo && 'opacity-60'
                               )}
-                              style={{ borderColor: 'hsl(200 30% 17%)', background: m.duplicado ? undefined : baseBg }}>
+                              style={{ borderColor: 'hsl(var(--border))', background: m.duplicado ? undefined : baseBg }}>
                               <td className="px-3 py-3">
                                 <Checkbox
                                   checked={m.incluir}
@@ -814,7 +909,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                                 <div className="flex items-center gap-2">
                                   <span className="truncate">{m.concepto}</span>
                                   {m.duplicado && (
-                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500/40 text-amber-400 bg-amber-500/10 shrink-0">
+                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-200 text-amber-700 bg-amber-50 shrink-0">
                                       Ya existe
                                     </Badge>
                                   )}
@@ -824,7 +919,7 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                                     </Badge>
                                   )}
                                   {m.esTransferencia && (
-                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-sky-500/40 text-sky-400 bg-sky-500/10 shrink-0">
+                                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-border text-foreground bg-muted shrink-0">
                                       ↔ Transferencia
                                     </Badge>
                                   )}
@@ -839,32 +934,32 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                                 )}
                               </td>
 
-                              <td className={cn('px-4 py-3 font-mono whitespace-nowrap', m.fecha ? 'text-muted-foreground' : 'text-amber-400')}>
+                              <td className={cn('px-4 py-3 font-mono whitespace-nowrap', m.fecha ? 'text-muted-foreground' : 'text-amber-700')}>
                                 {m.fecha ? formatFechaES(m.fecha) : 'Sin fecha'}
                               </td>
 
-                              <td className={cn('px-4 py-3 text-right font-mono', m.esIngreso ? 'text-emerald-400' : 'text-foreground')}>
+                              <td className={cn('px-4 py-3 text-right font-mono', m.esIngreso ? 'text-income' : 'text-foreground')}>
                                 {m.esIngreso ? '+' : ''}{formatCurrency(m.importe)}
                               </td>
                               <td className="px-4 py-3">
                                 {m.esTransferencia ? (
-                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-sky-500/40 text-sky-400 bg-sky-500/10 capitalize">
+                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-border text-foreground bg-muted capitalize">
                                     → {m.transferBanco || 'otra cuenta'}
                                   </Badge>
                                 ) : m.esIngreso ? (
-                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-emerald-500/40 text-emerald-400 bg-emerald-500/10">
+                                  <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 border-income/25 text-income bg-income-light">
                                     {m.tipo === 'nomina' ? 'Nómina' : 'Ingreso'}
                                   </Badge>
                                 ) : (
                                 <Select value={m.categoria} onValueChange={v => updateCategoria(m.id, v as CategoryName)}>
-                                  <SelectTrigger className={cn('w-[170px] h-8 border text-xs', meta.color)}>
+                                  <SelectTrigger className="w-[170px] h-8 border border-border bg-card text-xs text-foreground">
                                     <SelectValue>
                                       <span className="flex items-center gap-1.5">
                                         <span>{meta.icon}</span><span>{m.categoria}</span>
                                       </span>
                                     </SelectValue>
                                   </SelectTrigger>
-                                  <SelectContent style={{ background: 'hsl(200 40% 13%)', borderColor: 'hsl(200 30% 20%)' }}>
+                                  <SelectContent style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--border))' }}>
                                     {CATEGORIES.map(c => (
                                       <SelectItem key={c.name} value={c.name}>
                                         <span className="flex items-center gap-2"><span>{c.icon}</span><span>{c.name}</span></span>
@@ -888,12 +983,11 @@ export const BankExcelImporter = ({ onImported, gastosRecurrentes = [] }: Props)
                   </div>
                 </div>
 
-                <Button size="lg" className="w-full h-12 rounded-xl text-base font-semibold shadow-xl shadow-income/20"
-                  style={{ background: 'linear-gradient(135deg, hsl(158 64% 42%), hsl(158 64% 32%))', color: 'white' }}
+                <Button size="lg" className="w-full h-11 rounded-md text-sm font-medium"
                   onClick={handleConfirmar} disabled={saving || (!incluidos.length && !ingresosIncluidos.length && !transferenciasIncluidas.length)}>
                   {saving
                     ? <><Loader2 className="w-5 h-5 mr-2 animate-spin" />Guardando...</>
-                    : <><Check className="w-5 h-5 mr-2" />Confirmar y Guardar {incluidos.length + ingresosIncluidos.length + transferenciasIncluidas.length} Movimientos</>}
+                    : <><Check className="w-5 h-5 mr-2" />Confirmar {incluidos.length + ingresosIncluidos.length + transferenciasIncluidas.length} movimientos</>}
                 </Button>
               </div>
             )}

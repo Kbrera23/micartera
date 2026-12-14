@@ -151,14 +151,14 @@ export const PendingImportCard = ({ refetch }: Props) => {
 
   return (
     <Card
-      className="glass-card border-0 rounded-2xl text-foreground animate-fade-in"
-      style={{ borderColor: 'hsl(186 100% 50% / 0.15)', borderWidth: 1, borderStyle: 'solid' }}
+      className="glass-card rounded-xl text-foreground animate-fade-in"
+      style={{ borderColor: 'hsl(var(--border))', borderWidth: 1, borderStyle: 'solid' }}
     >
       <CardContent className="p-4">
         <div className="flex items-center gap-3">
           <div
             className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-            style={{ background: 'hsl(186 100% 50% / 0.12)', color: 'hsl(186 100% 70%)' }}
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}
           >
             <FileSpreadsheet className="w-5 h-5" />
           </div>
@@ -169,18 +169,18 @@ export const PendingImportCard = ({ refetch }: Props) => {
             <p className="text-xs text-muted-foreground truncate">
               {pending.movimientos.length} movimientos · {pending.file_name}
               {sinCategoria > 0 && (
-                <span className="ml-1 text-amber-400">· ⚠ {sinCategoria} sin categoría</span>
+                <span className="ml-1 text-amber-700">· ⚠ {sinCategoria} sin categoría</span>
               )}
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-lg font-bold font-mono text-rose-400">-{formatCurrency(total)}</span>
+            <span className="text-lg font-semibold font-mono text-expense">-{formatCurrency(total)}</span>
             <ArrowRight className="w-4 h-4 text-muted-foreground" />
             <Button
               size="sm"
               onClick={handleAccept}
               disabled={saving}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white border-0 text-xs flex items-center gap-1"
+              className="text-xs flex items-center gap-1"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               Aceptar
@@ -190,7 +190,7 @@ export const PendingImportCard = ({ refetch }: Props) => {
               variant="ghost"
               onClick={handleDiscard}
               disabled={saving}
-              className="text-muted-foreground hover:text-rose-400 h-8 w-8 p-0"
+              className="text-muted-foreground hover:text-expense h-8 w-8 p-0"
               aria-label="Descartar"
             >
               <X className="w-4 h-4" />
@@ -207,14 +207,14 @@ export const PendingImportCard = ({ refetch }: Props) => {
         </button>
 
         {expanded && (
-          <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border" style={{ borderColor: 'hsl(200 30% 18%)' }}>
+          <div className="mt-3 max-h-64 overflow-y-auto rounded-lg border" style={{ borderColor: 'hsl(var(--border))' }}>
             <table className="w-full text-xs">
               <tbody>
                 {pending.movimientos.map((m, i) => (
-                  <tr key={i} className="border-t" style={{ borderColor: 'hsl(200 30% 16%)' }}>
+                  <tr key={i} className="border-t" style={{ borderColor: 'hsl(var(--border))' }}>
                     <td className="px-3 py-2 text-foreground truncate max-w-[220px]" title={m.concepto}>{m.concepto}</td>
                     <td className="px-3 py-2 text-muted-foreground">{m.categoria}</td>
-                    <td className="px-3 py-2 text-right font-mono text-rose-400">-{formatCurrency(m.importe)}</td>
+                    <td className="px-3 py-2 text-right font-mono text-expense">-{formatCurrency(m.importe)}</td>
                   </tr>
                 ))}
               </tbody>

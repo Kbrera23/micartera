@@ -56,18 +56,13 @@ const GoalCard = ({ goal, onToggleGoalStatus, onRemoveGoal, ahorro, mesesData }:
 
   return (
     <div className={cn(
-      "relative rounded-2xl p-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl",
-      "border backdrop-filter backdrop-blur-xl",
+      "relative rounded-xl p-5 border transition-colors",
       isCompleted
-        ? "bg-green-500/10 border-green-500/30 shadow-green-500/10"
+        ? "bg-income-light border-income/25"
         : isActive
-        ? "glass-card border-primary/15 hover:border-primary/30"
-        : "glass-card border-muted/30 opacity-75"
+        ? "glass-card hover:border-foreground/20"
+        : "glass-card opacity-70"
     )}>
-      {/* Glow superior sutil */}
-      {isActive && !isCompleted && (
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
-      )}
 
       {/* Header */}
       <div className="flex items-start justify-between mb-3">
@@ -77,7 +72,7 @@ const GoalCard = ({ goal, onToggleGoalStatus, onRemoveGoal, ahorro, mesesData }:
             <span className={cn(
               "px-2 py-0.5 rounded-full text-xs font-medium shrink-0",
               isCompleted
-                ? "bg-green-500/20 text-green-400"
+                ? "bg-green-500/20 text-income"
                 : isActive
                 ? "bg-primary/15 text-primary"
                 : "bg-muted text-muted-foreground"
@@ -88,9 +83,9 @@ const GoalCard = ({ goal, onToggleGoalStatus, onRemoveGoal, ahorro, mesesData }:
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Calendar className="w-3 h-3" />
             {isCompleted ? (
-              <span className="text-green-400 font-medium">Meta alcanzada</span>
+              <span className="text-income font-medium">Meta alcanzada</span>
             ) : isUrgent ? (
-              <span className="text-orange-400 font-medium">¡Faltan {daysLeft} días!</span>
+              <span className="text-amber-700 font-medium">¡Faltan {daysLeft} días!</span>
             ) : (
               <span>Faltan {monthsLeft} {monthsLeft === 1 ? 'mes' : 'meses'}</span>
             )}
@@ -98,8 +93,8 @@ const GoalCard = ({ goal, onToggleGoalStatus, onRemoveGoal, ahorro, mesesData }:
         </div>
         <div className="text-right shrink-0">
           <p className={cn(
-            "text-lg font-bold",
-            isCompleted ? "text-green-400" : "text-primary"
+            "text-lg font-semibold",
+            isCompleted ? "text-income" : "text-primary"
           )}>
             {formatCurrencyCompact(goal.current_amount)}
           </p>
@@ -115,23 +110,16 @@ const GoalCard = ({ goal, onToggleGoalStatus, onRemoveGoal, ahorro, mesesData }:
             className={cn(
               "absolute inset-0 rounded-full transition-all duration-1000 ease-out",
               isCompleted
-                ? "bg-gradient-to-r from-green-500 to-green-400"
-                : "bg-gradient-to-r from-primary via-primary/80 to-primary/60"
+                ? "bg-income"
+                : "bg-foreground"
             )}
             style={{ width: `${progressPct}%` }}
           />
-          {/* Shimmer */}
-          {isActive && !isCompleted && (
-            <div
-              className="absolute top-0 bottom-0 w-8 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-shimmer"
-              style={{ left: `${progressPct - 4}%` }}
-            />
-          )}
         </div>
         <div className="flex justify-between items-center text-xs">
           <span className={cn(
-            "font-bold",
-            isCompleted ? "text-green-400" : "text-primary"
+            "font-semibold",
+            isCompleted ? "text-income" : "text-primary"
           )}>
             {progressPct.toFixed(0)}%
           </span>
@@ -161,7 +149,7 @@ const GoalCard = ({ goal, onToggleGoalStatus, onRemoveGoal, ahorro, mesesData }:
               return est.alcanzable ? (
                 <PiggyBank className="h-4 w-4 text-muted-foreground" />
               ) : (
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                <AlertTriangle className="h-4 w-4 text-amber-700" />
               );
             })()}
             <span className="text-sm font-medium text-foreground">Estimación real</span>
@@ -181,7 +169,7 @@ const GoalCard = ({ goal, onToggleGoalStatus, onRemoveGoal, ahorro, mesesData }:
               );
             }
             return (
-              <p className="text-xs text-amber-500">
+              <p className="text-xs text-amber-700">
                 Con tu ahorro actual no llegarías a este objetivo. Revisa gastos o ingresos.
               </p>
             );
@@ -302,48 +290,38 @@ export const GoalsSection = ({
   const totalPendingAmount = pendingGoals.reduce((sum, g) => sum + g.target_amount, 0);
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      {/* Header Summary */}
-      <div className="glass-card-elevated rounded-2xl p-5 relative overflow-hidden">
-        {/* Glow de fondo */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative flex items-center justify-between mb-5">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <div className="p-1.5 rounded-lg bg-primary/10 border border-primary/20">
-                <Target className="w-4 h-4 text-primary" />
-              </div>
-              <h2 className="text-xl font-bold text-foreground">Mis Objetivos</h2>
-            </div>
-            <p className="text-xs text-muted-foreground ml-8">
-              {activeGoals.length > 0
-                ? `Ahorrando ${formatCurrencyCompact(totalActiveQuotas)}/mes`
-                : 'Sin objetivos activos'}
-            </p>
-          </div>
-          <Button size="sm" className="rounded-xl shadow-lg shadow-primary/20" onClick={() => setShowAddModal(true)}>
-            <Plus className="w-4 h-4 mr-1.5" />
-            Nuevo
-          </Button>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Metas</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {activeGoals.length > 0
+              ? `Ahorrando ${formatCurrencyCompact(totalActiveQuotas)}/mes`
+              : 'Sin objetivos activos'}
+          </p>
         </div>
+        <Button size="sm" className="h-9 gap-1.5" onClick={() => setShowAddModal(true)}>
+          <Plus className="w-4 h-4" />
+          Nueva meta
+        </Button>
+      </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl p-3 text-center" style={{ background: 'hsl(200 35% 16%)' }}>
-            <div className="text-xs text-muted-foreground mb-1">Activos</div>
-            <div className="text-2xl font-bold text-foreground">{activeGoals.length}</div>
-            <div className="text-xs text-muted-foreground">{formatCurrencyCompact(totalActiveAmount)}</div>
-          </div>
-          <div className="rounded-xl p-3 text-center border border-primary/15" style={{ background: 'hsl(186 30% 14%)' }}>
-            <div className="text-xs text-muted-foreground mb-1">Cuota/mes</div>
-            <div className="text-2xl font-bold text-primary">{formatCurrencyCompact(totalActiveQuotas)}</div>
-            <div className="text-xs text-muted-foreground">mensual</div>
-          </div>
-          <div className="rounded-xl p-3 text-center" style={{ background: 'hsl(200 35% 16%)' }}>
-            <div className="text-xs text-muted-foreground mb-1">Pausados</div>
-            <div className="text-2xl font-bold text-muted-foreground">{pendingGoals.length}</div>
-            <div className="text-xs text-muted-foreground">{formatCurrencyCompact(totalPendingAmount)}</div>
-          </div>
+      <div className="glass-card rounded-xl grid grid-cols-3">
+        <div className="p-5">
+          <p className="text-xs text-muted-foreground">Activas</p>
+          <p className="mt-2 text-2xl font-semibold text-foreground font-mono">{activeGoals.length}</p>
+          <p className="text-xs text-muted-foreground font-mono">{formatCurrencyCompact(totalActiveAmount)}</p>
+        </div>
+        <div className="p-5 border-l border-border">
+          <p className="text-xs text-muted-foreground">Cuota mensual</p>
+          <p className="mt-2 text-2xl font-semibold text-foreground font-mono">{formatCurrencyCompact(totalActiveQuotas)}</p>
+          <p className="text-xs text-muted-foreground">al mes</p>
+        </div>
+        <div className="p-5 border-l border-border">
+          <p className="text-xs text-muted-foreground">Pausadas</p>
+          <p className="mt-2 text-2xl font-semibold text-foreground font-mono">{pendingGoals.length}</p>
+          <p className="text-xs text-muted-foreground font-mono">{formatCurrencyCompact(totalPendingAmount)}</p>
         </div>
       </div>
 
@@ -351,7 +329,7 @@ export const GoalsSection = ({
       {activeGoals.length > 0 && (
         <div className="stagger-1">
           <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            
             Activos ({activeGoals.length})
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -379,13 +357,13 @@ export const GoalsSection = ({
 
       {/* Empty state */}
       {goals.length === 0 && (
-        <div className="glass-card rounded-2xl py-14 text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+        <div className="glass-card rounded-xl py-14 text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
             <Target className="w-8 h-8 text-primary/50" />
           </div>
           <h3 className="text-lg font-semibold text-foreground mb-1">No tienes objetivos aún</h3>
           <p className="text-muted-foreground text-sm mb-5">Crea tu primer objetivo y empieza a ahorrar</p>
-          <Button onClick={() => setShowAddModal(true)} className="rounded-xl shadow-lg shadow-primary/20">
+          <Button onClick={() => setShowAddModal(true)} className="rounded-xl">
             <Plus className="w-4 h-4 mr-1.5" />
             Crear Objetivo
           </Button>

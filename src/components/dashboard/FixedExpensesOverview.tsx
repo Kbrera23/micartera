@@ -95,11 +95,10 @@ export const FixedExpensesOverview = ({ rent, recurringExpenses }: Props) => {
   const totalMensual = items.reduce((s, i) => s + i.mensual, 0);
 
   return (
-    <Card className="glass-card border-0 rounded-2xl animate-fade-in">
-      <CardContent className="p-4 space-y-3">
+    <Card className="glass-card rounded-xl animate-fade-in">
+      <CardContent className="p-5 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <ListChecks className="w-4 h-4 text-primary" />
             Gastos fijos mensuales
           </div>
           <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-muted-foreground/30 text-muted-foreground">
@@ -107,7 +106,7 @@ export const FixedExpensesOverview = ({ rent, recurringExpenses }: Props) => {
           </Badge>
         </div>
 
-        <div className="divide-y divide-white/5">
+        <div className="divide-y divide-border">
           {items.map((i, idx) => (
             <div key={`${i.nombre}-${idx}`} className="flex items-center justify-between py-2">
               <span className="text-sm text-foreground">

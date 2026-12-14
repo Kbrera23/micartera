@@ -74,7 +74,7 @@ export const NotificationSettings = () => {
 
   if (loading) {
     return (
-      <Card className="border-none shadow-md rounded-2xl">
+      <Card className="border border-border shadow-none rounded-xl">
         <CardContent className="p-4">
           <div className="h-8 bg-muted rounded animate-pulse" />
         </CardContent>
@@ -83,7 +83,7 @@ export const NotificationSettings = () => {
   }
 
   return (
-    <Card className="border-none shadow-md rounded-2xl">
+    <Card className="border border-border shadow-none rounded-xl">
       <CardHeader className="pb-2">
         <CardTitle className="text-lg flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export const NotificationSettings = () => {
           {!supported ? (
             <span className="text-xs font-normal text-muted-foreground">No soportado</span>
           ) : permission === 'granted' ? (
-            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-500 text-xs font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-income-light text-income text-xs font-medium">
               <CheckCircle2 className="w-3.5 h-3.5" /> Activado
             </span>
           ) : permission !== 'denied' ? (
