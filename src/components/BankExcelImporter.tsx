@@ -913,7 +913,7 @@ export const BankExcelImporter = ({
                                   aria-label="Incluir movimiento"
                                 />
                               </td>
-                              <td className="px-4 py-3 text-foreground max-w-xs" title={m.concepto}>
+                              <td className="px-4 py-3 text-foreground max-w-xs" title={m.conceptoOriginal}>
                                 <div className="flex items-center gap-2">
                                   <span className="truncate">{m.concepto}</span>
                                   {m.duplicado && (
@@ -932,6 +932,12 @@ export const BankExcelImporter = ({
                                     </Badge>
                                   )}
                                 </div>
+                                {/* Texto completo del banco: ayuda a identificar movimientos que no recuerdas */}
+                                {m.conceptoOriginal && m.conceptoOriginal.trim() !== m.concepto.trim() && (
+                                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground break-words">
+                                    {m.conceptoOriginal}
+                                  </p>
+                                )}
                                 {!m.esIngreso && !m.esTransferencia && (
                                 <button
                                   onClick={() => toggleFijo(m.id)}
