@@ -67,7 +67,7 @@ create policy "bank_transactions_update_own" on public.bank_transactions
 
 -- updated_at automático en conexiones
 create or replace function public.bank_connections_touch()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin
   new.updated_at := now();
   return new;
