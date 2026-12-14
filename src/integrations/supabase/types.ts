@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      backup_20261214_expenses: {
+        Row: {
+          amount: number | null
+          bank: Database["public"]["Enums"]["bank_type"] | null
+          category_id: string | null
+          created_at: string | null
+          frequency: string | null
+          id: string | null
+          is_payment_record: boolean | null
+          is_recurring: boolean | null
+          last_payment_date: string | null
+          name: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          bank?: Database["public"]["Enums"]["bank_type"] | null
+          category_id?: string | null
+          created_at?: string | null
+          frequency?: string | null
+          id?: string | null
+          is_payment_record?: boolean | null
+          is_recurring?: boolean | null
+          last_payment_date?: string | null
+          name?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number | null
+          bank?: Database["public"]["Enums"]["bank_type"] | null
+          category_id?: string | null
+          created_at?: string | null
+          frequency?: string | null
+          id?: string | null
+          is_payment_record?: boolean | null
+          is_recurring?: boolean | null
+          last_payment_date?: string | null
+          name?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      backup_20261214_incomes: {
+        Row: {
+          amount: number | null
+          concepto: string | null
+          created_at: string | null
+          fecha: string | null
+          id: string | null
+          tipo: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          concepto?: string | null
+          created_at?: string | null
+          fecha?: string | null
+          id?: string | null
+          tipo?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number | null
+          concepto?: string | null
+          created_at?: string | null
+          fecha?: string | null
+          id?: string | null
+          tipo?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       bank_connections: {
         Row: {
           accounts: NonNullable<Json>
@@ -386,37 +460,6 @@ export type Database = {
           month?: number
           paid_date?: string
           payment_type?: string
-          user_id?: string
-          year?: number
-        }
-        Relationships: []
-      }
-      monthly_reminders_completed: {
-        Row: {
-          completed_date: string
-          created_at: string | null
-          id: string
-          month: number
-          reminder_type: string
-          user_id: string
-          year: number
-        }
-        ComputedFields: never
-        Insert: {
-          completed_date: string
-          created_at?: string | null
-          id?: string
-          month: number
-          reminder_type: string
-          user_id: string
-          year: number
-        }
-        Update: {
-          completed_date?: string
-          created_at?: string | null
-          id?: string
-          month?: number
-          reminder_type?: string
           user_id?: string
           year?: number
         }
