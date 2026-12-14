@@ -71,7 +71,7 @@ export const cargarPendientesBanco = async (userId: string): Promise<FilaMovimie
     .eq('user_id', userId)
     .eq('reviewed', false)
     .order('booking_date', { ascending: false })
-    .limit(1000);
+    .limit(5000);
   if (error) throw error;
   return ((data || []) as any[]).map(r => ({
     origenId: r.id as string,
@@ -79,4 +79,25 @@ export const cargarPendientesBanco = async (userId: string): Promise<FilaMovimie
     importe: Number(r.amount),
     fecha: r.booking_date ? `${String(r.booking_date).slice(0, 10)}T12:00:00.000Z` : null,
   }));
+};
+
+const MESES_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+/** "2026-03" → "Marzo 2026". */
+export const etiquetaMes = (clave: string): string => {
+  const [y, m] = clave.split('-').map(Number);
+  return `${MESES_ES[(m || 1) - 1]} ${y}`;
+};
+
+/** Agrupa movimientos pendientes por mes (AAAA-MM), del más antiguo al más reciente. */
+export const agruparPorMes = <T extends { fecha: string | null }>(filas: T[]): { mes: string; filas: T[] }[] => {
+  const mapa = new Map<string, T[]>();
+  for (const f of filas) {
+    const k = (f.fecha || '').slice(0, 7) || 'sin-fecha';
+    if (!mapa.has(k)) mapa.set(k, []);
+    mapa.get(k)!.push(f);
+  }
+  return Array.from(mapa.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([mes, filas]) => ({ mes, filas }));
 };

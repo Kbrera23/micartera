@@ -8,7 +8,7 @@ import { BankExcelImporter, type FilaMovimiento } from '@/components/BankExcelIm
 import type { CargoFijo } from '@/lib/fixedCharges';
 import {
   llamarBanco, cargarPendientesBanco, tocaSincronizar, haceCuanto, diasRestantes, nombreBanco,
-  type ConexionBanco,
+  agruparPorMes, etiquetaMes, type ConexionBanco,
 } from '@/lib/bankSync';
 
 interface Props {
@@ -30,6 +30,7 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
   const [pendientes, setPendientes] = useState<FilaMovimiento[]>([]);
   const [sincronizando, setSincronizando] = useState(false);
   const [revisando, setRevisando] = useState(false);
+  const [mesSel, setMesSel] = useState<string | null>(null);
   const autoHecho = useRef(false);
 
   const cargar = useCallback(async () => {
@@ -83,6 +84,11 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
 
   if (!conexiones.length) return null;
 
+  // Revisión mes a mes: por defecto, el mes pendiente más antiguo.
+  const porMes = agruparPorMes(pendientes);
+  const grupo = porMes.find(g => g.mes === mesSel) ?? porMes[0];
+  const filasMes = grupo?.filas ?? [];
+
   const ultima = conexiones
     .map(c => c.last_sync_at)
     .filter((x): x is string => !!x)
@@ -106,6 +112,7 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
           {pendientes.length > 0 ? (
             <p className="mt-0.5 text-xs text-muted-foreground">
               {pendientes.length} {pendientes.length === 1 ? 'movimiento nuevo' : 'movimientos nuevos'} por revisar
+              {porMes.length > 1 && ` · ${porMes.length} meses`}
             </p>
           ) : (
             <p className="mt-0.5 text-xs text-muted-foreground">Sin movimientos nuevos</p>
@@ -119,9 +126,21 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
         >
           {sincronizando ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
         </Button>
+        {pendientes.length > 0 && porMes.length > 1 && (
+          <select
+            value={grupo?.mes}
+            onChange={e => setMesSel(e.target.value)}
+            className="h-8 rounded-md border border-border bg-card px-2 text-xs text-foreground"
+            aria-label="Mes a revisar"
+          >
+            {porMes.map(g => (
+              <option key={g.mes} value={g.mes}>{etiquetaMes(g.mes)} · {g.filas.length}</option>
+            ))}
+          </select>
+        )}
         {pendientes.length > 0 && (
           <Button size="sm" className="h-8" onClick={() => setRevisando(true)}>
-            Revisar
+            {porMes.length > 1 && grupo ? `Revisar ${etiquetaMes(grupo.mes).split(' ')[0].toLowerCase()}` : 'Revisar'}
           </Button>
         )}
       </div>
@@ -145,11 +164,11 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
 
       <BankExcelImporter
         sinBoton
-        filasBanco={pendientes}
+        filasBanco={filasMes}
         abierto={revisando}
         onAbiertoChange={setRevisando}
         gastosRecurrentes={gastosRecurrentes}
-        onImported={() => { cargar(); onImported?.(); }}
+        onImported={() => { setMesSel(null); cargar(); onImported?.(); }}
       />
     </div>
   );

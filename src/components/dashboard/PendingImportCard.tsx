@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/currency';
 import { toast } from 'sonner';
+import { guardarGastosImportados } from '@/lib/importarGastos';
 
 interface PendingMovimiento {
   concepto: string;
@@ -28,22 +29,6 @@ interface Props {
 
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-const CATEGORY_DEFAULTS: Record<string, { icon: string; color: string }> = {
-  'Alimentación':   { icon: '🛒', color: '#10b981' },
-  'Suplementación': { icon: '💪', color: '#84cc16' },
-  'Transporte':     { icon: '🚌', color: '#3b82f6' },
-  'Suscripción':    { icon: '📺', color: '#f59e0b' },
-  'Viajes':         { icon: '✈️', color: '#06b6d4' },
-  'Salud':          { icon: '💊', color: '#ef4444' },
-  'Ocio':           { icon: '🎮', color: '#8b5cf6' },
-  'Vivienda':       { icon: '🏠', color: '#f97316' },
-  'Servicios':      { icon: '💡', color: '#eab308' },
-  'Compras':        { icon: '🛍️', color: '#ec4899' },
-  'Ropa':           { icon: '👕', color: '#f472b6' },
-  'Ahorro':         { icon: '🐷', color: '#14b8a6' },
-  'Otros':          { icon: '📁', color: '#6b7280' },
-};
-const norm = (s: string) => s.trim().toLocaleLowerCase('es-ES');
 
 export const PendingImportCard = ({ refetch }: Props) => {
   const { user } = useAuth();
@@ -90,43 +75,12 @@ export const PendingImportCard = ({ refetch }: Props) => {
     setSaving(true);
     let expensesInserted = false;
     try {
-      const { data: existingCats } = await supabase
-        .from('categories')
-        .select('id, name')
-        .eq('user_id', user.id);
-
-      const catMap = new Map<string, string>();
-      (existingCats || []).forEach((c: any) => catMap.set(norm(c.name), c.id));
-
-      const neededNames = Array.from(new Set(pending.movimientos.map(m => m.categoria).filter(Boolean)));
-      const toCreate = neededNames.filter(n => !catMap.has(norm(n)));
-      if (toCreate.length) {
-        const rows = toCreate.map(name => {
-          const def = CATEGORY_DEFAULTS[name] || CATEGORY_DEFAULTS['Otros'];
-          return { user_id: user.id, name, color: def.color, icon: def.icon, budget_limit: 0, is_default: false };
-        });
-        const { data: created } = await supabase.from('categories').insert(rows).select('id, name');
-        (created || []).forEach((c: any) => catMap.set(norm(c.name), c.id));
-      }
-
-      const expenseRows = pending.movimientos.map(m => ({
-        user_id: user.id,
-        name: m.concepto,
-        amount: m.importe,
-        is_recurring: false,
-        frequency: 'monthly' as const,
-        bank: null,
-        is_payment_record: false,
-        category_id: catMap.get(norm(m.categoria)) || null,
-        created_at: m.fecha || new Date().toISOString(),
-      }));
-      const { error } = await supabase.from('expenses').insert(expenseRows);
-      if (error) throw error;
+      const n = await guardarGastosImportados(user.id, pending.movimientos);
       expensesInserted = true;
       await supabase.from('pending_imports').delete().eq('id', pending.id);
       setPending(null);
       window.dispatchEvent(new Event('pending-import-updated'));
-      toast.success(`✓ ${expenseRows.length} gastos importados y categorizados`);
+      toast.success(`✓ ${n} gastos importados y categorizados`);
       try { refetch(); } catch (e) { console.error(e); }
     } catch (err) {
       console.error(err);

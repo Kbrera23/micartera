@@ -26,6 +26,7 @@ import {
   esGasto,
 } from '@/lib/bankParsing';
 import { esMismoMovimiento, esMismoImporteYDia } from '@/lib/duplicateDetection';
+import { guardarGastosImportados } from '@/lib/importarGastos';
 import { categoriaPorReglas, extraerComercio } from '@/lib/categoryRules';
 import { normalizar, conceptoContieneNombre, buscarCargosNoEncontrados, CargoFijo } from '@/lib/fixedCharges';
 import { detectarTransferencia, TransferRule } from '@/lib/transferRules';
@@ -399,7 +400,8 @@ export const BankExcelImporter = ({
 
       // Marcar duplicados dentro del propio archivo (solo entre movimientos del mismo tipo).
       // Las transferencias internas no se deduplican: dos traspasos iguales son ambos reales.
-      for (let i = 0; i < movs.length; i++) {
+      // Del banco no: cada movimiento trae su propio id, dos cafés iguales el mismo día son dos cafés.
+      for (let i = 0; i < (modoBanco ? 0 : movs.length); i++) {
         if (movs[i].duplicado || movs[i].esTransferencia) continue;
         for (let j = i + 1; j < movs.length; j++) {
           if (movs[j].duplicado || movs[j].esTransferencia || movs[j].esIngreso !== movs[i].esIngreso) continue;
@@ -584,7 +586,13 @@ export const BankExcelImporter = ({
     }
     setSaving(true);
     try {
-      if (seleccionados.length) {
+      if (seleccionados.length && modoBanco) {
+        // Del banco: esta revisión ya es la confirmación, se guardan directamente.
+        await guardarGastosImportados(user.id, seleccionados.map(m => ({
+          concepto: m.concepto, importe: m.importe, fecha: m.fecha, categoria: m.categoria,
+        })));
+        toast.success(`${seleccionados.length} gastos guardados`);
+      } else if (seleccionados.length) {
         const { error } = await supabase.from('pending_imports').insert({
           user_id: user.id,
           file_name: modoBanco ? 'Banco (sincronizado)' : (file?.name || 'Archivo bancario'),
@@ -671,7 +679,7 @@ export const BankExcelImporter = ({
         window.dispatchEvent(new Event('bank-transactions-updated'));
       }
       window.dispatchEvent(new Event('pending-import-updated'));
-      if (seleccionados.length) toast.success(`${seleccionados.length} movimientos listos — confírmalos en el Dashboard`);
+      if (seleccionados.length && !modoBanco) toast.success(`${seleccionados.length} movimientos listos — confírmalos en el Resumen`);
       onImported?.();
       handleClose(false);
     } catch (err: any) { toast.error('Error al preparar la importación'); }
