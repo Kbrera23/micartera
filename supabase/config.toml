@@ -2,3 +2,5 @@ project_id = "cybblccmazmuuwwctpjf"
 
 [functions.enable-banking]
 verify_jwt = true
+[functions.enable-banking-cron]
+verify_jwt = false
