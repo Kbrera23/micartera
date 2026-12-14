@@ -33,16 +33,16 @@ export const getCategoryMeta = (name: string) =>
  * regla aprendida (category_rules), no por aquí.
  */
 export const CATEGORY_KEYWORDS: Record<Exclude<CategoryName, 'Otros' | 'Ahorro'>, string[]> = {
-  'Alimentación':   ['mercadona', 'alimentacion', 'alimentación', 'dia, s.a', 'dia,s.a', 'uber eats', 'ubereats', 'glovo', 'just eat', 'carrefour', 'lidl', 'aldi', 'supermercado', 'panaderia', 'panadería', 'fruteria', 'frutería', 'frutas', 'carnes ', 'carniceria', 'pescaderia', 'supercor', 'hipercor', 'covirán', 'coviran'],
+  'Alimentación':   ['mercadona', 'alimentacion', 'alimentación', 'dia, s.a', 'dia,s.a', 'uber eats', 'ubereats', 'glovo', 'just eat', 'carrefour', 'lidl', 'aldi', 'supermercado', 'panaderia', 'panadería', 'fruteria', 'frutería', 'frutas', 'carnes ', 'carniceria', 'pescaderia', 'supercor', 'hipercor', 'covirán', 'coviran', 'carref', 'alcampo', 'cash fresh', 'super24', 'tu super', 'badulaque', 'supermerc'],
   'Suplementación': ['m i nutrition', 'mi nutrition', 'myprotein', 'prozis', 'suplementos', 'suplementacion', 'suplementación', 'nutricion', 'nutrición', 'hsn store', 'hsnstore'],
-  'Transporte':     ['gasolina', 'moeve', 'repsol', 'cepsa', 'shell', 'galp', 'gasolinera', 'combustible', 'repostaje', 'taxi', 'metro', 'renfe', 'cabify', 'villargordo cab', 'bolt', 'peaje', 'autopista', 'parking', 'aparcamiento', 'itv', 'plenergy', 'ballenoil', 'petroprix', 'chamartin', 'tfl travel', 'tfl.gov', 'tussam'],
+  'Transporte':     ['gasolina', 'moeve', 'repsol', 'cepsa', 'shell', 'galp', 'gasolinera', 'combustible', 'repostaje', 'taxi', 'metro', 'renfe', 'cabify', 'villargordo cab', 'bolt', 'peaje', 'autopista', 'parking', 'aparcamiento', 'itv', 'plenergy', 'ballenoil', 'petroprix', 'chamartin', 'tfl travel', 'tfl.gov', 'tussam', 'area de servici', 'area de servicio', 'estacion de servicio'],
   'Suscripción':    ['netflix', 'crunchyroll', 'disney', 'spotify', 'hbo', 'prime video', 'apple tv', 'apple music', 'apple.com/bill', 'youtube premium', 'streaming'],
-  'Viajes':         ['nuitee', 'booking', 'airbnb', 'hotel', 'trivago', 'expedia', 'iberia', 'ryanair', 'vueling', 'holafly', 'ukvi', 'easyjet'],
+  'Viajes':         ['nuitee', 'booking', 'airbnb', 'hotel', 'trivago', 'expedia', 'iberia', 'ryanair', 'vueling', 'holafly', 'ukvi', 'easyjet', 'aeropuerto'],
   'Salud':          ['farmacia', 'fcia', 'clinica', 'clínica', 'medico', 'médico', 'hospital', 'dentista', 'salud'],
-  'Ocio':           ['acorde cafe', 'acorde café', 'cafe', 'café', 'caffe', 'duo barbers', 'barbers', 'barberia', 'barbería', 'peluqueria', 'peluquería', 'mcdonald', 'burger', 'kfc', 'restaurante', 'retaurante', 'pizzeria', 'pizza', 'sushi', 'napoli', 'friday', 'taberna', 'cerveceria', 'bar ', 'cine', 'yelmo', 'teatro', 'concierto', 'ticketswap', 'ticketmaster', 'karting', 'gym', 'gimnasio'],
+  'Ocio':           ['acorde cafe', 'acorde café', 'cafe', 'café', 'caffe', 'duo barbers', 'barbers', 'barberia', 'barbería', 'peluqueria', 'peluquería', 'mcdonald', 'burger', 'kfc', 'restaurante', 'retaurante', 'pizzeria', 'pizza', 'sushi', 'napoli', 'friday', 'taberna', 'cerveceria', 'bar ', 'cine', 'yelmo', 'teatro', 'concierto', 'ticketswap', 'ticketmaster', 'karting', 'gym', 'gimnasio', 'heladeria', 'heladería', 'lounge', 'shisha', 'bodega', 'wok ', 'bowling'],
   'Vivienda':       ['alquiler', 'hipoteca', 'arrendamientos', 'arrendamiento', 'recibo ay', 'comunidad propietarios'],
   'Servicios':      ['internet', 'movistar', 'vodafone', 'orange ', 'telefonica', 'telefónica', 'endesa', 'iberdrola', 'naturgy', 'aguas', 'canal isabel', 'cetelem', 'recibo ', ' luz ', ' gas ', ' agua '],
-  'Compras':        ['amazon', 'ebay', 'aliexpress', 'fnac', 'mediamarkt', 'leroy merlin', 'ikea', 'bricomart', 'ferreteria', 'el corte ingles', 'home store', 'joyeria', 'floristeria'],
+  'Compras':        ['amazon', 'ebay', 'aliexpress', 'fnac', 'mediamarkt', 'leroy merlin', 'ikea', 'bricomart', 'ferreteria', 'el corte ingles', 'home store', 'joyeria', 'floristeria', 'bazar', 'paypal'],
   'Ropa':           ['zara', 'zalando', 'shein', 'mango', 'primark', 'h&m', 'pull&bear', 'pull and bear', 'pull & bear', 'bershka', 'stradivarius', 'lefties', 'springfield', 'foot locker', 'jd sports', 'sprinter', 'decathlon'],
 };
 
@@ -153,7 +153,8 @@ export const categorizarGasto = (concepto: string): { categoria: CategoryName; a
   if (/uber\s*\*?\s*eats|uber-eats|ubereats/.test(raw)) return { categoria: 'Alimentación', auto: true };
   if (/\buber\b/.test(raw) && !/eats/.test(raw)) return { categoria: 'Transporte', auto: true };
   // Estaciones de servicio: "E.S. BP ...", "EESS Alcampo ..." (antes que nada, porque llevan nombres de súper)
-  if (/^\s*(e\.s\.|eess)\s/.test(raw)) return { categoria: 'Transporte', auto: true };
+  // (en cualquier posición: del banco llegan como "PAGO MOVIL EN E.S. BP …")
+  if (/(^|\s)(e\.s\.|eess)\s/.test(raw)) return { categoria: 'Transporte', auto: true };
   for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS) as [CategoryName, string[]][]) {
     if (kws.some(k => raw.includes(sinTildes(k)))) return { categoria: cat, auto: true };
   }
