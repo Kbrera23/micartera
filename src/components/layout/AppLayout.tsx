@@ -25,7 +25,11 @@ export const AppLayout = ({ children, currentSection, onSectionChange }: AppLayo
     >
       <div className="relative z-10 flex flex-1 w-full">
         {!isMobile && (
-          <Sidebar currentSection={currentSection} onSectionChange={onSectionChange} />
+          <>
+            <Sidebar currentSection={currentSection} onSectionChange={onSectionChange} />
+            {/* Hueco que ocupa la barra lateral fija (de arriba abajo siempre) */}
+            <div className="w-[232px] shrink-0" aria-hidden />
+          </>
         )}
 
         <main className="flex-1 overflow-y-auto -webkit-overflow-scrolling-touch">

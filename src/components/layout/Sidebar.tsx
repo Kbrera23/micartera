@@ -105,7 +105,7 @@ export const Sidebar = ({ currentSection, onSectionChange }: SidebarProps) => {
     .toUpperCase() || 'U';
 
   return (
-    <aside className="sticky top-0 h-screen w-[232px] shrink-0 flex flex-col border-r border-border bg-background">
+    <aside className="fixed inset-y-0 left-0 z-40 w-[232px] flex flex-col border-r border-border bg-background">
       {/* Marca */}
       <div className="h-16 flex items-center px-5">
         <span className="text-[15px] font-semibold tracking-tight text-foreground">micartera</span>
