@@ -128,21 +128,9 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
           >
             {sincronizando ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
           </Button>
-          {pendientes.length > 0 && porMes.length > 1 && (
-            <select
-              value={grupo?.mes}
-              onChange={e => setMesSel(e.target.value)}
-              className="h-8 min-w-0 flex-1 sm:flex-none rounded-md border border-border bg-card px-2 text-xs text-foreground"
-              aria-label="Mes a revisar"
-            >
-              {porMes.map(g => (
-                <option key={g.mes} value={g.mes}>{etiquetaMes(g.mes).replace(/^(\S{3})\S*/, '$1')} ({g.filas.length})</option>
-              ))}
-            </select>
-          )}
           {pendientes.length > 0 && (
             <Button size="sm" className="h-8 shrink-0" onClick={() => setRevisando(true)}>
-              {porMes.length > 1 && grupo ? `Revisar ${etiquetaMes(grupo.mes).split(' ')[0].toLowerCase()}` : 'Revisar'}
+              {porMes.length > 1 && grupo ? `Revisar ${etiquetaMes(grupo.mes).split(' ')[0].toLowerCase()} (${grupo.filas.length})` : 'Revisar'}
             </Button>
           )}
         </div>

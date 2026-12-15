@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
+import { Cifra } from '@/components/Cifra';
 import { formatCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 import { useBancosConectados } from '@/hooks/useBancosConectados';
@@ -158,8 +159,8 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold tracking-tight text-foreground">Patrimonio</h2>
-          <p className="cifra-media mt-3 text-[44px] sm:text-[52px] text-foreground">
-            {formatCurrency(totalActual)}
+          <p className="mt-3">
+            <Cifra valor={totalActual} className="text-[48px] sm:text-[60px] text-foreground" />
           </p>
           {variacion && (
             <p className="mt-2 text-xs text-muted-foreground flex flex-wrap items-center gap-x-1">
@@ -172,15 +173,17 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
             </p>
           )}
         </div>
+        {serie.length < 3 && (
         <Button variant="ghost" size="sm" className="gap-2 shrink-0 text-muted-foreground hover:text-foreground" onClick={() => setAbierto(true)}>
           <PencilLine className="w-4 h-4" />
           <span className="hidden sm:inline">Añadir meses anteriores</span>
         </Button>
+        )}
       </div>
 
       {/* Saldo actual de cada cuenta */}
       <div className="grid grid-cols-2 gap-y-5 sm:grid-cols-4">
-        {actuales.map(a => {
+        {actuales.filter(a => a.saldo !== 0 || conectados.includes(a.banco)).map(a => {
           const interes = INTERES_ANUAL[a.banco];
           const auto = conectados.includes(a.banco);
           return (

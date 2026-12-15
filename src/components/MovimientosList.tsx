@@ -1,10 +1,4 @@
 import { useMemo } from 'react';
-import { Trash2 } from 'lucide-react';
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
-import { buttonVariants } from '@/components/ui/button';
 import type { Category, Expense } from '@/hooks/useSupabaseFinances';
 import { formatCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
@@ -15,7 +9,8 @@ interface Props {
   /** Agrupar por día (cuando se ordena por fecha). Si no, lista plana en el orden recibido. */
   agruparPorDia?: boolean;
   onEdit: (e: Expense) => void;
-  onRemove: (id: string) => void;
+  /** Ya no se usa aquí: eliminar está en la ventana de editar. */
+  onRemove?: (id: string) => void;
 }
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -58,11 +53,11 @@ export const MovimientosList = ({ expenses, categories, agruparPorDia = true, on
   const Fila = ({ e }: { e: Expense }) => {
     const cat = e.category_id ? catPorId.get(e.category_id) : undefined;
     return (
-      <li className="group flex items-center gap-2 -mx-2 px-2 rounded-md hover:bg-card transition-colors">
+      <li className="-mx-2 px-2 rounded-md hover:bg-card transition-colors">
         <button
           type="button"
           onClick={() => onEdit(e)}
-          className="flex flex-1 min-w-0 items-center gap-3 py-2.5 text-left"
+          className="flex w-full min-w-0 items-center gap-3 py-2.5 text-left"
           aria-label={`Editar ${e.name}`}
         >
           <span className="w-5 shrink-0 text-center text-[15px] leading-none" aria-hidden>
@@ -79,31 +74,6 @@ export const MovimientosList = ({ expenses, categories, agruparPorDia = true, on
             −{formatCurrency(e.amount)}
           </span>
         </button>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <button
-              type="button"
-              className="shrink-0 rounded-md p-1.5 text-muted-foreground/60 hover:text-expense sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity"
-              aria-label={`Eliminar ${e.name}`}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>¿Eliminar «{e.name}»?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Se quita de tus gastos ({formatCurrency(e.amount)}). El movimiento del banco no se toca.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction className={buttonVariants({ variant: 'destructive' })} onClick={() => onRemove(e.id)}>
-                Eliminar
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
       </li>
     );
   };

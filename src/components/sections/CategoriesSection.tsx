@@ -4,6 +4,8 @@ import { Plus, Trash2, Tag, TrendingUp, AlertTriangle, FolderOpen, Sparkles, Pen
 import { Button } from '@/components/ui/button';
 import { Category, MonthlySaving, BankType, Expense } from '@/hooks/useSupabaseFinances';
 import { formatCurrency, formatCurrencyCompact } from '@/lib/currency';
+import { Cifra } from '@/components/Cifra';
+import { esCategoriaAhorro } from '@/lib/gastoDelMes';
 import { cn } from '@/lib/utils';
 
 const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -80,7 +82,7 @@ const CategoryModal = ({ initial, title, onClose, onSave }: CategoryModalProps) 
   };
 
   return createPortal(
-    <div className="fixed inset-0 bg-background/80 backdrop-blur-xl flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-zinc-950/30 flex items-center justify-center z-50 p-4">
       <div className="glass-card-elevated rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-border/50">
           <div className="flex items-center gap-3">
@@ -208,7 +210,10 @@ export const CategoriesSection = ({
 
   const totalBudget = uniqueCategories.reduce((sum, c) => sum + c.budget_limit, 0);
   // Total gastado del MES seleccionado (suma del gasto de las categorías ese mes).
-  const totalSpent = uniqueCategories.reduce((sum, c) => sum + (spentByCat.get(c.id) ?? 0), 0);
+  // La categoría Ahorro no es gasto (igual que en el Resumen y el Informe)
+  const totalSpent = uniqueCategories
+    .filter(c => !esCategoriaAhorro(c.name))
+    .reduce((sum, c) => sum + (spentByCat.get(c.id) ?? 0), 0);
   const totalPct = totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0;
   const isOverall = totalSpent > totalBudget;
 
@@ -235,15 +240,16 @@ export const CategoriesSection = ({
           </div>
         </div>
 
-        <p className={cn('cifra mt-4 text-[56px] sm:text-[72px]', isOverall && totalBudget > 0 ? 'text-expense' : 'text-foreground')}>
-          {formatCurrency(totalSpent)}
-        </p>
+        <Cifra
+          valor={totalSpent}
+          className={cn('mt-4 text-[60px] sm:text-[76px]', isOverall && totalBudget > 0 ? 'text-expense' : 'text-foreground')}
+        />
         <p className="mt-3 text-[15px] text-muted-foreground">
           {totalBudget > 0
             ? isOverall
               ? <>gastados en {monthLabel(mesActivo).toLowerCase()}, <span className="text-expense font-medium">{formatCurrency(totalSpent - totalBudget)} más</span> que tu presupuesto de {formatCurrency(totalBudget)}</>
               : <>gastados en {monthLabel(mesActivo).toLowerCase()} de un presupuesto de {formatCurrency(totalBudget)}. Quedan {formatCurrency(totalBudget - totalSpent)}</>
-            : <>gastados en {monthLabel(mesActivo).toLowerCase()}. Ponle un límite a una categoría para seguir tu presupuesto.</>}
+            : <>gastados en {monthLabel(mesActivo).toLowerCase()}, con los gastos fijos y sin lo apartado a ahorro. Ponle un límite a una categoría para seguir tu presupuesto.</>}
         </p>
         {totalBudget > 0 && (
           <div className="mt-6 h-2 max-w-xl rounded-full overflow-hidden bg-secondary">
@@ -258,7 +264,7 @@ export const CategoriesSection = ({
       {/* Lista de categorías del mes */}
       {(() => {
         const withSpend = uniqueCategories
-          .filter(cat => (spentByCat.get(cat.id) ?? 0) > 0)
+          .filter(cat => (spentByCat.get(cat.id) ?? 0) > 0 && !esCategoriaAhorro(cat.name))
           .sort((a, b) => (spentByCat.get(b.id) ?? 0) - (spentByCat.get(a.id) ?? 0));
 
         if (withSpend.length === 0) {

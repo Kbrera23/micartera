@@ -3,6 +3,7 @@ import { Plus, Target, Play, Pause, Trash2, Calendar, TrendingUp, PiggyBank, Ale
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, formatCurrencyCompact } from '@/lib/currency';
+import { Cifra } from '@/components/Cifra';
 import { cn } from '@/lib/utils';
 import { PurchaseGoal } from '@/hooks/useSupabaseFinances';
 import { GoalCreationModal } from '@/components/GoalCreationModal';
@@ -289,7 +290,7 @@ export const GoalsSection = ({
         </div>
         {goals.length > 0 && (
           <>
-            <p className="cifra mt-4 text-[56px] sm:text-[72px] text-foreground">{formatCurrency(totalActiveQuotas)}</p>
+            <Cifra valor={totalActiveQuotas} className="mt-4 text-[60px] sm:text-[76px] text-foreground" />
             <p className="mt-3 text-[15px] text-muted-foreground">
               al mes para {activeGoals.length} {activeGoals.length === 1 ? 'meta activa' : 'metas activas'} ({formatCurrency(totalActiveAmount)} en total)
               {pendingGoals.length > 0 && `. ${pendingGoals.length} en pausa por ${formatCurrency(totalPendingAmount)}`}

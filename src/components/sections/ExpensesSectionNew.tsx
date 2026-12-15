@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { ExpenseListNew } from '@/components/ExpenseListNew';
 import { ExpenseFrequency, BankType, Expense, Category } from '@/hooks/useSupabaseFinances';
 import { RecategorizeButton } from '@/components/RecategorizeButton';
+import { Cifra } from '@/components/Cifra';
+import { idsAhorro } from '@/lib/gastoDelMes';
 import { EditExpenseModal } from '@/components/EditExpenseModal';
 import { ExpenseFilters } from '@/components/ExpenseFilters';
 import { useExpenseFilters } from '@/hooks/useExpenseFilters';
@@ -95,11 +97,16 @@ export const ExpensesSection = ({
     () => visibleRecurring.filter(e => e.frequency === 'monthly').reduce((s, e) => s + e.amount, 0),
     [visibleRecurring]
   );
-  const oneTimeScopedTotal = useMemo(
-    () => scopedOneTime.reduce((s, e) => s + e.amount, 0),
-    [scopedOneTime]
-  );
-  const totalGastos = recurringMensual + oneTimeScopedTotal;
+  // Misma definición que el Resumen y el Informe: la categoría Ahorro no es gasto
+  const { gastoDia, ahorroMes, nGasto } = useMemo(() => {
+    const ahorro = idsAhorro(categories);
+    let gastoDia = 0, ahorroMes = 0, nGasto = 0;
+    for (const e of scopedOneTime) {
+      if (e.category_id && ahorro.has(e.category_id)) ahorroMes += Number(e.amount || 0);
+      else { gastoDia += Number(e.amount || 0); nGasto++; }
+    }
+    return { gastoDia, ahorroMes, nGasto };
+  }, [scopedOneTime, categories]);
 
   return (
     <div className="space-y-8">
@@ -120,10 +127,14 @@ export const ExpensesSection = ({
             </select>
           )}
         </div>
-        <p className="cifra mt-4 text-[56px] sm:text-[72px] text-foreground">{formatCurrency(totalGastos)}</p>
-        <p className="mt-3 text-[15px] text-muted-foreground">
-          {mesActivo === 'todos' ? 'En total' : `En ${monthLabel(mesActivo).toLowerCase()}`}: {scopedOneTime.length} {scopedOneTime.length === 1 ? 'movimiento' : 'movimientos'}
-          {recurringMensual > 0 && <> y <span className="text-foreground font-mono">{formatCurrency(recurringMensual)}</span> de gastos fijos</>}
+        <Cifra valor={gastoDia} className="mt-4 text-[60px] sm:text-[76px] text-foreground" />
+        <p className="mt-3 max-w-xl text-[15px] text-muted-foreground">
+          gastados en el día a día {mesActivo === 'todos' ? 'en total' : `en ${monthLabel(mesActivo).toLowerCase()}`}, en {nGasto} {nGasto === 1 ? 'movimiento' : 'movimientos'}.
+          {(recurringMensual > 0 || ahorroMes > 0) && ' Aparte, '}
+          {recurringMensual > 0 && <><span className="text-foreground font-mono">{formatCurrency(recurringMensual)}</span> de gastos fijos al mes</>}
+          {recurringMensual > 0 && ahorroMes > 0 && ' y '}
+          {ahorroMes > 0 && <><span className="text-foreground font-mono">{formatCurrency(ahorroMes)}</span> apartados a ahorro</>}
+          {(recurringMensual > 0 || ahorroMes > 0) && '.'}
         </p>
       </div>
 
@@ -216,6 +227,7 @@ export const ExpensesSection = ({
           onClose={() => setEditingExpense(null)}
           onSave={onUpdateExpense}
           categories={categories}
+          onRemove={onRemoveExpense}
         />
       )}
     </div>

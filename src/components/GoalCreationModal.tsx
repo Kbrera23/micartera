@@ -143,7 +143,7 @@ export const GoalCreationModal = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 bg-zinc-950/30 backdrop-blur-sm flex items-start justify-center z-50 p-4 py-8 overflow-y-auto animate-in fade-in duration-200">
+    <div className="fixed inset-0 bg-zinc-950/30 flex items-start justify-center z-50 p-4 py-8 overflow-y-auto animate-in fade-in duration-200">
       <div className="bg-card rounded-xl shadow-2xl max-w-3xl w-full my-auto flex flex-col animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between p-3 border-b border-border flex-shrink-0">

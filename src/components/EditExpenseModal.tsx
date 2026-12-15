@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Save, DollarSign, Repeat } from 'lucide-react';
+import { X, Save, DollarSign, Repeat, Trash2 } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { buttonVariants } from '@/components/ui/button';
 import { ExpenseFrequency, BankType, Category } from '@/hooks/useSupabaseFinances';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -36,6 +41,8 @@ interface EditExpenseModalProps {
   onClose: () => void;
   onSave: (id: string, updates: Partial<Expense>) => Promise<void>;
   categories?: Category[];
+  /** Si se pasa, aparece «Eliminar» (con confirmación) en el pie. */
+  onRemove?: (id: string) => void;
 }
 
 const BANKS: { value: BankType; label: string }[] = [
@@ -53,7 +60,7 @@ const FREQUENCIES: { value: ExpenseFrequency; label: string }[] = [
   { value: 'annual', label: 'Anual' },
 ];
 
-export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories = [] }: EditExpenseModalProps) => {
+export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories = [], onRemove }: EditExpenseModalProps) => {
   const [name, setName] = useState(expense.name);
   const [amount, setAmount] = useState(expense.amount.toString());
   const [isRecurring, setIsRecurring] = useState(expense.is_recurring);
@@ -151,9 +158,8 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 9999,
-        background: 'rgba(0,0,0,0.75)',
-        backdropFilter: 'blur(12px)',
+        zIndex: 50,
+        background: 'rgba(27,34,48,0.30)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -171,7 +177,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
             <div className="p-1.5 bg-primary/10 rounded-lg">
               <DollarSign className="w-4 h-4 text-muted-foreground" />
             </div>
-            <h3 className="text-base font-semibold text-foreground">Editar Gasto</h3>
+            <h3 className="text-base font-semibold text-foreground">Editar gasto</h3>
           </div>
           <button
             onClick={() => { if (!saving) onClose(); }}
@@ -201,7 +207,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
 
           <div>
             <label className="block text-[13px] font-medium text-muted-foreground mb-1.5">
-              Monto
+              Importe
             </label>
             <div className="relative">
               <input
@@ -343,25 +349,52 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
             </div>
           )}
 
-          <div className="flex items-center gap-2 bg-primary/5 border border-primary/15 rounded-xl px-3 py-2 text-xs text-primary">
-            <span>💡</span>
-            <span>Los cambios afectarán tus cálculos al instante.</span>
-          </div>
         </div>
 
         {/* Footer */}
-        <div className="flex gap-3 px-5 py-4 border-t border-border flex-shrink-0">
+        <div className="flex items-center gap-3 px-5 py-4 border-t border-border flex-shrink-0">
+          {onRemove && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <button
+                  type="button"
+                  disabled={saving}
+                  className="mr-auto flex items-center gap-1.5 rounded-md px-2 py-2 text-sm text-muted-foreground hover:text-expense disabled:opacity-50"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Eliminar
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>¿Eliminar «{expense.name}»?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Se quita de tus gastos y dejará de contar en tus cifras. El movimiento del banco no se toca.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                  <AlertDialogAction
+                    className={buttonVariants({ variant: 'destructive' })}
+                    onClick={() => { onRemove(expense.id); onClose(); }}
+                  >
+                    Eliminar
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
           <button
             onClick={() => { if (!saving) onClose(); }}
             disabled={saving}
-            className="flex-1 px-4 py-2.5 bg-background border border-border hover:bg-muted text-foreground rounded-xl font-semibold text-sm transition-colors disabled:opacity-50"
+            className="px-4 py-2.5 bg-background border border-border hover:bg-muted text-foreground rounded-md font-medium text-sm transition-colors disabled:opacity-50 ml-auto"
           >
             Cancelar
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex-1 px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold text-sm transition-all shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
+            className="px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-md font-medium text-sm transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {saving ? (
               <>
@@ -371,7 +404,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
             ) : (
               <>
                 <Save className="w-4 h-4" />
-                Guardar Cambios
+                Guardar cambios
               </>
             )}
           </button>

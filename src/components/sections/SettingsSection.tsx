@@ -46,16 +46,12 @@ const BANKS: { id: BankType; name: string; color: string }[] = [
 
 const cardStyle: React.CSSProperties = {
   background: 'hsl(var(--card))',
-  backdropFilter: 'blur(40px)',
-  WebkitBackdropFilter: 'blur(40px)',
-  border: '1px solid hsl(var(--border))',
-  boxShadow: 'none',
 };
 
 const inputStyle: React.CSSProperties = {
-  background: 'hsl(var(--card))',
+  background: 'hsl(var(--background))',
   border: '1px solid hsl(var(--border))',
-  color: 'white',
+  color: 'hsl(var(--foreground))',
 };
 
 const FieldRow = ({
@@ -76,7 +72,7 @@ const FieldRow = ({
       inputMode="decimal"
       value={value}
       onChange={(e) => onChange(formatInputCurrency(e.target.value))}
-      className="h-10 rounded-xl text-sm font-semibold flex-1"
+      className="h-10 rounded-md text-sm font-mono font-medium flex-1"
       style={inputStyle}
       onBlur={onSave}
       onKeyDown={(e) => e.key === 'Enter' && onSave()}
@@ -84,7 +80,7 @@ const FieldRow = ({
     <Button
       size="sm"
       onClick={onSave}
-      className="rounded-xl h-10 w-10 p-0 shrink-0"
+      className="rounded-md h-10 w-10 p-0 shrink-0"
       style={{
         background: 'hsl(var(--foreground))',
         color: 'white',

@@ -2,8 +2,7 @@ import { MesHero } from '@/components/dashboard/MesHero';
 import { UpcomingLargePayments } from '@/components/dashboard/UpcomingLargePayments';
 import { InternalChargesReminder } from '@/components/dashboard/InternalChargesReminder';
 import { PendingImportCard } from '@/components/dashboard/PendingImportCard';
-import { MonthComparison } from '@/components/dashboard/MonthComparison';
-import { CategoryDonut } from '@/components/dashboard/CategoryDonut';
+import { CategoriasDelMes } from '@/components/dashboard/CategoriasDelMes';
 import { NetWorthCard } from '@/components/dashboard/NetWorthCard';
 import { BankSyncCard } from '@/components/dashboard/BankSyncCard';
 import { useNavigate } from 'react-router-dom';
@@ -102,6 +101,7 @@ export const MinimalDashboard = ({
           totalPurchaseGoalQuotas={totalPurchaseGoalQuotas}
           variableSpentThisMonth={variableSpentThisMonth}
           ingresosNetosDelMes={ingresosNetosDelMes}
+          recurringExpenses={recurringExpenses}
         />
 
         {/* Banco y cosas pendientes (solo aparecen si hay algo) */}
@@ -113,11 +113,8 @@ export const MinimalDashboard = ({
         </div>
       </div>
 
-      {/* En qué se va y cómo va frente a lo habitual */}
-      <div className="grid gap-12 lg:grid-cols-2 lg:gap-14">
-        <CategoryDonut expenses={expenses} categories={categories} />
-        <MonthComparison expenses={expenses} categories={categories} />
-      </div>
+      {/* En qué se va, y cada categoría frente a tu media */}
+      <CategoriasDelMes expenses={expenses} categories={categories} />
 
       {/* Patrimonio: saldo de cada cuenta y evolución */}
       <NetWorthCard userBanks={userBanks} savingsByBank={savingsByBank} />

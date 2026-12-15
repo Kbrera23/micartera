@@ -133,6 +133,11 @@ export const RecategorizeButton = ({ expenses, categories, onDone }: Props) => {
     }
   };
 
+  // Solo tiene sentido si hay gastos en «Otros» o sin categoría
+  const idOtros = new Set(categories.filter(c => normalizar(c.name) === normalizar('Otros')).map(c => c.id));
+  const hayOtros = expenses.some(e => !e.category_id || idOtros.has(e.category_id));
+  if (!hayOtros && !open) return null;
+
   return (
     <>
       <Button variant="outline" size="sm" className="rounded-xl gap-2" onClick={revisar} disabled={loading}>

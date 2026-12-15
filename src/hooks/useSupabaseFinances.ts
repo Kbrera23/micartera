@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { resumenGastoMes } from '@/lib/gastoDelMes';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -606,23 +607,17 @@ export const useSupabaseFinances = () => {
     );
     const totalSubscriptions = subscriptions.reduce((sum, e) => sum + e.amount, 0);
 
-    // Gastos variables (no recurrentes) del mes actual
-    const nowCalc = new Date();
-    const curMonth = nowCalc.getMonth();
-    const curYear  = nowCalc.getFullYear();
-    const variableSpentThisMonth = expenses
-      .filter(e => !e.is_recurring)
-      .filter(e => {
-        const d = new Date(e.created_at);
-        return d.getMonth() === curMonth && d.getFullYear() === curYear;
-      })
-      .reduce((sum, e) => sum + Number(e.amount || 0), 0);
+    // Gastado del mes: una sola definición para toda la app (sin fijos, sin
+    // registros de pago y sin la categoría Ahorro, que cuenta como ahorro).
+    const { gastado: variableSpentThisMonth, ahorroCategoria: ahorroCategoriaDelMes } =
+      resumenGastoMes(expenses, categories);
 
     const dineroLibre = monthlyIncome
       - rent
       - totalFixedExpenses
       - Math.max(0, variableSpentThisMonth - ingresosNetosDelMes)
       - savingsDelMes
+      - ahorroCategoriaDelMes
       - totalPurchaseGoalQuotas;
     const hasInsufficientFunds = dineroLibre < 0;
     const dineroLibrePercent   = monthlyIncome > 0 ? (dineroLibre / monthlyIncome) * 100 : 0;
@@ -683,7 +678,7 @@ export const useSupabaseFinances = () => {
       hasInsufficientFunds, subscriptions, lacaixaBalance, revolutBalance,
       monthlyRevolutProvision, expensesByCategory, savingsByBank,
       variableSpentThisMonth, provisionEntrenadorAceptada, ahorroPersonalAceptado,
-      savingsDelMes, ingresosNetosDelMes,
+      savingsDelMes, ahorroCategoriaDelMes, ingresosNetosDelMes,
     };
   }, [profile, expenses, purchaseGoals, userBanks, categories, paidThisMonth, monthlySavings, provisionEntrenadorAceptada, ahorroPersonalAceptado, savingsDelMes, savingsLogByBank, chargesByBank, ingresosNetosDelMes]);
 

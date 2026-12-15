@@ -155,10 +155,7 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
       {/* Avatar + Nombre */}
       <div className="rounded-xl p-6 space-y-6" style={{
         background: 'hsl(var(--card))',
-        backdropFilter: 'blur(40px)',
-        WebkitBackdropFilter: 'blur(40px)',
-        border: '1px solid hsl(var(--border))',
-        boxShadow: 'none',
+
       }}>
         <div className="flex items-center gap-5">
           <div className="relative shrink-0">
@@ -208,9 +205,9 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
                 maxLength={60}
                 className="pl-10 h-11 rounded-xl text-sm font-medium"
                 style={{
-                  background: 'hsl(var(--card))',
+                  background: 'hsl(var(--background))',
                   border: '1px solid hsl(var(--border))',
-                  color: 'white',
+                  color: 'hsl(var(--foreground))',
                 }}
               />
             </div>
@@ -228,10 +225,7 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
       {/* Cambiar contraseña */}
       <div className="rounded-xl p-6 space-y-4" style={{
         background: 'hsl(var(--card))',
-        backdropFilter: 'blur(40px)',
-        WebkitBackdropFilter: 'blur(40px)',
-        border: '1px solid hsl(var(--border))',
-        boxShadow: 'none',
+
       }}>
         <div className="flex items-center gap-2">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center"
@@ -263,9 +257,9 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
                 onChange={(e) => onChange(e.target.value)}
                 className="h-11 rounded-xl text-sm"
                 style={{
-                  background: 'hsl(var(--card))',
+                  background: 'hsl(var(--background))',
                   border: '1px solid hsl(var(--border))',
-                  color: 'white',
+                  color: 'hsl(var(--foreground))',
                 }}
               />
             </div>
