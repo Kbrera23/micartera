@@ -66,6 +66,21 @@ describe('construirInforme', () => {
     expect(inf.resultado).toBe(2000 - 350 - 100 - 700);
   });
 
+  it('resta la cuota de las metas activas del resultado (para cuadrar con el Resumen)', () => {
+    const sinMetas = construirInforme(base(gastos), '2026-11');
+    const conMetas = construirInforme(base(gastos, {
+      metas: [
+        { target_amount: 1200, current_amount: 300, target_date: '2027-02-15', status: 'active' },
+        { target_amount: 600, current_amount: 600, target_date: '2027-05-15', status: 'pending' }, // excluida
+      ],
+    }), '2026-11');
+    // La fórmula exacta de la cuota la cubre metasCuota.test.ts; aquí solo
+    // comprobamos que se resta del resultado.
+    expect(conMetas.cuotaMetas).toBeGreaterThan(0);
+    expect(conMetas.resultado).toBe(sinMetas.resultado - conMetas.cuotaMetas);
+    expect(sinMetas.cuotaMetas).toBe(0);
+  });
+
   it('comparativa con el mes anterior y la media de los demás meses', () => {
     const inf = construirInforme(base(gastos), '2026-11');
     expect(inf.comparativa.anterior).toEqual({ clave: '2026-10', gasto: 100 });

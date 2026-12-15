@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -14,6 +15,7 @@ import {
 import { Plus, Receipt } from 'lucide-react';
 import { ExpenseFrequency, BankType } from '@/hooks/useSupabaseFinances';
 import { formatCurrencyCompact } from '@/lib/currency';
+import { CurrencyAmountInput } from '@/components/CurrencyAmountInput';
 
 interface AddExpenseFormProps {
   onAddExpense: (name: string, amount: number, isRecurring: boolean, frequency: ExpenseFrequency, bank?: BankType) => void;
@@ -65,15 +67,15 @@ export const AddExpenseForm = ({ onAddExpense }: AddExpenseFormProps) => {
             <Label htmlFor="expense-amount">Cantidad</Label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">€</span>
-              <Input
+              <CurrencyAmountInput
                 id="expense-amount"
-                type="number"
-                inputMode="decimal"
-                step="0.01"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0,00"
-                className="pl-8 bg-background rounded-xl h-12 text-base"
+                onChange={setAmount}
+                className={cn(
+                  'flex h-12 w-full rounded-xl border border-input bg-background pl-8 pr-3 text-base ring-offset-background',
+                  'placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+                  'disabled:cursor-not-allowed disabled:opacity-50',
+                )}
               />
             </div>
           </div>

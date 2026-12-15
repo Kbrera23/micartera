@@ -11,6 +11,8 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { extraerComercio } from '@/lib/categoryRules';
+import { CurrencyAmountInput } from '@/components/CurrencyAmountInput';
+import { CategoryIcon } from '@/components/CategoryIcon';
 
 const normalizeCategoryName = (name: string) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-ES');
 
@@ -210,12 +212,9 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
               Importe
             </label>
             <div className="relative">
-              <input
-                type="number"
-                step="0.01"
+              <CurrencyAmountInput
                 value={amount}
-                onChange={e => setAmount(e.target.value)}
-                placeholder="0.00"
+                onChange={setAmount}
                 className={`${inputClass} pr-10`}
                 disabled={saving}
               />
@@ -289,16 +288,16 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
               <label className="block text-[13px] font-medium text-muted-foreground mb-1.5">
                 Categoría <span className="normal-case font-normal">(opcional)</span>
               </label>
-              <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto rounded-xl border border-border bg-secondary/40 p-2">
+              <div className="max-h-44 overflow-y-auto rounded-xl border border-border bg-secondary/40">
                 <button
                   type="button"
                   onClick={() => setCategoryId(null)}
                   disabled={saving}
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition-all disabled:opacity-50 ${
-                    !categoryId ? 'border-primary bg-primary/15 text-primary' : 'border-border/70 bg-card/60 text-muted-foreground hover:text-foreground'
+                  className={`flex w-full items-center gap-2.5 border-b border-border/50 px-3 py-2 text-left text-sm transition-colors last:border-b-0 disabled:opacity-50 ${
+                    !categoryId ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                   }`}
                 >
-                  <span className="grid h-6 w-6 place-items-center rounded-md bg-muted text-xs">—</span>
+                  <span className="w-4 shrink-0 text-center text-xs">—</span>
                   <span className="truncate">Sin categoría</span>
                 </button>
                 {uniqueCategories.map(cat => (
@@ -307,11 +306,11 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
                     type="button"
                     onClick={() => setCategoryId(cat.id)}
                     disabled={saving}
-                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition-all disabled:opacity-50 ${
-                      categoryId === cat.id ? 'border-primary bg-primary/15 text-primary' : 'border-border/70 bg-card/60 text-muted-foreground hover:text-foreground'
+                    className={`flex w-full items-center gap-2.5 border-b border-border/50 px-3 py-2 text-left text-sm transition-colors last:border-b-0 disabled:opacity-50 ${
+                      categoryId === cat.id ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                     }`}
                   >
-                    <span className="grid h-6 w-6 place-items-center rounded-md bg-muted">{cat.icon}</span>
+                    <CategoryIcon icon={cat.icon} className="h-4 w-4 shrink-0" />
                     <span className="truncate">{cat.name}</span>
                   </button>
                 ))}

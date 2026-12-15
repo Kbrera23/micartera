@@ -26,6 +26,7 @@ import {
   esGasto,
 } from '@/lib/bankParsing';
 import { esMismoMovimiento, esMismoImporteYDia } from '@/lib/duplicateDetection';
+import { CategoryIcon } from '@/components/CategoryIcon';
 import { guardarGastosImportados } from '@/lib/importarGastos';
 import { categoriaPorReglas, extraerComercio } from '@/lib/categoryRules';
 import { normalizar, conceptoContieneNombre, buscarCargosNoEncontrados, CargoFijo } from '@/lib/fixedCharges';
@@ -832,14 +833,14 @@ export const BankExcelImporter = ({
                                   <SelectTrigger className="w-[170px] h-8 border border-border bg-card text-xs text-foreground">
                                     <SelectValue>
                                       <span className="flex items-center gap-1.5">
-                                        <span>{meta.icon}</span><span>{m.categoria}</span>
+                                        <CategoryIcon icon={meta.icon} className="h-3.5 w-3.5 text-muted-foreground" /><span>{m.categoria}</span>
                                       </span>
                                     </SelectValue>
                                   </SelectTrigger>
                                   <SelectContent style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--border))' }}>
                                     {CATEGORIES.map(c => (
                                       <SelectItem key={c.name} value={c.name}>
-                                        <span className="flex items-center gap-2"><span>{c.icon}</span><span>{c.name}</span></span>
+                                        <span className="flex items-center gap-2"><CategoryIcon icon={c.icon} className="h-3.5 w-3.5 text-muted-foreground" /><span>{c.name}</span></span>
                                       </SelectItem>
                                     ))}
                                   </SelectContent>

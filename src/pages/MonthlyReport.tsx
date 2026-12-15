@@ -39,13 +39,14 @@ export default function MonthlyReport() {
     let cancelado = false;
     (async () => {
       try {
-        const [perfil, gastos, categorias, ingresos, traspasos, fotos] = await Promise.all([
+        const [perfil, gastos, categorias, ingresos, traspasos, fotos, metas] = await Promise.all([
           supabase.from('profiles').select('monthly_income, rent').eq('user_id', user.id).maybeSingle(),
           supabase.from('expenses').select('id, name, amount, created_at, category_id, is_recurring, frequency, is_payment_record').eq('user_id', user.id),
           supabase.from('categories').select('id, name, color').eq('user_id', user.id),
           supabase.from('incomes').select('amount, tipo, fecha').eq('user_id', user.id),
           supabase.from('savings_log').select('anio, mes, cantidad').eq('user_id', user.id),
           supabase.from('net_worth_snapshots' as any).select('anio, mes, banco, saldo').eq('user_id', user.id),
+          supabase.from('purchase_goals').select('target_amount, current_amount, target_date, status').eq('user_id', user.id),
         ]);
         if (cancelado) return;
         const fallo = [perfil, gastos, categorias, ingresos, traspasos].find(r => r.error);
@@ -59,6 +60,10 @@ export default function MonthlyReport() {
           fotos: fotos.error ? [] : ((fotos.data || []) as any[]).map(f => ({ ...f, saldo: Number(f.saldo) })),
           nomina: Number(perfil.data?.monthly_income || 0),
           alquiler: Number(perfil.data?.rent || 0),
+          // Si falla, el informe sale igual, solo sin descontar la cuota de las metas.
+          metas: metas.error ? [] : ((metas.data || []) as any[]).map(m => ({
+            ...m, target_amount: Number(m.target_amount), current_amount: Number(m.current_amount),
+          })),
         });
       } catch (e) {
         console.error('Error cargando el informe', e);
@@ -143,7 +148,7 @@ export default function MonthlyReport() {
                 <p className="text-sm text-zinc-500">{inf.resultado >= 0 ? 'Te sobró' : 'Gastaste más de lo que entró'}</p>
                 <Cifra valor={Math.abs(inf.resultado)} className={`mt-1 text-[64px] ${inf.resultado >= 0 ? 'text-zinc-900' : 'text-rose-700'}`} />
                 <p className="mt-3 max-w-sm text-sm text-zinc-500">
-                  Ingresos menos fijos, gasto del día a día y ahorro. {inf.numMovimientos} movimientos este mes.
+                  Ingresos menos fijos, gasto del día a día, ahorro y la cuota de tus metas. {inf.numMovimientos} movimientos este mes.
                 </p>
               </div>
               <dl className="text-sm">
@@ -152,6 +157,7 @@ export default function MonthlyReport() {
                   { t: 'Gastos fijos', v: inf.fijos.total, signo: '−', s: `Alquiler ${formatCurrency(inf.fijos.alquiler)} y otros ${formatCurrency(inf.fijos.recurrentes)}` },
                   { t: 'Gasto del día a día', v: inf.gasto, signo: '−' },
                   { t: 'Ahorrado', v: inf.ahorro.total, signo: '−' },
+                  ...(inf.cuotaMetas > 0 ? [{ t: 'Cuota de tus metas', v: inf.cuotaMetas, signo: '−' as const, s: 'Lo que te toca ahorrar este mes para tus metas' }] : []),
                 ].map(c => (
                   <div key={c.t} className="flex items-baseline justify-between gap-3 border-b border-zinc-200 py-2">
                     <dt className="text-zinc-500">

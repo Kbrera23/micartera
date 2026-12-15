@@ -6,6 +6,7 @@ import { Category, MonthlySaving, BankType, Expense } from '@/hooks/useSupabaseF
 import { formatCurrency, formatCurrencyCompact } from '@/lib/currency';
 import { Cifra } from '@/components/Cifra';
 import { esCategoriaAhorro } from '@/lib/gastoDelMes';
+import { CategoryIcon, ICONOS_DISPONIBLES } from '@/components/CategoryIcon';
 import { cn } from '@/lib/utils';
 
 const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -42,7 +43,7 @@ const PRESET_COLORS = [
   '#14b8a6', '#f97316', '#84cc16', '#06b6d4',
 ];
 
-const PRESET_ICONS = ['🛒', '🚗', '🎮', '📺', '🏠', '💊', '👕', '📁', '✈️', '🍕', '💪', '📚', '🎵', '💻', '🐾', '🌿'];
+const PRESET_ICONS = ICONOS_DISPONIBLES;
 
 const normalizeCategoryName = (name: string) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-ES');
 
@@ -97,7 +98,9 @@ const CategoryModal = ({ initial, title, onClose, onSave }: CategoryModalProps) 
         <div className="p-6 space-y-5">
           {/* Preview */}
           <div className="flex items-center gap-3 p-4 rounded-xl" style={{ background: 'hsl(var(--muted))' }}>
-            <span className="text-2xl grid h-11 w-11 place-items-center rounded-xl border border-border/50" style={{ background: 'hsl(var(--card))' }}>{icon}</span>
+            <span className="grid h-11 w-11 place-items-center rounded-xl border border-border/50" style={{ background: 'hsl(var(--card))' }}>
+              <CategoryIcon icon={icon} className="h-5 w-5 text-foreground" />
+            </span>
             <div>
               <p className="font-semibold text-foreground">{name || 'Nombre categoría'}</p>
               <p className="text-xs text-muted-foreground">
@@ -119,10 +122,12 @@ const CategoryModal = ({ initial, title, onClose, onSave }: CategoryModalProps) 
             <label className="text-sm font-medium text-foreground block mb-2">Icono</label>
             <div className="grid grid-cols-8 gap-2">
               {PRESET_ICONS.map(i => (
-                <button key={i} onClick={() => setIcon(i)}
-                  className={cn('text-xl p-2 rounded-lg transition-all border',
+                <button key={i} type="button" onClick={() => setIcon(i)}
+                  className={cn('grid place-items-center p-2 rounded-lg transition-all border',
                     icon === i ? 'bg-primary/20 ring-2 ring-primary border-primary/30' : 'border-transparent hover:bg-muted/50'
-                  )}>{i}</button>
+                  )}>
+                  <CategoryIcon icon={i} className="h-[18px] w-[18px] text-foreground" />
+                </button>
               ))}
             </div>
           </div>
@@ -288,7 +293,7 @@ export const CategoriesSection = ({
 
               return (
                 <li key={cat.id} className="group grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3.5 sm:grid-cols-[24px_minmax(0,1fr)_minmax(0,260px)_110px_auto]">
-                  <span className="text-center text-[17px] leading-none" aria-hidden>{cat.icon}</span>
+                  <CategoryIcon icon={cat.icon} className="mx-auto h-[18px] w-[18px] text-muted-foreground" />
                   <div className="min-w-0">
                     <p className="truncate text-[15px] font-medium text-foreground">{cat.name}</p>
                     {cat.budget_limit > 0 && (

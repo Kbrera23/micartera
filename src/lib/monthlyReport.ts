@@ -9,8 +9,12 @@
  *  - "Fijos" son el alquiler del perfil + los gastos recurrentes mensuales.
  *  - "Ingresos" son la nómina del perfil + los ingresos del extracto (Bizums
  *    recibidos, etc.) con fecha en ese mes.
+ *  - "Metas" es la cuota mensual de las metas de ahorro activas (misma fórmula
+ *    que usa el Resumen para «dinero libre»): se resta del resultado para que
+ *    el Informe cuadre con el "Te quedan" del Resumen.
  *  - La media se calcula con los demás meses que tienen gastos (sin el del informe).
  */
+import { cuotaMensualMetas, MetaParaCuota } from './metasCuota';
 
 export interface GastoInforme {
   id: string;
@@ -31,6 +35,8 @@ export interface EntradaInforme {
   fotos: { anio: number; mes: number; banco: string; saldo: number }[];
   nomina: number;
   alquiler: number;
+  /** Metas de ahorro activas (purchase_goals). Opcional por compatibilidad con llamadas antiguas. */
+  metas?: MetaParaCuota[];
 }
 
 export interface FilaCategoria {
@@ -48,7 +54,8 @@ export interface InformeMensual {
   fijos: { alquiler: number; recurrentes: number; total: number };
   gasto: number;        // gasto variable sin ahorro
   ahorro: { categoria: number; traspasos: number; total: number };
-  resultado: number;    // ingresos - fijos - gasto - ahorro
+  cuotaMetas: number;   // cuota mensual de las metas de ahorro activas
+  resultado: number;    // ingresos - fijos - gasto - ahorro - cuotaMetas
   porCategoria: FilaCategoria[];
   comparativa: {
     anterior: { clave: string; gasto: number } | null;
@@ -145,6 +152,7 @@ export const construirInforme = (e: EntradaInforme, clave: string): InformeMensu
   const ingresosTotal = r2(nomina + extra);
   const fijosTotal = r2(alquiler + recurrentes);
   const ahorroTotal = r2(ahorroCategoria + ahorroTraspasos);
+  const cuotaMetas = r2(cuotaMensualMetas(e.metas || []));
 
   // Comparativa
   const claveAnt = mesAnterior(clave);
@@ -176,7 +184,8 @@ export const construirInforme = (e: EntradaInforme, clave: string): InformeMensu
     fijos: { alquiler, recurrentes, total: fijosTotal },
     gasto,
     ahorro: { categoria: ahorroCategoria, traspasos: ahorroTraspasos, total: ahorroTotal },
-    resultado: r2(ingresosTotal - fijosTotal - gasto - ahorroTotal),
+    cuotaMetas,
+    resultado: r2(ingresosTotal - fijosTotal - gasto - ahorroTotal - cuotaMetas),
     porCategoria,
     comparativa: { anterior, media },
     top,

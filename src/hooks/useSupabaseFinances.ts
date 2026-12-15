@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { resumenGastoMes } from '@/lib/gastoDelMes';
+import { cuotaMensual } from '@/lib/metasCuota';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -585,9 +586,8 @@ export const useSupabaseFinances = () => {
     const revolutBalance = userBanks.find(b => b.bank === 'revolut')?.initial_balance || 0;
 
     const goalsWithQuotas: GoalWithQuota[] = purchaseGoals.map(goal => {
-      const remaining      = goal.target_amount - goal.current_amount;
       const months         = calculateMonthsRemaining(goal.target_date);
-      const monthlyQuota   = remaining > 0 ? remaining / months : 0;
+      const monthlyQuota   = cuotaMensual(goal);
       const progressPercent = goal.target_amount > 0
         ? (goal.current_amount / goal.target_amount) * 100
         : 0;

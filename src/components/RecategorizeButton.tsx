@@ -13,6 +13,7 @@ import { normalizar } from '@/lib/fixedCharges';
 import { CategoryRule } from '@/lib/categoryRules';
 import { proponerRecategorizacion, PropuestaCategoria } from '@/lib/recategorize';
 import type { Expense, Category } from '@/hooks/useSupabaseFinances';
+import { CategoryIcon } from '@/components/CategoryIcon';
 
 /**
  * Botón "Recategorizar": revisa los gastos en "Otros" o sin categoría,
@@ -201,7 +202,10 @@ export const RecategorizeButton = ({ expenses, categories, onDone }: Props) => {
                     <td className="px-3 py-2 text-muted-foreground font-mono">{fechaES(p.created_at)}</td>
                     <td className="px-3 py-2 text-right font-mono">{formatCurrency(p.amount)}</td>
                     <td className="px-3 py-2 whitespace-nowrap">
-                      {getCategoryMeta(p.nueva).icon} {p.nueva}
+                      <span className="inline-flex items-center gap-1.5">
+                        <CategoryIcon icon={getCategoryMeta(p.nueva).icon} className="h-3.5 w-3.5 text-muted-foreground" />
+                        {p.nueva}
+                      </span>
                       {p.origen === 'regla' && <span className="ml-1 text-[10px] text-primary">(tu regla)</span>}
                       {p.origen === 'bizum' && <span className="ml-1 text-[10px] text-amber-700">(Bizum, revísalo)</span>}
                     </td>

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Category, Expense } from '@/hooks/useSupabaseFinances';
 import { formatCurrency } from '@/lib/currency';
+import { CategoryIcon } from '@/components/CategoryIcon';
 import { cn } from '@/lib/utils';
 
 interface Props {
@@ -60,8 +61,8 @@ export const MovimientosList = ({ expenses, categories, agruparPorDia = true, on
           className="flex w-full min-w-0 items-center gap-3 py-2.5 text-left"
           aria-label={`Editar ${e.name}`}
         >
-          <span className="w-5 shrink-0 text-center text-[15px] leading-none" aria-hidden>
-            {cat?.icon || '•'}
+          <span className="grid w-5 shrink-0 place-items-center" aria-hidden>
+            <CategoryIcon icon={cat?.icon} className="h-4 w-4 text-muted-foreground" />
           </span>
           <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
             <span className="block truncate text-[15px] text-foreground sm:max-w-[55%]">{e.name}</span>
