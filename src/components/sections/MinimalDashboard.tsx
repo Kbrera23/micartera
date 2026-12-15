@@ -1,8 +1,7 @@
-import { KPICards } from '@/components/dashboard/KPICards';
+import { MesHero } from '@/components/dashboard/MesHero';
 import { UpcomingLargePayments } from '@/components/dashboard/UpcomingLargePayments';
 import { InternalChargesReminder } from '@/components/dashboard/InternalChargesReminder';
 import { PendingImportCard } from '@/components/dashboard/PendingImportCard';
-import { MonthlySummaryCard } from '@/components/dashboard/MonthlySummaryCard';
 import { MonthComparison } from '@/components/dashboard/MonthComparison';
 import { CategoryDonut } from '@/components/dashboard/CategoryDonut';
 import { NetWorthCard } from '@/components/dashboard/NetWorthCard';
@@ -18,6 +17,9 @@ interface MinimalDashboardProps {
   totalFixedExpenses: number;
   reserveFund: number;
   dineroLibre: number;
+  variableSpentThisMonth: number;
+  ingresosNetosDelMes: number;
+  savingsDelMes: number;
   totalSubscriptions: number;
   rent: number;
   totalPurchaseGoalQuotas: number;
@@ -46,6 +48,9 @@ export const MinimalDashboard = ({
   totalFixedExpenses,
   reserveFund,
   dineroLibre,
+  variableSpentThisMonth,
+  ingresosNetosDelMes,
+  savingsDelMes,
   totalSubscriptions,
   rent,
   totalPurchaseGoalQuotas,
@@ -69,56 +74,52 @@ export const MinimalDashboard = ({
   const hasRevolut = userBanks.some(b => b.bank === 'revolut');
   const navigate = useNavigate();
 
+  const mes = new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3 pb-1">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Resumen</h1>
-          <p className="text-sm text-muted-foreground mt-1 first-letter:uppercase">
-            {new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
-          </p>
+    <div className="space-y-12 md:space-y-16">
+      <div className="space-y-8">
+        {/* Cabecera: el mes y el informe */}
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-base font-medium text-muted-foreground first-letter:uppercase">{mes}</h1>
+          <button
+            type="button"
+            onClick={() => navigate('/informe')}
+            className="flex items-center gap-2 h-9 px-3 rounded-md text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+          >
+            <FileText className="w-4 h-4 text-muted-foreground" />
+            Informe mensual
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate('/informe')}
-          className="flex items-center gap-2 h-9 px-3 rounded-md border border-border bg-card text-sm font-medium text-foreground hover:bg-muted transition-colors"
-        >
-          <FileText className="w-4 h-4 text-muted-foreground" />
-          Informe mensual
-        </button>
+
+        {/* La cifra del mes */}
+        <MesHero
+          dineroLibre={dineroLibre}
+          monthlyIncome={monthlyIncome}
+          rent={rent}
+          totalFixedExpenses={totalFixedExpenses}
+          savingsDelMes={savingsDelMes}
+          totalPurchaseGoalQuotas={totalPurchaseGoalQuotas}
+          variableSpentThisMonth={variableSpentThisMonth}
+          ingresosNetosDelMes={ingresosNetosDelMes}
+        />
+
+        {/* Banco y cosas pendientes (solo aparecen si hay algo) */}
+        <div className="space-y-3">
+          <BankSyncCard gastosRecurrentes={recurringExpenses} onImported={refetch} />
+          <InternalChargesReminder refetch={refetch} />
+          <PendingImportCard refetch={refetch} />
+          <UpcomingLargePayments recurringExpenses={recurringExpenses} onAddExpense={onAddExpense} refetch={refetch} />
+        </div>
       </div>
 
-      {/* Banco: estado y movimientos por revisar (no aparece si no hay conexión) */}
-      <BankSyncCard gastosRecurrentes={recurringExpenses} onImported={refetch} />
-
-      {/* Las 4 cifras del mes */}
-      <KPICards
-        monthlyIncome={monthlyIncome}
-        totalFixedExpenses={totalFixedExpenses}
-        rent={rent}
-        savingsGoal={savingsGoal}
-        reserveFund={reserveFund}
-        dineroLibre={dineroLibre}
-        totalPurchaseGoalQuotas={totalPurchaseGoalQuotas}
-        activeGoalsCount={activeGoalsCount}
-        trafficLightStatus={trafficLightStatus}
-        trafficLightMessage={trafficLightMessage}
-      />
-
-      {/* Cosas pendientes de confirmar (solo aparecen si hay algo) */}
-      <InternalChargesReminder refetch={refetch} />
-      <PendingImportCard refetch={refetch} />
-      <UpcomingLargePayments recurringExpenses={recurringExpenses} onAddExpense={onAddExpense} refetch={refetch} />
-
-      {/* El mes: resumen + gasto por categoría, y cómo va frente a lo habitual */}
-      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
-        <MonthlySummaryCard expenses={expenses} categories={categories} />
+      {/* En qué se va y cómo va frente a lo habitual */}
+      <div className="grid gap-12 lg:grid-cols-2 lg:gap-14">
         <CategoryDonut expenses={expenses} categories={categories} />
+        <MonthComparison expenses={expenses} categories={categories} />
       </div>
-      <MonthComparison expenses={expenses} categories={categories} />
 
-      {/* Patrimonio: saldo de cada cuenta + evolución */}
+      {/* Patrimonio: saldo de cada cuenta y evolución */}
       <NetWorthCard userBanks={userBanks} savingsByBank={savingsByBank} />
     </div>
   );

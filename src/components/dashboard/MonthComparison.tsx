@@ -112,11 +112,11 @@ export const MonthComparison = ({ expenses, categories }: Props) => {
   const showAnterior = base === 'anterior' || base === 'ambas';
 
   return (
-    <div className="glass-card rounded-xl p-5 space-y-4">
+    <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
           {mesLabel ? `Cómo fue ${mesLabel}` : 'Cómo va el mes'}
-        </div>
+        </h2>
         <select
           value={base}
           onChange={e => setBase(e.target.value as Base)}
@@ -128,12 +128,11 @@ export const MonthComparison = ({ expenses, categories }: Props) => {
         </select>
       </div>
 
-      {/* Total del mes */}
-      <div className="flex items-end justify-between flex-wrap gap-2">
-        <div>
-          <p className="text-xs text-muted-foreground">Gastado en {mesLabel || 'el mes'}</p>
-          <p className="text-2xl font-semibold text-foreground">{formatCurrency(data.total.actual)}</p>
-        </div>
+      {/* Total del mes, en una línea */}
+      <div className="flex items-baseline justify-between flex-wrap gap-2 border-b border-border pb-3">
+        <p className="text-sm text-muted-foreground">
+          En total <span className="font-mono font-medium text-foreground">{formatCurrency(data.total.actual)}</span>
+        </p>
         <div className="flex flex-col items-end gap-1">
           {showMedia && <Delta actual={data.total.actual} referencia={data.total.media} label="vs media" />}
           {showAnterior && <Delta actual={data.total.actual} referencia={data.total.anterior} label="vs mes ant." />}
@@ -142,7 +141,7 @@ export const MonthComparison = ({ expenses, categories }: Props) => {
 
       {/* Por categorías */}
       {data.cats.length > 0 && (
-        <div className="divide-y divide-border pt-1">
+        <div className="divide-y divide-border -mt-1">
           {data.cats.map(c => (
             <div key={c.nombre} className="flex items-center justify-between py-2 gap-3">
               <div className="min-w-0">
@@ -159,8 +158,8 @@ export const MonthComparison = ({ expenses, categories }: Props) => {
       )}
 
       <p className="text-[11px] text-muted-foreground">
-        Se muestra el último mes con datos. Media sobre {data.nMeses} {data.nMeses === 1 ? 'mes' : 'meses'} restantes.
+        Se muestra el último mes con datos. La media se calcula con {data.nMeses} {data.nMeses === 1 ? 'mes anterior' : 'meses anteriores'}.
       </p>
-    </div>
+    </section>
   );
 };

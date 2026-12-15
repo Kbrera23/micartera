@@ -100,34 +100,31 @@ export const ExpensesSection = ({
     [scopedOneTime]
   );
   const totalGastos = recurringMensual + oneTimeScopedTotal;
-  const totalLabel = mesActivo === 'todos' ? 'Total (todos los meses)' : `Total ${monthLabel(mesActivo)}`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
 
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Gastos</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {totalLabel}: <span className="text-foreground font-medium font-mono">{formatCurrency(totalGastos)}</span>
-            <span className="hidden sm:inline">
-              {' · '}{scopedOneTime.length} movimientos
-              {recurringMensual > 0 && <>{' · '}fijos <span className="text-foreground font-mono">{formatCurrency(recurringMensual)}</span></>}
-            </span>
-          </p>
+      {/* Cabecera: qué mes y cuánto */}
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-base font-medium text-muted-foreground">Gastos</h1>
+          {availableMonths.length > 0 && (
+            <select
+              value={mesActivo}
+              onChange={e => setMes(e.target.value)}
+              className="h-9 rounded-md text-sm px-3 bg-card border border-border text-foreground"
+              aria-label="Mes"
+            >
+              {availableMonths.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
+              <option value="todos">Todos los meses</option>
+            </select>
+          )}
         </div>
-        {availableMonths.length > 0 && (
-          <select
-            value={mesActivo}
-            onChange={e => setMes(e.target.value)}
-            className="h-9 rounded-md text-sm px-3 bg-card border border-border text-foreground"
-            aria-label="Mes"
-          >
-            {availableMonths.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
-            <option value="todos">Todos los meses</option>
-          </select>
-        )}
+        <p className="cifra mt-4 text-[56px] sm:text-[72px] text-foreground">{formatCurrency(totalGastos)}</p>
+        <p className="mt-3 text-[15px] text-muted-foreground">
+          {mesActivo === 'todos' ? 'En total' : `En ${monthLabel(mesActivo).toLowerCase()}`}: {scopedOneTime.length} {scopedOneTime.length === 1 ? 'movimiento' : 'movimientos'}
+          {recurringMensual > 0 && <> y <span className="text-foreground font-mono">{formatCurrency(recurringMensual)}</span> de gastos fijos</>}
+        </p>
       </div>
 
       {/* Buscar / filtrar + acciones */}
@@ -148,7 +145,7 @@ export const ExpensesSection = ({
 
       {/* Movimientos: la lista, directamente */}
       {filteredOneTime.length === 0 ? (
-        <div className="glass-card rounded-xl py-14 text-center">
+        <div className="border-y border-border py-14 text-center">
           <RefreshCw className="w-6 h-6 mx-auto mb-3 text-muted-foreground/50" />
           <p className="text-sm font-medium text-foreground">No hay movimientos</p>
           <p className="text-sm text-muted-foreground mt-1">
@@ -167,23 +164,23 @@ export const ExpensesSection = ({
 
       {/* Gastos fijos (recurrentes): discretos y plegados */}
       {visibleRecurring.length > 0 && (
-        <div className="glass-card rounded-xl">
+        <div className="border-y border-border">
           <button
             type="button"
             onClick={() => setShowFijos(v => !v)}
             aria-expanded={showFijos}
-            className="flex w-full items-center gap-3 px-4 py-3 text-left"
+            className="flex w-full items-center gap-3 py-3.5 text-left"
           >
             <Repeat className="h-4 w-4 text-muted-foreground" />
             <span className="flex-1 text-sm text-foreground">
-              Gastos fijos <span className="text-muted-foreground">· {visibleRecurring.length}</span>
+              Gastos fijos <span className="text-muted-foreground">({visibleRecurring.length})</span>
             </span>
-            <span className="text-sm font-mono text-muted-foreground">{formatCurrency(recurringMensual)}/mes</span>
+            <span className="text-sm font-mono text-muted-foreground">{formatCurrency(recurringMensual)} al mes</span>
             <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${showFijos ? 'rotate-180' : ''}`} />
           </button>
           {showFijos && (
-            <div className="border-t border-border px-2 pb-2">
-              <p className="px-2 pt-3 pb-1 text-xs text-muted-foreground">
+            <div className="border-t border-border pb-2">
+              <p className="pt-3 pb-1 text-xs text-muted-foreground">
                 Pagos que se repiten cada mes. Cuentan en «Gastos fijos» del Resumen y no se vuelven a sumar cuando llegan del banco.
               </p>
               <ExpenseListNew

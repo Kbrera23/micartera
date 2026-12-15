@@ -186,7 +186,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
         <div className="px-5 py-4 space-y-3 overflow-y-auto flex-1 min-h-0">
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+            <label className="block text-[13px] font-medium text-muted-foreground mb-1.5">
               Descripción
             </label>
             <input
@@ -200,7 +200,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+            <label className="block text-[13px] font-medium text-muted-foreground mb-1.5">
               Monto
             </label>
             <div className="relative">
@@ -239,7 +239,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
 
           {isRecurring && (
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+              <label className="block text-[13px] font-medium text-muted-foreground mb-1.5">
                 Frecuencia
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -262,7 +262,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+            <label className="block text-[13px] font-medium text-muted-foreground mb-1.5">
               Banco <span className="normal-case font-normal">(opcional)</span>
             </label>
             <select
@@ -280,7 +280,7 @@ export const EditExpenseModal = ({ expense, isOpen, onClose, onSave, categories 
 
           {uniqueCategories.length > 0 && (
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+              <label className="block text-[13px] font-medium text-muted-foreground mb-1.5">
                 Categoría <span className="normal-case font-normal">(opcional)</span>
               </label>
               <div className="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto rounded-xl border border-border bg-secondary/40 p-2">

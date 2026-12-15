@@ -91,11 +91,6 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
 
   const serie = useMemo(() => construirSerie(fotos, 24), [fotos]);
   const variacion = useMemo(() => variacionUltimoMes(serie), [serie]);
-  const bancosEnSerie = useMemo(() => {
-    const ids = new Set<string>();
-    serie.forEach(p => Object.keys(p.porBanco).forEach(b => ids.add(b)));
-    return Array.from(ids);
-  }, [serie]);
   const datosGrafico = useMemo(
     () => serie.map(p => ({ etiqueta: p.etiqueta, total: p.total, ...p.porBanco })),
     [serie],
@@ -159,15 +154,15 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
   const sube = (variacion?.importe ?? 0) >= 0;
 
   return (
-    <div className="glass-card rounded-xl p-5 space-y-4">
+    <section className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-medium text-foreground">Patrimonio</h3>
-          <p className="mt-2 text-3xl font-semibold font-mono tracking-tight text-foreground">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">Patrimonio</h2>
+          <p className="cifra-media mt-3 text-[44px] sm:text-[52px] text-foreground">
             {formatCurrency(totalActual)}
           </p>
           {variacion && (
-            <p className="mt-1 text-xs text-muted-foreground flex flex-wrap items-center gap-x-1">
+            <p className="mt-2 text-xs text-muted-foreground flex flex-wrap items-center gap-x-1">
               <span className={cn('inline-flex items-center gap-1 font-medium tabular', sube ? 'text-income' : 'text-expense')}>
                 {sube ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                 {sube ? '+' : ''}{formatCurrency(variacion.importe)}
@@ -184,12 +179,12 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
       </div>
 
       {/* Saldo actual de cada cuenta */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px overflow-hidden rounded-lg border border-border bg-border">
+      <div className="grid grid-cols-2 gap-y-5 sm:grid-cols-4">
         {actuales.map(a => {
           const interes = INTERES_ANUAL[a.banco];
           const auto = conectados.includes(a.banco);
           return (
-            <div key={a.banco} className="bg-card px-4 py-3">
+            <div key={a.banco} className="border-l border-border pl-4">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span className="h-2 w-2 rounded-full" style={{ background: colorBanco(a.banco) }} aria-hidden />
                 <span className="truncate">{nombreBanco(a.banco)}</span>
@@ -199,7 +194,7 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
               </p>
               <p className="text-[11px] text-muted-foreground">
                 {auto ? 'Del banco' : 'A mano'}
-                {interes && a.saldo > 0 ? ` · ~${formatCurrency((a.saldo * interes) / 12)}/mes` : ''}
+                {interes && a.saldo > 0 ? `, unos ${formatCurrency((a.saldo * interes) / 12)} al mes de interés` : ''}
               </p>
             </div>
           );
@@ -216,48 +211,31 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
                 tickFormatter={(v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('es-ES', { maximumFractionDigits: 1 })}k` : `${Math.round(v)}`)}
                 tick={{ fontSize: 11, fill: CHART.axis }}
                 axisLine={false} tickLine={false} width={36}
+                domain={[(min: number) => Math.max(0, Math.floor((min * 0.9) / 1000) * 1000), 'auto']}
               />
               <Tooltip
-                formatter={(v: number, name: string) => [formatCurrency(v), nombreBanco(name)]}
-                labelFormatter={(l: string, payload: any[]) => {
-                  const total = payload?.[0]?.payload?.total;
-                  return total !== undefined ? `${l} · ${formatCurrency(total)}` : l;
-                }}
+                formatter={(v: number) => [formatCurrency(v), 'Total']}
                 {...tooltipStyle}
                 cursor={{ stroke: CHART.axis, strokeDasharray: '3 3' }}
               />
-              {bancosEnSerie.map(b => (
-                <Area
-                  key={b}
-                  type="monotone"
-                  dataKey={b}
-                  stackId="patrimonio"
-                  stroke={colorBanco(b)}
-                  fill={colorBanco(b)}
-                  fillOpacity={0.14}
-                  strokeWidth={1.5}
-                  isAnimationActive={false}
-                />
-              ))}
+              <Area
+                type="monotone"
+                dataKey="total"
+                name="total"
+                stroke={CHART.ink}
+                fill={CHART.ink}
+                fillOpacity={0.06}
+                strokeWidth={2}
+                isAnimationActive={false}
+              />
             </AreaChart>
           </ResponsiveContainer>
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">
-          El gráfico se irá llenando solo: cada mes se guarda el saldo de tus cuentas.
+          El gráfico se irá llenando solo, porque cada mes se guarda el saldo de tus cuentas.
           Si quieres verlo ya con meses anteriores, usa «Añadir meses anteriores».
         </p>
-      )}
-
-      {serie.length >= 2 && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1">
-          {bancosEnSerie.map(b => (
-            <span key={b} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2 h-2 rounded-full" style={{ background: colorBanco(b) }} />
-              {nombreBanco(b)}
-            </span>
-          ))}
-        </div>
       )}
 
       <Dialog open={abierto} onOpenChange={o => { if (!guardando) setAbierto(o); }}>
@@ -315,6 +293,6 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 };

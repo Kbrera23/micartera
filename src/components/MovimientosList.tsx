@@ -58,24 +58,24 @@ export const MovimientosList = ({ expenses, categories, agruparPorDia = true, on
   const Fila = ({ e }: { e: Expense }) => {
     const cat = e.category_id ? catPorId.get(e.category_id) : undefined;
     return (
-      <li className="group flex items-center gap-3 px-4 py-2.5 hover:bg-muted/60 transition-colors">
+      <li className="group flex items-center gap-2 -mx-2 px-2 rounded-md hover:bg-card transition-colors">
         <button
           type="button"
           onClick={() => onEdit(e)}
-          className="flex flex-1 min-w-0 items-center gap-3 text-left"
+          className="flex flex-1 min-w-0 items-center gap-3 py-2.5 text-left"
           aria-label={`Editar ${e.name}`}
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm" aria-hidden>
+          <span className="w-5 shrink-0 text-center text-[15px] leading-none" aria-hidden>
             {cat?.icon || '•'}
           </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm text-foreground">{e.name}</span>
-            <span className="block truncate text-xs text-muted-foreground">
+          <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
+            <span className="block truncate text-[15px] text-foreground sm:max-w-[55%]">{e.name}</span>
+            <span className="block truncate text-xs text-muted-foreground sm:text-[13px]">
               {cat?.name || 'Sin categoría'}
-              {!agruparPorDia && e.created_at && ` · ${etiquetaDia(e.created_at.slice(0, 10))}`}
+              {!agruparPorDia && e.created_at && `, ${etiquetaDia(e.created_at.slice(0, 10)).toLowerCase()}`}
             </span>
           </span>
-          <span className="shrink-0 text-sm font-medium font-mono text-foreground">
+          <span className="shrink-0 text-[15px] font-medium font-mono text-foreground">
             −{formatCurrency(e.amount)}
           </span>
         </button>
@@ -109,16 +109,18 @@ export const MovimientosList = ({ expenses, categories, agruparPorDia = true, on
   };
 
   return (
-    <div className="glass-card rounded-xl overflow-hidden">
+    <div className="space-y-6">
       {grupos.map(g => (
         <section key={g.dia || 'todo'}>
           {agruparPorDia && (
-            <div className="flex items-baseline justify-between px-4 pt-4 pb-1.5">
-              <h3 className="text-xs font-medium text-muted-foreground">{etiquetaDia(g.dia)}</h3>
-              <span className="text-xs text-muted-foreground font-mono">−{formatCurrency(g.total)}</span>
+            <div className="flex items-baseline justify-between border-b border-border pb-1.5 pr-9">
+              <h3 className="text-[13px] font-medium text-foreground">{etiquetaDia(g.dia)}</h3>
+              {g.gastos.length > 1 && (
+                <span className="text-xs text-muted-foreground font-mono">−{formatCurrency(g.total)}</span>
+              )}
             </div>
           )}
-          <ul className={cn('divide-y divide-border/60', !agruparPorDia && 'py-1')}>
+          <ul className={cn('divide-y divide-border/60', !agruparPorDia && 'border-t border-border')}>
             {g.gastos.map(e => <Fila key={e.id} e={e} />)}
           </ul>
         </section>

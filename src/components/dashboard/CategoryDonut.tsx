@@ -70,9 +70,9 @@ export const CategoryDonut = ({ expenses, categories }: Props) => {
   const max = Math.max(...filas.map(f => f.value), 1);
 
   return (
-    <div className="glass-card rounded-xl p-5">
+    <section>
       <div className="flex items-baseline justify-between gap-3 mb-4">
-        <h3 className="text-sm font-medium text-foreground">Gasto por categoría</h3>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">Gasto por categoría</h2>
         <span className="text-xs text-muted-foreground">{mesLabel}</span>
       </div>
 
@@ -86,8 +86,8 @@ export const CategoryDonut = ({ expenses, categories }: Props) => {
                 <span className="text-foreground font-mono">{formatCurrency(d.value)}</span>
                 <span className="text-muted-foreground text-xs w-9 text-right tabular">{pct.toFixed(0)}%</span>
               </div>
-              <div className="mt-1.5 h-1 rounded-full bg-muted overflow-hidden">
-                <div className="h-full rounded-full bg-foreground/80" style={{ width: `${(d.value / max) * 100}%` }} />
+              <div className="mt-1.5 h-1 rounded-full bg-secondary overflow-hidden">
+                <div className="h-full rounded-full bg-foreground" style={{ width: `${(d.value / max) * 100}%` }} />
               </div>
             </div>
           );
@@ -98,6 +98,6 @@ export const CategoryDonut = ({ expenses, categories }: Props) => {
         <span className="text-muted-foreground">Total</span>
         <span className="font-semibold text-foreground font-mono">{formatCurrency(total)}</span>
       </div>
-    </div>
+    </section>
   );
 };

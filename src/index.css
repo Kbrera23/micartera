@@ -1,4 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* Bricolage Grotesque (OFL), servida desde /public/fonts. Variable: peso, anchura y tamaño óptico. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  src: url('/fonts/bricolage-latin.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  src: url('/fonts/bricolage-latin-ext.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
 
 @tailwind base;
 @tailwind components;
@@ -6,50 +24,50 @@
 
 @layer base {
   :root {
-    /* ── Minimal claro · monocromo ──
-       Neutros cálidos (stone/zinc). El color se reserva para
-       ingresos (verde) y gastos (rojo). */
-    --background: 60 9% 98%;          /* #FAFAF9 */
-    --foreground: 240 6% 10%;         /* #18181B */
+    /* ── Libro de cuentas ──
+       Papel frío, tinta azul pizarra. El color solo para dinero que entra
+       (verde) y dinero que sale (rojo). */
+    --background: 210 11% 96%;        /* papel  #F5F6F7 */
+    --foreground: 219 28% 15%;        /* tinta  #1B2230 */
 
     --card: 0 0% 100%;
-    --card-foreground: 240 6% 10%;
+    --card-foreground: 219 28% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 6% 10%;
+    --popover-foreground: 219 28% 15%;
 
-    --primary: 240 6% 10%;
+    --primary: 219 28% 15%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 240 6% 10%;
+    --primary-glow: 219 28% 15%;
 
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 6% 10%;
+    --secondary: 214 14% 92%;
+    --secondary-foreground: 219 28% 15%;
 
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;   /* #71717A */
+    --muted: 214 14% 93%;
+    --muted-foreground: 217 11% 40%;  /* gris   #5B6472 */
 
-    --accent: 240 5% 96%;
-    --accent-foreground: 240 6% 10%;
+    --accent: 214 14% 93%;
+    --accent-foreground: 219 28% 15%;
 
-    --destructive: 0 72% 42%;
+    --destructive: 4 64% 44%;
     --destructive-foreground: 0 0% 100%;
 
     /* Finanzas */
-    --income: 152 62% 30%;
+    --income: 153 72% 28%;            /* #147A4B */
     --income-foreground: 0 0% 100%;
-    --income-light: 150 40% 96%;
+    --income-light: 150 40% 94%;
 
-    --expense: 0 66% 44%;
+    --expense: 4 64% 44%;             /* #B8342A */
     --expense-foreground: 0 0% 100%;
-    --expense-light: 0 70% 97%;
+    --expense-light: 4 70% 96%;
 
-    --recurring: 240 4% 46%;
+    --recurring: 217 11% 40%;
     --recurring-foreground: 0 0% 100%;
-    --recurring-light: 240 5% 96%;
+    --recurring-light: 214 14% 93%;
 
-    --goal: 240 6% 25%;
+    --goal: 219 28% 25%;
     --goal-foreground: 0 0% 100%;
-    --goal-light: 240 5% 96%;
+    --goal-light: 214 14% 93%;
 
     /* Bancos (apagados: solo para puntos y líneas finas) */
     --santander: 4 45% 52%;
@@ -57,22 +75,22 @@
     --ing: 25 50% 55%;
     --revolut: 250 12% 60%;
     --bbva: 215 40% 42%;
-    --traderepublic: 240 5% 26%;
+    --traderepublic: 219 28% 15%;
 
-    --border: 240 6% 90%;             /* #E4E4E7 */
-    --input: 240 6% 88%;
-    --ring: 240 6% 10%;
+    --border: 214 13% 89%;            /* línea  #E0E4E8 */
+    --input: 214 13% 85%;
+    --ring: 219 28% 15%;
 
-    --radius: 0.625rem;
+    --radius: 0.5rem;
 
-    --sidebar-background: 60 9% 98%;
-    --sidebar-foreground: 240 4% 46%;
-    --sidebar-primary: 240 6% 10%;
+    --sidebar-background: 210 11% 96%;
+    --sidebar-foreground: 217 11% 40%;
+    --sidebar-primary: 219 28% 15%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 5% 94%;
-    --sidebar-accent-foreground: 240 6% 10%;
-    --sidebar-border: 240 6% 90%;
-    --sidebar-ring: 240 6% 10%;
+    --sidebar-accent: 214 14% 91%;
+    --sidebar-accent-foreground: 219 28% 15%;
+    --sidebar-border: 214 13% 89%;
+    --sidebar-ring: 219 28% 15%;
   }
 }
 
@@ -91,7 +109,8 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-optical-sizing: auto;
     min-height: 100vh;
     min-height: -webkit-fill-available;
     width: 100%;
@@ -99,8 +118,7 @@
     padding: 0;
     overscroll-behavior: none;
     -webkit-overflow-scrolling: touch;
-    font-feature-settings: 'cv11', 'ss01';
-    letter-spacing: -0.006em;
+    letter-spacing: 0;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -160,8 +178,9 @@
   .glass-card-elevated,
   .glass-card-cyan {
     background: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-    box-shadow: none;
+    border: 0;
+    border-radius: 0.75rem;
+    box-shadow: 0 0 0 1px hsl(var(--border) / 0.6);
   }
 
   /* ── Animaciones (discretas) ── */
@@ -184,9 +203,33 @@
 
   /* Cifras: misma fuente, dígitos de ancho fijo para que las columnas cuadren */
   .font-mono {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
+  }
+
+  /* La cifra grande: estrecha y pesada, como un sello en el libro de cuentas */
+  .cifra {
+    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-optical-sizing: auto;
+    font-stretch: 80%;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 0.95;
+    font-variant-numeric: proportional-nums;
+  }
+  .cifra-media {
+    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-stretch: 85%;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+
+  /* Bloque de sección sin caja: blanco, sin borde, solo separa del papel */
+  .hoja {
+    background: hsl(var(--card));
+    border-radius: 0.75rem;
   }
   .tabular { font-variant-numeric: tabular-nums; }
   .text-cyan, .text-cyan-gradient {
@@ -197,13 +240,18 @@
   .eyebrow {
     font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: hsl(var(--muted-foreground));
   }
 
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(4px); }
     to   { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

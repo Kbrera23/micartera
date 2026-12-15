@@ -108,7 +108,7 @@ export const Sidebar = ({ currentSection, onSectionChange }: SidebarProps) => {
     <aside className="fixed inset-y-0 left-0 z-40 w-[232px] flex flex-col border-r border-border bg-background">
       {/* Marca */}
       <div className="h-16 flex items-center px-5">
-        <span className="text-[15px] font-semibold tracking-tight text-foreground">micartera</span>
+        <span className="cifra text-[22px] text-foreground">micartera</span>
       </div>
 
       {/* Navegación */}
@@ -123,10 +123,10 @@ export const Sidebar = ({ currentSection, onSectionChange }: SidebarProps) => {
                   onClick={() => onSectionChange(item.id)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'w-full flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors',
+                    'w-full flex items-center gap-3 rounded-md px-3 py-2 text-[15px] transition-colors',
                     isActive
-                      ? 'bg-sidebar-accent text-foreground font-medium'
-                      : 'text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground'
+                      ? 'bg-card text-foreground font-medium shadow-[0_0_0_1px_hsl(var(--border))]'
+                      : 'text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground'
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />

@@ -137,7 +137,7 @@ export const RecategorizeButton = ({ expenses, categories, onDone }: Props) => {
     <>
       <Button variant="outline" size="sm" className="rounded-xl gap-2" onClick={revisar} disabled={loading}>
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />}
-        Recategorizar "Otros"
+        Recategorizar «Otros»
       </Button>
 
       <Dialog open={open} onOpenChange={o => { if (!saving) setOpen(o); }}>

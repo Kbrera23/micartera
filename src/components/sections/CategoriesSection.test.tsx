@@ -48,7 +48,7 @@ describe('CategoriesSection · línea de presupuesto', () => {
       [makeExpense('exp-1', 'cat-1', 120)],
     );
 
-    expect(screen.getByText('Disponible: 380,00€')).toBeInTheDocument();
+    expect(screen.getByText('Quedan 380,00€')).toBeInTheDocument();
   });
 
   it('muestra el excedido cuando el gasto supera el presupuesto', () => {
@@ -57,7 +57,7 @@ describe('CategoriesSection · línea de presupuesto', () => {
       [makeExpense('exp-2', 'cat-2', 120)],
     );
 
-    expect(screen.getByText('⚠️ Excedido: +20,00€')).toBeInTheDocument();
+    expect(screen.getByText('Te has pasado 20,00€')).toBeInTheDocument();
   });
 
   it('nunca muestra un disponible negativo', () => {
@@ -66,6 +66,6 @@ describe('CategoriesSection · línea de presupuesto', () => {
       [makeExpense('exp-3', 'cat-3', 150)],
     );
 
-    expect(screen.getByText('Disponible: 0,00€')).toBeInTheDocument();
+    expect(screen.getByText('Quedan 0,00€')).toBeInTheDocument();
   });
 });

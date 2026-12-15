@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Check, Undo2 } from 'lucide-react';
@@ -117,26 +116,23 @@ export const InternalChargesReminder = ({ refetch }: Props) => {
   if (!visibles.length) return null;
 
   return (
-    <Card className="glass-card rounded-xl animate-fade-in">
-      <CardContent className="p-5 space-y-3">
-        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          Cargos a confirmar
-        </div>
+    <div className="border-b border-border pb-3.5 space-y-3">
 
         {visibles.map(c => {
           const hecho = confirmados.has(c.nombre);
           return (
             <div key={c.id} className="flex items-center gap-3 flex-wrap">
+              <span className={`h-2 w-2 shrink-0 rounded-full ${hecho ? 'bg-income' : 'bg-foreground'}`} aria-hidden />
               <div className="flex-1 min-w-[160px]">
                 <p className="text-sm text-foreground">
-                  {c.nombre}{' '}
+                  <span className="font-medium">{hecho ? 'Cargo confirmado' : 'Cargo por confirmar'}:</span> {c.nombre}{' '}
                   <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-border text-foreground bg-muted">
                     {BANCO_LABEL[c.banco] || c.banco}
                   </Badge>
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {formatCurrency(c.cantidad)}
-                  {c.frecuencia === 'mensual' && c.dia_mes ? ` · día ${c.dia_mes}` : ' · al pagar'}
+                  {c.frecuencia === 'mensual' && c.dia_mes ? `, el día ${c.dia_mes}` : ', al pagarlo'}
                 </p>
               </div>
 
@@ -154,7 +150,6 @@ export const InternalChargesReminder = ({ refetch }: Props) => {
             </div>
           );
         })}
-      </CardContent>
-    </Card>
+    </div>
   );
 };

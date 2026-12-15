@@ -148,7 +148,7 @@ export default function Auth() {
 
       <div className="w-full max-w-[400px]">
         <div className="mb-8 text-center">
-          <p className="text-[15px] font-semibold tracking-tight text-foreground">micartera</p>
+          <p className="cifra text-[32px] text-foreground">micartera</p>
         </div>
 
         <div className="rounded-xl border border-border bg-card">
@@ -350,9 +350,6 @@ export default function Auth() {
         </div>
       </div>
 
-      <p className="absolute bottom-6 text-[11px] text-muted-foreground tracking-widest uppercase font-medium">
-        MiCartera · v3.0
-      </p>
     </main>
   );
 }

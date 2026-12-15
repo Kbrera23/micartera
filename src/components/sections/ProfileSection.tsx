@@ -193,7 +193,7 @@ export const ProfileSection = ({ onBack }: ProfileSectionProps) => {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="display-name" className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+          <Label htmlFor="display-name" className="text-[13px] text-muted-foreground font-medium">
             Nombre / Alias
           </Label>
           <div className="flex gap-2">

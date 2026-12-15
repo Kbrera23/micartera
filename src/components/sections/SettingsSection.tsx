@@ -260,7 +260,7 @@ export const SettingsSection = ({
 
             {activeBankIds.length > 0 && (
               <div className="mt-5 pt-4 border-t border-border">
-                <p className="text-xs text-muted-foreground mb-2 uppercase tracking-wider font-semibold">
+                <p className="text-sm text-foreground mb-2 font-medium">
                   Saldos a mano
                 </p>
                 {conectados.length > 0 && (

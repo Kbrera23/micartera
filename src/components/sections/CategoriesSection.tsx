@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Plus, Trash2, Tag, TrendingUp, AlertTriangle, FolderOpen, Sparkles, Pencil, PiggyBank } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Category, MonthlySaving, BankType, Expense } from '@/hooks/useSupabaseFinances';
-import { formatCurrencyCompact } from '@/lib/currency';
+import { formatCurrency, formatCurrencyCompact } from '@/lib/currency';
 import { cn } from '@/lib/utils';
 
 const MONTHS_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -213,163 +213,137 @@ export const CategoriesSection = ({
   const isOverall = totalSpent > totalBudget;
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categorías</h1>
-          <p className="text-sm text-muted-foreground mt-1">Presupuesto y gasto por categoría.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {availableMonths.length > 0 && (
-            <select
-              value={mesActivo}
-              onChange={e => setMes(e.target.value)}
-              className="h-9 rounded-md text-sm px-3 bg-card border border-border text-foreground"
-              aria-label="Mes"
-            >
-              {availableMonths.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
-            </select>
-          )}
-          <Button onClick={() => setShowAddModal(true)} size="sm" className="h-9 gap-1.5">
-            <Plus className="h-4 w-4" />Nueva
-          </Button>
-        </div>
-      </div>
-
-      {/* Summary */}
-      {totalBudget > 0 && (
-        <div className="glass-card rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-medium text-foreground">Presupuesto · {monthLabel(mesActivo)}</span>
-            <span className={cn('text-sm font-medium', isOverall ? 'text-destructive' : 'text-muted-foreground')}>
-              {formatCurrencyCompact(totalSpent)} / {formatCurrencyCompact(totalBudget)}
-            </span>
+    <div className="space-y-10">
+      {/* Cabecera: el mes y lo gastado frente al presupuesto */}
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-base font-medium text-muted-foreground">Categorías</h1>
+          <div className="flex items-center gap-2">
+            {availableMonths.length > 0 && (
+              <select
+                value={mesActivo}
+                onChange={e => setMes(e.target.value)}
+                className="h-9 rounded-md text-sm px-3 bg-card border border-border text-foreground"
+                aria-label="Mes"
+              >
+                {availableMonths.map(k => <option key={k} value={k}>{monthLabel(k)}</option>)}
+              </select>
+            )}
+            <Button onClick={() => setShowAddModal(true)} size="sm" className="h-9 gap-1.5">
+              <Plus className="h-4 w-4" />Nueva
+            </Button>
           </div>
+        </div>
 
-          {/* Barra de progreso custom */}
-          <div className="h-2.5 rounded-full overflow-hidden mb-2" style={{ background: 'hsl(var(--muted))' }}>
+        <p className={cn('cifra mt-4 text-[56px] sm:text-[72px]', isOverall && totalBudget > 0 ? 'text-expense' : 'text-foreground')}>
+          {formatCurrency(totalSpent)}
+        </p>
+        <p className="mt-3 text-[15px] text-muted-foreground">
+          {totalBudget > 0
+            ? isOverall
+              ? <>gastados en {monthLabel(mesActivo).toLowerCase()}, <span className="text-expense font-medium">{formatCurrency(totalSpent - totalBudget)} más</span> que tu presupuesto de {formatCurrency(totalBudget)}</>
+              : <>gastados en {monthLabel(mesActivo).toLowerCase()} de un presupuesto de {formatCurrency(totalBudget)}. Quedan {formatCurrency(totalBudget - totalSpent)}</>
+            : <>gastados en {monthLabel(mesActivo).toLowerCase()}. Ponle un límite a una categoría para seguir tu presupuesto.</>}
+        </p>
+        {totalBudget > 0 && (
+          <div className="mt-6 h-2 max-w-xl rounded-full overflow-hidden bg-secondary">
             <div
-              className={cn('h-full rounded-full transition-all duration-700', isOverall ? 'bg-destructive' : 'bg-foreground')}
+              className={cn('h-full rounded-full transition-all duration-700', isOverall ? 'bg-expense' : 'bg-foreground')}
               style={{ width: `${Math.min(totalPct, 100)}%` }}
             />
           </div>
-          <p className={cn('text-xs', isOverall ? 'text-destructive font-medium' : 'text-muted-foreground')}>
-            {isOverall
-              ? `⚠️ Excedido por ${formatCurrencyCompact(totalSpent - totalBudget)}`
-              : `Quedan ${formatCurrencyCompact(totalBudget - totalSpent)} disponibles este mes`}
-          </p>
-        </div>
-      )}
+        )}
+      </div>
 
-      {/* Category grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {(() => {
-          const withSpend = uniqueCategories.filter(cat => (spentByCat.get(cat.id) ?? 0) > 0);
+      {/* Lista de categorías del mes */}
+      {(() => {
+        const withSpend = uniqueCategories
+          .filter(cat => (spentByCat.get(cat.id) ?? 0) > 0)
+          .sort((a, b) => (spentByCat.get(b.id) ?? 0) - (spentByCat.get(a.id) ?? 0));
 
-          if (withSpend.length === 0) {
-            return (
-              <div className="col-span-full glass-card rounded-xl py-14 flex flex-col items-center justify-center text-center">
-                <div className="w-16 h-16 mb-4 rounded-xl bg-muted/50 flex items-center justify-center">
-                  <FolderOpen className="w-8 h-8 text-muted-foreground/50" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-1">No hay gastos categorizados</h3>
-                <p className="text-sm text-muted-foreground max-w-sm">Asigna categorías a tus gastos para ver el seguimiento aquí.</p>
-              </div>
-            );
-          }
+        if (withSpend.length === 0) {
+          return (
+            <div className="border-y border-border py-14 flex flex-col items-center justify-center text-center">
+              <FolderOpen className="w-7 h-7 mb-3 text-muted-foreground/60" />
+              <h3 className="text-lg font-semibold text-foreground mb-1">No hay gastos con categoría este mes</h3>
+              <p className="text-sm text-muted-foreground max-w-sm">Asigna una categoría a tus gastos y aparecerán aquí.</p>
+            </div>
+          );
+        }
 
-          return withSpend.map(cat => {
-            const spent = spentByCat.get(cat.id) ?? 0;
-            const pct = cat.budget_limit > 0 ? (spent / cat.budget_limit) * 100 : 0;
-            const isOverBudget = cat.budget_limit > 0 && spent > cat.budget_limit;
-            const isWarning = pct >= 80 && !isOverBudget;
-            const remaining = cat.budget_limit - spent;
+        return (
+          <ul className="border-t border-border divide-y divide-border">
+            {withSpend.map(cat => {
+              const spent = spentByCat.get(cat.id) ?? 0;
+              const pct = cat.budget_limit > 0 ? (spent / cat.budget_limit) * 100 : 0;
+              const isOverBudget = cat.budget_limit > 0 && spent > cat.budget_limit;
+              const isWarning = pct >= 80 && !isOverBudget;
+              const remaining = cat.budget_limit - spent;
 
-            return (
-              <div key={cat.id}
-                className="glass-card rounded-xl p-5 transition-colors hover:border-foreground/20">
-
-                <div className="relative flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center text-base bg-muted">
-                      {cat.icon}
-                    </div>
-                    <div>
-                      <p className="font-semibold text-foreground leading-tight">{cat.name}</p>
-                      {cat.budget_limit > 0 && (
-                        <p className="text-xs text-muted-foreground">{formatCurrencyCompact(cat.budget_limit)}/mes</p>
-                      )}
-                    </div>
+              return (
+                <li key={cat.id} className="group grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3.5 sm:grid-cols-[24px_minmax(0,1fr)_minmax(0,260px)_110px_auto]">
+                  <span className="text-center text-[17px] leading-none" aria-hidden>{cat.icon}</span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[15px] font-medium text-foreground">{cat.name}</p>
+                    {cat.budget_limit > 0 && (
+                      <p className={cn('text-xs', isOverBudget ? 'text-expense font-medium' : 'text-muted-foreground')}>
+                        {isOverBudget
+                          ? `Te has pasado ${formatCurrencyCompact(Math.abs(remaining))}`
+                          : `Quedan ${formatCurrencyCompact(Math.max(remaining, 0))}`}
+                      </p>
+                    )}
                   </div>
-                  <div className="flex items-center gap-1">
-                    {isOverBudget && <AlertTriangle className="h-4 w-4 text-destructive" />}
-                    <button onClick={() => setEditingCategory(cat)}
-                      className="p-1.5 hover:bg-primary/10 text-muted-foreground hover:text-primary rounded-lg transition-colors">
+
+                  {/* Barra del presupuesto (en móvil, en su propia línea) */}
+                  <div className="order-last col-span-3 col-start-2 sm:order-none sm:col-span-1 sm:col-start-auto">
+                    {cat.budget_limit > 0 && (
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 flex-1 rounded-full overflow-hidden bg-secondary">
+                          <div
+                            className={cn('h-full rounded-full transition-all duration-700',
+                              isOverBudget ? 'bg-expense' : isWarning ? 'bg-amber-600' : 'bg-foreground')}
+                            style={{ width: `${Math.min(pct, 100)}%` }}
+                          />
+                        </div>
+                        <span className="w-28 shrink-0 whitespace-nowrap text-right text-xs text-muted-foreground tabular">
+                          {Math.round(pct)} % de {formatCurrencyCompact(cat.budget_limit)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  <span className="hidden text-right text-[15px] font-medium font-mono text-foreground sm:block">{formatCurrency(spent)}</span>
+
+                  <div className="flex items-center justify-end gap-0.5">
+                    <span className="mr-2 text-[15px] font-medium font-mono text-foreground sm:hidden">{formatCurrency(spent)}</span>
+                    {isOverBudget && <AlertTriangle className="h-4 w-4 text-expense" aria-label="Presupuesto superado" />}
+                    <button onClick={() => setEditingCategory(cat)} aria-label={`Editar ${cat.name}`}
+                      className="p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground rounded-md transition-colors">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     {!cat.is_default && (
-                      <button onClick={() => onDeleteCategory(cat.id)}
-                        className="p-1.5 hover:bg-destructive/10 text-muted-foreground hover:text-destructive rounded-lg transition-colors">
+                      <button onClick={() => onDeleteCategory(cat.id)} aria-label={`Eliminar ${cat.name}`}
+                        className="p-1.5 text-muted-foreground hover:bg-expense-light hover:text-expense rounded-md transition-colors">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     )}
                   </div>
-                </div>
-
-                <div className="flex items-baseline justify-between mb-2">
-                  <span className="text-2xl font-semibold text-foreground">{formatCurrencyCompact(spent)}</span>
-                  {cat.budget_limit > 0 && (
-                    <span className={cn('text-sm font-semibold',
-                      isOverBudget ? 'text-destructive' : isWarning ? 'text-amber-600' : 'text-primary'
-                    )}>
-                      {Math.round(pct)}%
-                    </span>
-                  )}
-                </div>
-
-                {cat.budget_limit > 0 && (
-                  <>
-                    <div className="h-1.5 rounded-full overflow-hidden mb-2" style={{ background: 'hsl(var(--muted))' }}>
-                      <div
-                        className="h-full rounded-full transition-all duration-700"
-                        style={{
-                          width: `${Math.min(pct, 100)}%`,
-                          background: isOverBudget
-                            ? 'hsl(0 72% 51%)'
-                            : isWarning
-                            ? 'hsl(45 93% 47%)'
-                            : cat.color,
-                        }}
-                      />
-                    </div>
-                    <p className={cn('text-xs', isOverBudget ? 'text-destructive font-medium' : 'text-muted-foreground')}>
-                      {isOverBudget
-                        ? `⚠️ Excedido: +${formatCurrencyCompact(Math.abs(remaining))}`
-                        : `Disponible: ${formatCurrencyCompact(Math.max(remaining, 0))}`}
-                    </p>
-                  </>
-                )}
-              </div>
-            );
-          });
-        })()}
-      </div>
+                </li>
+              );
+            })}
+          </ul>
+        );
+      })()}
 
       {/* Ahorros mensuales */}
-      <div className="glass-card-elevated rounded-xl p-5">
-        <div className="flex items-center gap-2 mb-4">
-          <div className="p-1.5 rounded-lg bg-muted">
-            <PiggyBank className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <h2 className="font-semibold text-foreground">Ahorros mensuales</h2>
-        </div>
+      <section>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground mb-3">Ahorros de cada mes</h2>
         {monthlySavings.length === 0 ? (
           <p className="text-sm text-muted-foreground">Aún no has registrado ahorros mensuales.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="border-t border-border divide-y divide-border">
             {monthlySavings.map(s => (
-              <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 bg-muted">
+              <li key={s.id} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
                   <p className="text-sm font-medium truncate">
                     {capitalize(MONTHS_ES[s.month - 1])} {s.year}
@@ -378,15 +352,14 @@ export const CategoriesSection = ({
                     {BANK_LABELS[s.bank] || s.bank}
                   </p>
                 </div>
-                <span className="font-mono text-sm font-semibold text-primary">
+                <span className="font-mono text-sm font-semibold text-income">
                   +{formatCurrencyCompact(Number(s.amount || 0))}
                 </span>
               </li>
             ))}
           </ul>
         )}
-      </div>
-
+      </section>
 
       {showAddModal && (
         <CategoryModal title="Nueva Categoría" onClose={() => setShowAddModal(false)} onSave={onAddCategory} />

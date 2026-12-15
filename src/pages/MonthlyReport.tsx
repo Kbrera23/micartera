@@ -128,17 +128,17 @@ export default function MonthlyReport() {
             {/* Cabecera */}
             <header className="flex items-end justify-between border-b border-zinc-200 pb-4">
               <div>
-                <p className="text-xs uppercase tracking-widest text-zinc-500">Informe mensual</p>
-                <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">{inf.titulo}</h1>
+                <p className="text-sm text-zinc-500">Informe mensual</p>
+                <h1 className="cifra mt-1 text-[44px] text-zinc-900">{inf.titulo}</h1>
               </div>
               <p className="text-xs text-zinc-500 text-right">
-                MiCartera<br />Generado el {new Date().toLocaleDateString('es-ES')}
+                micartera<br />Generado el {new Date().toLocaleDateString('es-ES')}
               </p>
             </header>
 
             {/* 1. Resumen */}
             <section className="evitar-corte mt-6">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 mb-3">Resumen</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground mb-3">Resumen</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
                   { t: 'Ingresos', v: inf.ingresos.total, s: inf.ingresos.extra > 0 ? `Nómina ${formatCurrency(inf.ingresos.nomina)} + ${formatCurrency(inf.ingresos.extra)} otros` : 'Nómina' },
@@ -162,7 +162,7 @@ export default function MonthlyReport() {
 
             {/* 2. Por categoría */}
             <section className="evitar-corte mt-8">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 mb-3">Gasto por categoría</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground mb-3">Gasto por categoría</h2>
               {inf.porCategoria.length === 0 ? (
                 <p className="text-sm text-zinc-500">Sin gastos este mes.</p>
               ) : (
@@ -199,7 +199,7 @@ export default function MonthlyReport() {
 
             {/* 3. Comparativa */}
             <section className="evitar-corte mt-8">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 mb-3">Comparativa</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground mb-3">Comparativa</h2>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="rounded-lg border border-zinc-200 p-3">
                   <p className="text-xs text-zinc-500">Mes anterior</p>
@@ -218,7 +218,7 @@ export default function MonthlyReport() {
 
             {/* 4. Top gastos */}
             <section className="evitar-corte mt-8">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 mb-3">Los 5 gastos más grandes</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground mb-3">Los 5 gastos más grandes</h2>
               {inf.top.length === 0 ? <p className="text-sm text-zinc-500">Sin gastos este mes.</p> : (
                 <table className="w-full text-sm">
                   <tbody>
@@ -237,7 +237,7 @@ export default function MonthlyReport() {
 
             {/* 5. Patrimonio */}
             <section className="evitar-corte mt-8">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 mb-3">Patrimonio a final de mes</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-foreground mb-3">Patrimonio a final de mes</h2>
               {inf.patrimonio ? (
                 <div className="text-sm">
                   <p className="text-lg font-bold tabular-nums">{formatCurrency(inf.patrimonio.total)}</p>

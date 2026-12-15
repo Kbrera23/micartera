@@ -100,53 +100,56 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
   });
 
   return (
-    <div className="glass-card rounded-xl">
-      <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-foreground">
-            {conexiones.map(c => nombreBanco(c.bank)).join(' · ')}
-            <span className="ml-2 text-xs font-normal text-muted-foreground">
-              {sincronizando ? 'Sincronizando…' : `Sincronizado ${haceCuanto(ultima)}`}
+    <div className="border-y border-border">
+      <div className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${pendientes.length > 0 ? 'bg-foreground' : 'bg-income'}`}
+            aria-hidden
+          />
+          <p className="min-w-0 text-sm text-foreground">
+            <span className="font-medium">
+              {pendientes.length > 0
+                ? `${pendientes.length} ${pendientes.length === 1 ? 'movimiento nuevo' : 'movimientos nuevos'} del banco`
+                : 'Todo revisado'}
+            </span>
+            <span className="text-muted-foreground">
+              {' '}— {conexiones.map(c => nombreBanco(c.bank)).join(' y ')},{' '}
+              {sincronizando ? 'sincronizando…' : `sincronizado ${haceCuanto(ultima)}`}
             </span>
           </p>
-          {pendientes.length > 0 ? (
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {pendientes.length} {pendientes.length === 1 ? 'movimiento nuevo' : 'movimientos nuevos'} por revisar
-              {porMes.length > 1 && ` · ${porMes.length} meses`}
-            </p>
-          ) : (
-            <p className="mt-0.5 text-xs text-muted-foreground">Sin movimientos nuevos</p>
-          )}
         </div>
 
-        <Button
-          variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground"
-          onClick={() => sincronizar(false)} disabled={sincronizando}
-          aria-label="Sincronizar ahora"
-        >
-          {sincronizando ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-        </Button>
-        {pendientes.length > 0 && porMes.length > 1 && (
-          <select
-            value={grupo?.mes}
-            onChange={e => setMesSel(e.target.value)}
-            className="h-8 rounded-md border border-border bg-card px-2 text-xs text-foreground"
-            aria-label="Mes a revisar"
+        <div className="flex items-center gap-2 pl-5 sm:pl-0 min-w-0">
+          <Button
+            variant="ghost" size="sm" className="h-8 w-8 p-0 text-muted-foreground"
+            onClick={() => sincronizar(false)} disabled={sincronizando}
+            aria-label="Sincronizar ahora"
           >
-            {porMes.map(g => (
-              <option key={g.mes} value={g.mes}>{etiquetaMes(g.mes)} · {g.filas.length}</option>
-            ))}
-          </select>
-        )}
-        {pendientes.length > 0 && (
-          <Button size="sm" className="h-8" onClick={() => setRevisando(true)}>
-            {porMes.length > 1 && grupo ? `Revisar ${etiquetaMes(grupo.mes).split(' ')[0].toLowerCase()}` : 'Revisar'}
+            {sincronizando ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
           </Button>
-        )}
+          {pendientes.length > 0 && porMes.length > 1 && (
+            <select
+              value={grupo?.mes}
+              onChange={e => setMesSel(e.target.value)}
+              className="h-8 min-w-0 flex-1 sm:flex-none rounded-md border border-border bg-card px-2 text-xs text-foreground"
+              aria-label="Mes a revisar"
+            >
+              {porMes.map(g => (
+                <option key={g.mes} value={g.mes}>{etiquetaMes(g.mes).replace(/^(\S{3})\S*/, '$1')} ({g.filas.length})</option>
+              ))}
+            </select>
+          )}
+          {pendientes.length > 0 && (
+            <Button size="sm" className="h-8 shrink-0" onClick={() => setRevisando(true)}>
+              {porMes.length > 1 && grupo ? `Revisar ${etiquetaMes(grupo.mes).split(' ')[0].toLowerCase()}` : 'Revisar'}
+            </Button>
+          )}
+        </div>
       </div>
 
       {problemas.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 px-5 py-3 border-t border-border text-xs">
+        <div className="flex flex-wrap items-center gap-2 pb-3 text-xs">
           <AlertTriangle className="h-3.5 w-3.5 text-amber-700" />
           <span className="flex-1 text-foreground">
             {problemas.map(c => {
