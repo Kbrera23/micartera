@@ -146,12 +146,15 @@ export type Database = {
           amount: number
           bank: string
           booking_date: string
+          categoria: string | null
+          clase: string | null
           concepto: string
           connection_id: string | null
           created_at: string
           currency: string
           external_id: string
           id: string
+          procesado_at: string | null
           raw: Json | null
           reviewed: boolean
           user_id: string
@@ -162,12 +165,15 @@ export type Database = {
           amount: number
           bank: string
           booking_date: string
+          categoria?: string | null
+          clase?: string | null
           concepto?: string
           connection_id?: string | null
           created_at?: string
           currency?: string
           external_id: string
           id?: string
+          procesado_at?: string | null
           raw?: Json | null
           reviewed?: boolean
           user_id: string
@@ -177,12 +183,15 @@ export type Database = {
           amount?: number
           bank?: string
           booking_date?: string
+          categoria?: string | null
+          clase?: string | null
           concepto?: string
           connection_id?: string | null
           created_at?: string
           currency?: string
           external_id?: string
           id?: string
+          procesado_at?: string | null
           raw?: Json | null
           reviewed?: boolean
           user_id?: string
@@ -294,6 +303,7 @@ export type Database = {
         Row: {
           amount: number
           bank: Database["public"]["Enums"]["bank_type"] | null
+          bank_transaction_id: string | null
           category_id: string | null
           created_at: string
           frequency: string | null
@@ -308,6 +318,7 @@ export type Database = {
         Insert: {
           amount: number
           bank?: Database["public"]["Enums"]["bank_type"] | null
+          bank_transaction_id?: string | null
           category_id?: string | null
           created_at?: string
           frequency?: string | null
@@ -321,6 +332,7 @@ export type Database = {
         Update: {
           amount?: number
           bank?: Database["public"]["Enums"]["bank_type"] | null
+          bank_transaction_id?: string | null
           category_id?: string | null
           created_at?: string
           frequency?: string | null
@@ -332,6 +344,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "expenses_bank_transaction_id_fkey"
+            columns: ["bank_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "bank_transactions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "expenses_category_id_fkey"
             columns: ["category_id"]
@@ -366,6 +385,7 @@ export type Database = {
       incomes: {
         Row: {
           amount: number
+          bank_transaction_id: string | null
           concepto: string
           created_at: string
           fecha: string | null
@@ -376,6 +396,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount: number
+          bank_transaction_id?: string | null
           concepto: string
           created_at?: string
           fecha?: string | null
@@ -385,6 +406,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          bank_transaction_id?: string | null
           concepto?: string
           created_at?: string
           fecha?: string | null
@@ -392,7 +414,15 @@ export type Database = {
           tipo?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "incomes_bank_transaction_id_fkey"
+            columns: ["bank_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "bank_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       internal_charges: {
         Row: {
@@ -635,6 +665,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          banco_auto_desde: string | null
           created_at: string
           display_name: string | null
           id: string
@@ -647,6 +678,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          banco_auto_desde?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -658,6 +690,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          banco_auto_desde?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -801,7 +834,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      aplicar_movimiento_banco: {
+        Args: {
+          p_categoria?: string
+          p_clase: string
+          p_nombre: string
+          p_tipo_ingreso?: string
+          p_transfer_destino?: string
+          p_transfer_tipo?: string
+          p_tx: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       bank_type:
