@@ -2,7 +2,7 @@
 // La usan la función del usuario (enable-banking) y la programada (enable-banking-cron).
 
 import { importarClavePrivada, firmarToken } from './ebJwt.ts';
-import { mapearMovimientos, elegirSaldo, fechaDesde, type EBTransaction } from './bankMapping.ts';
+import { mapearMovimientos, elegirSaldo, fechaDesde, soloNuevos, type EBTransaction } from './bankMapping.ts';
 
 const API = 'https://api.enablebanking.com';
 
@@ -70,7 +70,18 @@ export const sincronizar = async (admin: Admin, conn: any) => {
         continuation = r?.continuation_key || null;
         if (!continuation) break;
       }
-      const filas = mapearMovimientos(todos, conn.bank).map(m => ({
+      // Lo ya guardado de este banco en el mismo periodo (por banco y no por cuenta:
+      // al reconectar, el banco puede dar otro uid a la misma cuenta), para no duplicar
+      // aunque el banco cambie el identificador de un movimiento.
+      const { data: yaGuardados, error: errYa } = await admin.from('bank_transactions')
+        .select('external_id, booking_date, amount, concepto')
+        .eq('user_id', conn.user_id).eq('bank', conn.bank).gte('booking_date', desde)
+        .or('clase.is.null,clase.neq.duplicado')
+        .limit(10000);
+      if (errYa) throw errYa;
+      const nuevos_ = soloNuevos(mapearMovimientos(todos, conn.bank),
+        (yaGuardados || []).map((r: any) => ({ ...r, amount: Number(r.amount) })));
+      const filas = nuevos_.map(m => ({
         user_id: conn.user_id,
         connection_id: conn.id,
         bank: conn.bank,

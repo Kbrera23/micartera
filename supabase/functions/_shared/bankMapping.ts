@@ -122,3 +122,37 @@ export const fechaDesde = (ultimaSync: string | null, hoy = new Date()): string 
   else d.setUTCFullYear(d.getUTCFullYear() - 2);
   return d.toISOString().slice(0, 10);
 };
+
+/** Huella de contenido: mismo día, mismo importe y mismo texto = mismo movimiento. */
+export const huella = (m: { booking_date: string; amount: number; concepto: string }): string =>
+  `${String(m.booking_date).slice(0, 10)}|${Number(m.amount).toFixed(2)}|${String(m.concepto || '').toUpperCase().replace(/\s+/g, ' ').trim()}`;
+
+/**
+ * De lo que manda el banco, solo lo que de verdad es nuevo.
+ * Algunos bancos (Santander) cambian el identificador de un mismo movimiento entre
+ * una consulta y otra (primero sin id y luego con uno), así que no basta con el id:
+ * se cuenta cuántas veces aparece cada huella en la respuesta del banco y cuántas
+ * hay ya guardadas, y solo se añade la diferencia. Dos cafés iguales el mismo día
+ * siguen siendo dos; el mismo café visto dos veces, uno.
+ */
+export const soloNuevos = <T extends MovimientoBanco>(
+  entrantes: T[],
+  existentes: { external_id: string; booking_date: string; amount: number; concepto: string }[],
+): T[] => {
+  const idsGuardados = new Set(existentes.map(e => e.external_id));
+  const guardados = new Map<string, number>();
+  for (const e of existentes) guardados.set(huella(e), (guardados.get(huella(e)) || 0) + 1);
+  const porHuella = new Map<string, T[]>();
+  for (const m of entrantes) {
+    const k = huella(m);
+    if (!porHuella.has(k)) porHuella.set(k, []);
+    porHuella.get(k)!.push(m);
+  }
+  const out: T[] = [];
+  for (const [k, lista] of porHuella) {
+    const faltan = lista.length - (guardados.get(k) || 0);
+    if (faltan <= 0) continue;
+    out.push(...lista.filter(m => !idsGuardados.has(m.external_id)).slice(0, faltan));
+  }
+  return out;
+};

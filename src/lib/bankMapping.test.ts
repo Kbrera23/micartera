@@ -77,3 +77,26 @@ describe('esMismoImporteYDia', () => {
     expect(esMismoImporteYDia(a, { ...a, fecha: null })).toBe(false);
   });
 });
+
+import { soloNuevos } from '../../supabase/functions/_shared/bankMapping';
+
+describe('soloNuevos (el banco cambia el id de un mismo movimiento)', () => {
+  const mov = (external_id: string, amount: number, concepto = 'PAGO MOVIL EN ZARA', booking_date = '2026-12-14') =>
+    ({ external_id, booking_date, amount, currency: 'EUR', concepto });
+
+  it('el mismo movimiento con otro id no entra dos veces', () => {
+    const guardado = [mov('santander:h:fa997853', -59.9)];
+    expect(soloNuevos([mov('santander:2026-12-14.2', -59.9)], guardado)).toEqual([]);
+  });
+  it('dos movimientos iguales el mismo día siguen siendo dos', () => {
+    const guardado = [mov('santander:h:aaa', -46.5, 'BIZUM A FAVOR DE FERNANDO')];
+    const entran = [mov('santander:2026-12-15.2', -46.5, 'BIZUM A FAVOR DE FERNANDO'), mov('santander:2026-12-15.3', -46.5, 'BIZUM A FAVOR DE FERNANDO')];
+    expect(soloNuevos(entran, guardado)).toHaveLength(1);
+  });
+  it('lo nuevo de verdad entra', () => {
+    expect(soloNuevos([mov('santander:2026-12-18.0', -0.7, 'METRO')], [mov('x', -59.9)])).toHaveLength(1);
+  });
+  it('mayúsculas y espacios no cuentan', () => {
+    expect(soloNuevos([mov('b', -5, 'Pago  movil en ZARA')], [mov('a', -5, 'PAGO MOVIL EN ZARA')])).toEqual([]);
+  });
+});
