@@ -2,7 +2,8 @@
 // Acciones (POST JSON { action, ... }), siempre en nombre del usuario que llama:
 //   start  { bank }         → devuelve { url } para autorizar en el banco
 //   finish { code, state }  → crea la sesión, guarda la conexión y sincroniza
-//   sync   {}               → trae saldos y movimientos nuevos de todas sus conexiones
+//   sync   {}               → trae saldos y movimientos nuevos y los aplica
+//   procesar {}             → aplica solos los movimientos nuevos ya traídos
 //   status {}               → estado de sus conexiones (sin datos sensibles)
 //   disconnect { id }       → revoca la sesión en el banco y borra la conexión
 //                             (los movimientos ya traídos se conservan)
@@ -12,6 +13,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { api, sincronizar, ErrorApi } from '../_shared/ebSync.ts';
+import { procesarPendientes } from '../_shared/ebProcesar.ts';
 
 const REDIRECT_URL = Deno.env.get('ENABLE_BANKING_REDIRECT_URL') ?? 'https://micartera.lovable.app/conectar-banco';
 const MAX_CONSENT_DIAS = 180;
@@ -121,7 +123,8 @@ Deno.serve(async (req) => {
         if (error) throw error;
         // Primera sincronización: justo tras autorizar, el banco da el máximo historial.
         const resultado = await sincronizar(admin, conn);
-        return json({ ok: true, ...resultado, bank: pend.bank, cuentas: accounts.length });
+        const procesado = await procesarPendientes(admin, user.id);
+        return json({ ok: true, ...resultado, procesado, bank: pend.bank, cuentas: accounts.length });
       }
 
       case 'sync': {
@@ -129,7 +132,12 @@ Deno.serve(async (req) => {
           .eq('user_id', user.id).in('status', ['active', 'error']);
         const resultados = [];
         for (const c of conns || []) resultados.push(await sincronizar(admin, c));
-        return json({ resultados, nuevos: resultados.reduce((s, r) => s + (r.nuevos || 0), 0) });
+        const procesado = await procesarPendientes(admin, user.id);
+        return json({ resultados, procesado, nuevos: resultados.reduce((s, r) => s + (r.nuevos || 0), 0) });
+      }
+
+      case 'procesar': {
+        return json({ procesado: await procesarPendientes(admin, user.id) });
       }
 
       case 'disconnect': {

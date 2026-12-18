@@ -7,6 +7,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import { sincronizar } from '../_shared/ebSync.ts';
+import { procesarPendientes } from '../_shared/ebProcesar.ts';
 
 const iguales = (a: string, b: string) => {
   if (a.length !== b.length) return false;
@@ -35,6 +36,14 @@ Deno.serve(async (req) => {
       resultados.push({ bank: c.bank, estado: 'error', error: e instanceof Error ? e.message : String(e) });
     }
   }
+  // Después de traer los movimientos, se aplican solos (gastos, ingresos, ahorro).
+  const usuarios = Array.from(new Set((conns || []).map((c: any) => c.user_id as string)));
+  const procesados = [];
+  for (const u of usuarios) {
+    try { procesados.push(await procesarPendientes(admin, u)); }
+    catch (e) { console.error('procesar', u, e); }
+  }
+  console.log('aplicados', JSON.stringify(procesados));
   console.log('sync programada', JSON.stringify(resultados));
   return new Response(JSON.stringify({ ok: true, conexiones: resultados.length, resultados }), {
     headers: { 'Content-Type': 'application/json' },

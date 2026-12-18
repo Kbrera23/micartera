@@ -10,7 +10,17 @@ import {
   llamarBanco, cargarPendientesBanco, tocaSincronizar, haceCuanto, diasRestantes, nombreBanco,
   agruparPorMes, etiquetaMes, type ConexionBanco,
 } from '@/lib/bankSync';
-import { autoConfirmarGastosBanco } from '@/lib/autoConfirmarBanco';
+
+interface Procesado { gastos: number; ingresos: number; traspasos: number; fijos: number; enlazados: number; porRevisar: number; errores: number }
+const aplicados = (p?: Procesado | null) => (p ? p.gastos + p.ingresos + p.traspasos + p.fijos + p.enlazados : 0);
+const avisarAplicados = (p?: Procesado | null) => {
+  if (!p) return;
+  const partes: string[] = [];
+  if (p.gastos) partes.push(`${p.gastos} ${p.gastos === 1 ? 'gasto' : 'gastos'}`);
+  if (p.ingresos) partes.push(`${p.ingresos} ${p.ingresos === 1 ? 'ingreso' : 'ingresos'}`);
+  if (p.traspasos) partes.push(`${p.traspasos} ${p.traspasos === 1 ? 'traspaso a ahorro' : 'traspasos a ahorro'}`);
+  if (partes.length) toast.success(`Del banco: ${partes.join(', ')} aplicados al total`);
+};
 
 interface Props {
   gastosRecurrentes?: CargoFijo[];
@@ -35,49 +45,36 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
   const autoHecho = useRef(false);
   const confirmando = useRef(false);
 
-  // En refs (no en las deps de `cargar`): si cualquiera de las dos cambia de
-  // identidad en cada render (gastosRecurrentes es un array recalculado;
-  // onImported dispara un refetch que a su vez puede recrearlo), que `cargar`
-  // dependa de ellos directamente hace que el efecto de abajo se repita sin
-  // parar y duplique gastos cada vez. Con la ref, `cargar` se queda estable y
-  // siempre lee el valor más reciente al ejecutarse.
-  const gastosRecurrentesRef = useRef(gastosRecurrentes);
-  useEffect(() => { gastosRecurrentesRef.current = gastosRecurrentes; }, [gastosRecurrentes]);
+  // En una ref (no en las deps de `cargar`): onImported dispara un refetch que
+  // recrea props del padre; si `cargar` dependiera de él, el efecto de abajo se
+  // repetiría sin parar. Con la ref, `cargar` es estable y lee el valor actual.
   const onImportedRef = useRef(onImported);
   useEffect(() => { onImportedRef.current = onImported; }, [onImported]);
 
   const cargar = useCallback(async () => {
     if (!user) return;
     try {
+      // 1) El servidor aplica solo lo nuevo (gastos, ingresos, ahorro) en una
+      //    transacción por movimiento: no puede duplicar aunque se llame dos veces.
+      if (!confirmando.current) {
+        confirmando.current = true;
+        try {
+          const { procesado } = await llamarBanco<{ procesado: Procesado }>('procesar');
+          avisarAplicados(procesado);
+          if (aplicados(procesado) > 0) onImportedRef.current?.();
+        } catch (e) {
+          console.warn('No se pudieron aplicar los movimientos del banco', e);
+        } finally {
+          confirmando.current = false;
+        }
+      }
+      // 2) Lo que queda sin aplicar: meses anteriores al automático y casos dudosos.
       const [{ conexiones: c }, p] = await Promise.all([
         llamarBanco<{ conexiones: ConexionBanco[] }>('status'),
         cargarPendientesBanco(user.id),
       ]);
       setConexiones(c || []);
-      let restantes = p;
-      // Guard: si ya hay una confirmación en curso (StrictMode, un evento
-      // superpuesto, doble clic), no se vuelve a procesar la misma tanda —
-      // evitaría guardar el mismo gasto dos veces antes de que el primero
-      // termine de marcarse como revisado.
-      if (p.length && !confirmando.current) {
-        confirmando.current = true;
-        try {
-          // Lo que es gasto normal se guarda y resta del total ya mismo; solo
-          // vuelve en "restantes" lo que de verdad pide un vistazo (ingresos,
-          // transferencias internas, fijos nuevos).
-          const r = await autoConfirmarGastosBanco(user.id, p, gastosRecurrentesRef.current);
-          restantes = r.pendientes;
-          if (r.guardados > 0) {
-            toast.success(`${r.guardados} ${r.guardados === 1 ? 'gasto nuevo restado' : 'gastos nuevos restados'} del total`);
-            onImportedRef.current?.();
-          }
-        } catch (e) {
-          console.error('No se pudieron autoguardar los movimientos del banco', e);
-        } finally {
-          confirmando.current = false;
-        }
-      }
-      setPendientes(restantes);
+      setPendientes(p);
       return c || [];
     } catch (e) {
       // Si la función aún no está desplegada o no hay conexión, no molestamos.
@@ -89,11 +86,12 @@ export const BankSyncCard = ({ gastosRecurrentes = [], onImported }: Props) => {
   const sincronizar = useCallback(async (silencioso = false) => {
     setSincronizando(true);
     try {
-      const r = await llamarBanco<{ nuevos: number; resultados: { bank: string; estado: string; error?: string }[] }>('sync');
+      const r = await llamarBanco<{ nuevos: number; procesado?: Procesado; resultados: { bank: string; estado: string; error?: string }[] }>('sync');
       const fallos = (r.resultados || []).filter(x => x.estado !== 'active');
+      avisarAplicados(r.procesado);
       if (!silencioso) {
         if (fallos.length) toast.error(`${nombreBanco(fallos[0].bank)}: ${fallos[0].estado === 'expired' ? 'la autorización ha caducado' : 'no se pudo sincronizar'}`);
-        else toast.success(r.nuevos ? `${r.nuevos} movimientos nuevos` : 'Todo al día');
+        else if (!aplicados(r.procesado)) toast.success('Todo al día');
       }
       await cargar();
       onImported?.();

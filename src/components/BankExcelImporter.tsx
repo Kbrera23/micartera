@@ -429,6 +429,7 @@ export const BankExcelImporter = ({
         // Del banco: esta revisión ya es la confirmación, se guardan directamente.
         await guardarGastosImportados(user.id, seleccionados.map(m => ({
           concepto: m.concepto, importe: m.importe, fecha: m.fecha, categoria: m.categoria,
+          bankTransactionId: m.origenId,
         })));
         toast.success(`${seleccionados.length} gastos guardados`);
       } else if (seleccionados.length) {
@@ -453,6 +454,7 @@ export const BankExcelImporter = ({
             amount: m.importe,
             fecha: m.fecha || new Date().toISOString(),
             tipo: m.tipo || 'ingreso',
+            ...(m.origenId ? { bank_transaction_id: m.origenId } : {}),
           })) as any
         );
         if (incErr) {
@@ -486,11 +488,19 @@ export const BankExcelImporter = ({
           g.cantidad += m.importe;
           grupos.set(key, g);
         }
-        const filas = Array.from(grupos.values()).map(g => ({
+        // Del banco cada movimiento se revisa una sola vez, así que se SUMA a lo que
+        // ya hubiera ese mes (p. ej. traspasos aplicados solos); del Excel se fija el total.
+        const previos = new Map<string, number>();
+        if (modoBanco) {
+          const { data: ya } = await supabase.from('savings_log')
+            .select('tipo, mes, anio, cantidad').eq('user_id', user.id);
+          (ya || []).forEach((r: any) => previos.set(`${r.tipo}|${r.anio}|${r.mes}`, Number(r.cantidad || 0)));
+        }
+        const filas = Array.from(grupos.entries()).map(([k, g]) => ({
           user_id: user.id,
           tipo: g.tipo,
           destino: g.destino,
-          cantidad: g.cantidad,
+          cantidad: g.cantidad + (previos.get(k) || 0),
           mes: g.mes,
           anio: g.anio,
         }));

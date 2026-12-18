@@ -6,6 +6,8 @@ export interface GastoImportado {
   importe: number;
   fecha: string | null;
   categoria: string;
+  /** Movimiento del banco del que sale (enlace único: evita duplicados). */
+  bankTransactionId?: string;
 }
 
 const CATEGORY_DEFAULTS: Record<string, { icon: string; color: string }> = {
@@ -60,9 +62,10 @@ export const guardarGastosImportados = async (userId: string, gastos: GastoImpor
     is_payment_record: false,
     category_id: catMap.get(norm(m.categoria)) || null,
     created_at: m.fecha || new Date().toISOString(),
+    ...(m.bankTransactionId ? { bank_transaction_id: m.bankTransactionId } : {}),
   }));
   for (let i = 0; i < expenseRows.length; i += 500) {
-    const { error } = await supabase.from('expenses').insert(expenseRows.slice(i, i + 500));
+    const { error } = await supabase.from('expenses').insert(expenseRows.slice(i, i + 500) as any);
     if (error) throw error;
   }
   return expenseRows.length;
