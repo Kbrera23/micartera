@@ -1,21 +1,19 @@
-/* Bricolage Grotesque (OFL), servida desde /public/fonts. Variable: peso, anchura y tamaño óptico. */
+/* Schibsted Grotesk (OFL), servida desde /public/fonts. Variable en peso. Lee muy bien las cifras. */
 @font-face {
-  font-family: 'Bricolage Grotesque';
+  font-family: 'Schibsted Grotesk';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
-  src: url('/fonts/bricolage-latin.woff2') format('woff2-variations');
+  font-weight: 400 900;
+  src: url('/fonts/schibsted-latin.woff2') format('woff2-variations');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 @font-face {
-  font-family: 'Bricolage Grotesque';
+  font-family: 'Schibsted Grotesk';
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  font-stretch: 75% 100%;
-  src: url('/fonts/bricolage-latin-ext.woff2') format('woff2-variations');
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  font-weight: 400 900;
+  src: url('/fonts/schibsted-latin-ext.woff2') format('woff2-variations');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
 }
 
 @tailwind base;
@@ -24,50 +22,50 @@
 
 @layer base {
   :root {
-    /* ── Libro de cuentas ──
-       Papel frío, tinta azul pizarra. El color solo para dinero que entra
-       (verde) y dinero que sale (rojo). */
-    --background: 210 11% 96%;        /* papel  #F5F6F7 */
-    --foreground: 219 28% 15%;        /* tinta  #1B2230 */
+    /* ── El mes en 31 días ──
+       Fondo gris verdoso, tinta casi negra. Un solo verde para lo libre y
+       lo que va bien; rojo solo para lo que se pasa. */
+    --background: 105 11% 95%;        /* fondo  #F3F5F2 */
+    --foreground: 143 21% 10%;        /* tinta  #15201A */
 
-    --card: 0 0% 100%;
-    --card-foreground: 219 28% 15%;
+    --card: 105 11% 98%;
+    --card-foreground: 143 21% 10%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 219 28% 15%;
+    --popover: 105 11% 98%;
+    --popover-foreground: 143 21% 10%;
 
-    --primary: 219 28% 15%;
+    --primary: 143 21% 10%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 219 28% 15%;
+    --primary-glow: 143 21% 10%;
 
-    --secondary: 214 14% 92%;
-    --secondary-foreground: 219 28% 15%;
+    --secondary: 120 11% 91%;
+    --secondary-foreground: 143 21% 10%;
 
-    --muted: 214 14% 93%;
-    --muted-foreground: 217 11% 40%;  /* gris   #5B6472 */
+    --muted: 120 11% 91%;
+    --muted-foreground: 145 6% 39%;   /* gris   #5E6A63 */
 
-    --accent: 214 14% 93%;
-    --accent-foreground: 219 28% 15%;
+    --accent: 120 11% 91%;
+    --accent-foreground: 143 21% 10%;
 
-    --destructive: 4 64% 44%;
+    --destructive: 9 63% 44%;
     --destructive-foreground: 0 0% 100%;
 
     /* Finanzas */
-    --income: 153 72% 28%;            /* #147A4B */
+    --income: 163 57% 28%;            /* verde  #1F6F58 */
     --income-foreground: 0 0% 100%;
-    --income-light: 150 40% 94%;
+    --income-light: 160 30% 92%;
 
-    --expense: 4 64% 44%;             /* #B8342A */
+    --expense: 9 63% 44%;              /* rojo   #B8402A */
     --expense-foreground: 0 0% 100%;
-    --expense-light: 4 70% 96%;
+    --expense-light: 9 60% 95%;
 
-    --recurring: 217 11% 40%;
+    --recurring: 145 6% 39%;
     --recurring-foreground: 0 0% 100%;
-    --recurring-light: 214 14% 93%;
+    --recurring-light: 120 11% 91%;
 
-    --goal: 219 28% 25%;
+    --goal: 143 21% 20%;
     --goal-foreground: 0 0% 100%;
-    --goal-light: 214 14% 93%;
+    --goal-light: 120 11% 91%;
 
     /* Bancos (apagados: solo para puntos y líneas finas) */
     --santander: 4 45% 52%;
@@ -75,22 +73,22 @@
     --ing: 25 50% 55%;
     --revolut: 250 12% 60%;
     --bbva: 215 40% 42%;
-    --traderepublic: 219 28% 15%;
+    --traderepublic: 143 21% 10%;
 
-    --border: 214 13% 89%;            /* línea  #E0E4E8 */
-    --input: 214 13% 85%;
-    --ring: 219 28% 15%;
+    --border: 132 8% 86%;             /* línea  #D9DFDA */
+    --input: 132 8% 80%;
+    --ring: 143 21% 10%;
 
     --radius: 0.5rem;
 
-    --sidebar-background: 210 11% 96%;
-    --sidebar-foreground: 217 11% 40%;
-    --sidebar-primary: 219 28% 15%;
+    --sidebar-background: 105 11% 95%;
+    --sidebar-foreground: 145 6% 39%;
+    --sidebar-primary: 143 21% 10%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 214 14% 91%;
-    --sidebar-accent-foreground: 219 28% 15%;
-    --sidebar-border: 214 13% 89%;
-    --sidebar-ring: 219 28% 15%;
+    --sidebar-accent: 120 11% 89%;
+    --sidebar-accent-foreground: 143 21% 10%;
+    --sidebar-border: 132 8% 86%;
+    --sidebar-ring: 143 21% 10%;
   }
 }
 
@@ -109,8 +107,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-optical-sizing: auto;
+    font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
     min-height: 100vh;
     min-height: -webkit-fill-available;
     width: 100%;
@@ -203,25 +200,23 @@
 
   /* Cifras: misma fuente, dígitos de ancho fijo para que las columnas cuadren */
   .font-mono {
-    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-variant-numeric: tabular-nums;
+    font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    /* cifras de ancho natural: en esta letra las tabulares separan la coma */
+    font-variant-numeric: lining-nums;
     letter-spacing: -0.005em;
   }
 
-  /* La cifra grande: estrecha y pesada, como un sello en el libro de cuentas */
+  /* La cifra grande: muy pesada y apretada */
   .cifra {
-    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-optical-sizing: auto;
-    font-stretch: 80%;
-    font-weight: 700;
+    font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 800;
     letter-spacing: -0.035em;
     line-height: 0.95;
     font-variant-numeric: proportional-nums;
   }
   .cifra-media {
-    font-family: 'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-stretch: 85%;
-    font-weight: 650;
+    font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 800;
     letter-spacing: -0.025em;
     line-height: 1;
   }

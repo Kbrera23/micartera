@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { CHART, tooltipStyle } from '@/lib/chartTheme';
-import { Loader2, PencilLine, TrendingDown, TrendingUp } from 'lucide-react';
+import { Loader2, PencilLine } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import {
@@ -155,21 +155,18 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
   const sube = (variacion?.importe ?? 0) >= 0;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">Patrimonio</h2>
+          <h2 className="text-[19px] font-bold tracking-tight text-foreground">Patrimonio</h2>
           <p className="mt-3">
-            <Cifra valor={totalActual} className="text-[48px] sm:text-[60px] text-foreground" />
+            <Cifra valor={totalActual} className="text-[34px] lg:text-[38px] text-foreground" />
           </p>
           {variacion && (
-            <p className="mt-2 text-xs text-muted-foreground flex flex-wrap items-center gap-x-1">
-              <span className={cn('inline-flex items-center gap-1 font-medium tabular', sube ? 'text-income' : 'text-expense')}>
-                {sube ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-                {sube ? '+' : ''}{formatCurrency(variacion.importe)}
-                {variacion.pct !== null && ` (${sube ? '+' : ''}${variacion.pct.toFixed(1).replace('.', ',')}%)`}
-              </span>
-              respecto al mes anterior
+            <p className={cn('mt-1.5 text-sm font-semibold', sube ? 'text-income' : 'text-expense')}>
+              {sube ? '+' : ''}{formatCurrency(variacion.importe)}
+              {variacion.pct !== null && ` (${sube ? '+' : ''}${variacion.pct.toFixed(1).replace('.', ',')} %)`}
+              {' '}respecto al mes anterior
             </p>
           )}
         </div>
@@ -181,31 +178,33 @@ export const NetWorthCard = ({ userBanks, savingsByBank }: Props) => {
         )}
       </div>
 
-      {/* Saldo actual de cada cuenta */}
-      <div className="grid grid-cols-2 gap-y-5 sm:grid-cols-4">
-        {actuales.filter(a => a.saldo !== 0 || conectados.includes(a.banco)).map(a => {
+      {/* Saldo actual de cada cuenta, de más a menos */}
+      <ul className="space-y-2.5">
+        {actuales
+          .filter(a => a.saldo !== 0 || conectados.includes(a.banco))
+          .sort((x, y) => y.saldo - x.saldo)
+          .map(a => {
           const interes = INTERES_ANUAL[a.banco];
           const auto = conectados.includes(a.banco);
           return (
-            <div key={a.banco} className="border-l border-border pl-4">
-              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="h-2 w-2 rounded-full" style={{ background: colorBanco(a.banco) }} aria-hidden />
-                <span className="truncate">{nombreBanco(a.banco)}</span>
-              </p>
-              <p className={cn('mt-1 text-base font-semibold font-mono tracking-tight', a.saldo < 0 ? 'text-expense' : 'text-foreground')}>
+            <li key={a.banco} className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="truncate text-[15px] text-foreground">{nombreBanco(a.banco)}</p>
+                <p className="text-xs text-muted-foreground">
+                  {auto ? 'Del banco' : 'A mano'}
+                  {interes && a.saldo > 0 ? `, unos ${formatCurrency((a.saldo * interes) / 12)} al mes de interés` : ''}
+                </p>
+              </div>
+              <p className={cn('font-mono text-[15px]', a.saldo < 0 ? 'text-expense' : 'text-foreground')}>
                 {formatCurrency(a.saldo)}
               </p>
-              <p className="text-[11px] text-muted-foreground">
-                {auto ? 'Del banco' : 'A mano'}
-                {interes && a.saldo > 0 ? `, unos ${formatCurrency((a.saldo * interes) / 12)} al mes de interés` : ''}
-              </p>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {serie.length >= 2 ? (
-        <div className="h-56 w-full">
+        <div className="h-40 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={datosGrafico} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke={CHART.grid} />

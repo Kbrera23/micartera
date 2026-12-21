@@ -1,4 +1,6 @@
 import { MesHero } from '@/components/dashboard/MesHero';
+import { RepartoDelMes } from '@/components/dashboard/RepartoDelMes';
+import { useBancoDelMes } from '@/hooks/useBancoDelMes';
 import { UpcomingLargePayments } from '@/components/dashboard/UpcomingLargePayments';
 import { InternalChargesReminder } from '@/components/dashboard/InternalChargesReminder';
 import { PendingImportCard } from '@/components/dashboard/PendingImportCard';
@@ -73,35 +75,33 @@ export const MinimalDashboard = ({
   const hasRevolut = userBanks.some(b => b.bank === 'revolut');
   const navigate = useNavigate();
 
-  const mes = new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+  const banco = useBancoDelMes();
+  const hoy = new Date();
+  const mes = hoy.toLocaleDateString('es-ES', { month: 'long' });
+  const diasMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
+  const quedanDias = diasMes - hoy.getDate() + 1;
+  const diaSemana = hoy.toLocaleDateString('es-ES', { weekday: 'long' });
 
   return (
-    <div className="space-y-12 md:space-y-16">
+    <div className="space-y-12 lg:space-y-14">
       <div className="space-y-8">
-        {/* Cabecera: el mes y el informe */}
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-base font-medium text-muted-foreground first-letter:uppercase">{mes}</h1>
-          <button
-            type="button"
-            onClick={() => navigate('/informe')}
-            className="flex items-center gap-2 h-9 px-3 rounded-md text-sm font-medium text-foreground hover:bg-secondary transition-colors"
-          >
-            <FileText className="w-4 h-4 text-muted-foreground" />
-            Informe mensual
-          </button>
+        {/* Cabecera: el mes y el día */}
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="text-[15px] font-semibold first-letter:uppercase">{mes}</p>
+          <p className="text-sm text-muted-foreground">
+            <span className="first-letter:uppercase inline-block">{diaSemana}</span> {hoy.getDate()},{' '}
+            {quedanDias === 1 ? 'último día' : `quedan ${quedanDias} días`}
+          </p>
         </div>
 
-        {/* La cifra del mes */}
+        {/* Cuánto puedes gastar hoy y el mes en barras */}
         <MesHero
           dineroLibre={dineroLibre}
-          monthlyIncome={monthlyIncome}
-          rent={rent}
-          totalFixedExpenses={totalFixedExpenses}
-          savingsDelMes={savingsDelMes}
-          totalPurchaseGoalQuotas={totalPurchaseGoalQuotas}
           variableSpentThisMonth={variableSpentThisMonth}
           ingresosNetosDelMes={ingresosNetosDelMes}
-          recurringExpenses={recurringExpenses}
+          expenses={expenses}
+          categories={categories}
+          banco={banco}
         />
 
         {/* Banco y cosas pendientes (solo aparecen si hay algo) */}
@@ -113,11 +113,36 @@ export const MinimalDashboard = ({
         </div>
       </div>
 
-      {/* En qué se va, y cada categoría frente a tu media */}
-      <CategoriasDelMes expenses={expenses} categories={categories} />
+      <div className="grid gap-12 lg:grid-cols-3 lg:gap-12">
+        <div className="space-y-5">
+          <RepartoDelMes
+            monthlyIncome={monthlyIncome}
+            rent={rent}
+            totalFixedExpenses={totalFixedExpenses}
+            savingsDelMes={savingsDelMes}
+            totalPurchaseGoalQuotas={totalPurchaseGoalQuotas}
+            variableSpentThisMonth={variableSpentThisMonth}
+            ingresosNetosDelMes={ingresosNetosDelMes}
+            dineroLibre={dineroLibre}
+            recurringExpenses={recurringExpenses}
+            banco={banco}
+          />
+          <button
+            type="button"
+            onClick={() => navigate('/informe')}
+            className="flex min-h-11 items-center gap-2 text-sm font-semibold text-foreground underline-offset-4 hover:underline"
+          >
+            <FileText className="h-4 w-4 text-muted-foreground" />
+            Ver el informe del mes
+          </button>
+        </div>
 
-      {/* Patrimonio: saldo de cada cuenta y evolución */}
-      <NetWorthCard userBanks={userBanks} savingsByBank={savingsByBank} />
+        {/* En qué se va, y cada categoría frente a tu media */}
+        <CategoriasDelMes expenses={expenses} categories={categories} />
+
+        {/* Patrimonio: saldo de cada cuenta y evolución */}
+        <NetWorthCard userBanks={userBanks} savingsByBank={savingsByBank} />
+      </div>
     </div>
   );
 };

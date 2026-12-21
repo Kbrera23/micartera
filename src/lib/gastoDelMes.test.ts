@@ -33,3 +33,25 @@ describe('resumenGastoMes', () => {
     expect(esCategoriaAhorro('Ahorros')).toBe(false);
   });
 });
+
+import { gastoPorDia } from './gastoDelMes';
+
+describe('gastoPorDia', () => {
+  const cats = [{ id: 'a', name: 'Ahorro' }, { id: 'o', name: 'Otros' }];
+  it('suma cada día con la misma definición de gastado', () => {
+    const g = [
+      { amount: 10, created_at: '2026-12-01T12:00:00Z', category_id: 'o' },
+      { amount: 5.5, created_at: '2026-12-01T18:00:00Z', category_id: 'o' },
+      { amount: 300, created_at: '2026-12-02T12:00:00Z', category_id: 'a' },           // ahorro: no
+      { amount: 50, created_at: '2026-12-03T12:00:00Z', is_recurring: true },          // fijo: no
+      { amount: 20, created_at: '2026-12-31T12:00:00Z', category_id: 'o' },
+      { amount: 99, created_at: '2026-11-30T12:00:00Z', category_id: 'o' },           // otro mes
+    ];
+    const d = gastoPorDia(g, cats, new Date(2026, 11, 15));
+    expect(d).toHaveLength(31);
+    expect(d[0]).toBe(15.5);
+    expect(d[1]).toBe(0);
+    expect(d[2]).toBe(0);
+    expect(d[30]).toBe(20);
+  });
+});

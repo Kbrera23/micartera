@@ -35,46 +35,52 @@ export const CategoriasDelMes = ({ expenses, categories }: Props) => {
 
   if (!inf || inf.porCategoria.length === 0) return null;
 
-  const max = inf.porCategoria[0]?.importe || 1;
+  const max = Math.max(...inf.porCategoria.map(c => Math.max(c.importe, c.media || 0)), 1);
   const media = inf.comparativa.media;
   const deltaTotal = media && media.gasto > 0 ? Math.round(((inf.gasto - media.gasto) / media.gasto) * 100) : null;
 
   return (
-    <section>
+    <section aria-labelledby="en-que-se-va">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">En qué se va</h2>
-        <p className="text-sm text-muted-foreground">
-          {tituloMes(inf.clave)}: <span className="font-mono font-medium text-foreground">{formatCurrency(inf.gasto)}</span>
-          {deltaTotal !== null && (
-            <span className={cn('ml-1', deltaTotal > 0 ? 'text-expense' : 'text-income')}>
-              ({deltaTotal > 0 ? '+' : ''}{deltaTotal} % frente a tu media)
-            </span>
-          )}
-        </p>
+        <h2 id="en-que-se-va" className="text-[19px] font-bold tracking-tight text-foreground">En qué se va</h2>
+        {media && <span className="text-[13px] text-muted-foreground">la raya, tu media</span>}
       </div>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {tituloMes(inf.clave)}: <span className="font-mono font-semibold text-foreground">{formatCurrency(inf.gasto)}</span>
+        {deltaTotal !== null && (
+          <span className={cn('ml-1', deltaTotal > 10 ? 'text-expense' : deltaTotal < -10 ? 'text-income' : '')}>
+            ({deltaTotal > 0 ? '+' : ''}{deltaTotal} % frente a tu media)
+          </span>
+        )}
+      </p>
 
-      <ul className="mt-4 border-t border-border">
+      <ul className="mt-3">
         {inf.porCategoria.map(c => {
+          const pasa = c.media > 0 && c.importe > c.media * 1.15;
           const d = c.media > 0 ? Math.round(((c.importe - c.media) / c.media) * 100) : null;
           return (
-            <li key={c.nombre} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 border-b border-border py-3 sm:grid-cols-[160px_minmax(0,1fr)_100px_150px]">
-              <span className="truncate text-[15px] text-foreground">{c.nombre}</span>
-              <span className="text-right font-mono text-[15px] font-medium text-foreground sm:order-3">{formatCurrency(c.importe)}</span>
-              <div className="col-span-2 h-1.5 rounded-full bg-secondary sm:order-2 sm:col-span-1">
-                <div className="h-full rounded-full bg-foreground" style={{ width: `${(c.importe / max) * 100}%` }} />
+            <li key={c.nombre} className="space-y-1.5 py-2">
+              <div className="flex items-baseline justify-between gap-4 text-[15px]">
+                <span className="truncate text-foreground">{c.nombre}</span>
+                <span className="font-mono font-semibold text-foreground">{formatCurrency(c.importe)}</span>
               </div>
-              <span
-                className={cn(
-                  'col-span-2 text-xs sm:order-4 sm:col-span-1 sm:text-right',
-                  d === null ? 'text-muted-foreground' : d > 10 ? 'text-expense' : d < -10 ? 'text-income' : 'text-muted-foreground',
-                )}
+              <div
+                className="relative h-1.5 rounded-full bg-secondary"
+                role="img"
+                aria-label={d === null ? `${c.nombre}: sin media todavía` : `${c.nombre}: ${d > 0 ? '+' : ''}${d} % frente a tu media`}
               >
-                {d === null
-                  ? ''
-                  : Math.abs(d) <= 10
-                    ? 'Como siempre'
-                    : `${d > 0 ? '+' : ''}${d} % frente a tu media`}
-              </span>
+                <div
+                  className={cn('h-full rounded-full', pasa ? 'bg-expense' : 'bg-muted-foreground')}
+                  style={{ width: `${Math.min(100, (c.importe / max) * 100)}%` }}
+                />
+                {c.media > 0 && (
+                  <div
+                    className="absolute -top-1 h-3.5 w-0.5 rounded-full bg-foreground"
+                    style={{ left: `calc(${Math.min(100, (c.media / max) * 100)}% - 1px)` }}
+                    aria-hidden
+                  />
+                )}
+              </div>
             </li>
           );
         })}

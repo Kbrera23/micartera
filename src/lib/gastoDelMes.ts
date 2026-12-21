@@ -59,3 +59,25 @@ export const resumenGastoMes = (
   const r2 = (n: number) => Math.round(n * 100) / 100;
   return { gastado: r2(gastado), ahorroCategoria: r2(ahorroCategoria), movimientos };
 };
+
+/**
+ * Gastado en el día a día, día por día, del mes de `fecha` (misma definición
+ * que arriba). Devuelve un importe por día: [día 1, día 2, …].
+ */
+export const gastoPorDia = (
+  gastos: GastoBase[],
+  categorias: CategoriaBase[],
+  fecha: Date = new Date(),
+): number[] => {
+  const ahorro = idsAhorro(categorias);
+  const anio = fecha.getFullYear();
+  const mes0 = fecha.getMonth();
+  const dias = new Date(anio, mes0 + 1, 0).getDate();
+  const out = new Array<number>(dias).fill(0);
+  for (const g of gastos) {
+    if (!delMes(g, anio, mes0) || !esGastoDelDia(g, ahorro)) continue;
+    const d = new Date(g.created_at).getDate();
+    out[d - 1] += Number(g.amount);
+  }
+  return out.map(n => Math.round(n * 100) / 100);
+};

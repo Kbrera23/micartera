@@ -1,3 +1,4 @@
+import { calcularRitmoMes } from '@/lib/ritmoMes';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSupabaseFinances, ExpenseFrequency, BankType } from '@/hooks/useSupabaseFinances';
@@ -245,7 +246,12 @@ const Index = () => {
     onUpdateExpense: updateExpense,
     categories,
     refetch,
+    mediaDiaria: calcularRitmoMes(dineroLibre, variableSpentThisMonth, ingresosNetosDelMes).margen
+      / new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate(),
   }), [
+    dineroLibre,
+    variableSpentThisMonth,
+    ingresosNetosDelMes,
     recurringExpenses,
     oneTimeExpenses,
     totalRecurring,

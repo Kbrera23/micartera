@@ -12,6 +12,8 @@ interface Props {
   onEdit: (e: Expense) => void;
   /** Ya no se usa aquí: eliminar está en la ventana de editar. */
   onRemove?: (id: string) => void;
+  /** Media diaria del mes: el total de un día por encima sale en rojo. */
+  mediaDiaria?: number;
 }
 
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -44,7 +46,7 @@ export const agruparGastosPorDia = (expenses: Expense[]): { dia: string; gastos:
  * agrupada por día, cada fila con icono de categoría, concepto, categoría e importe.
  * Tocar una fila la edita; la papelera aparece al pasar por encima (en móvil, siempre).
  */
-export const MovimientosList = ({ expenses, categories, agruparPorDia = true, onEdit, onRemove }: Props) => {
+export const MovimientosList = ({ expenses, categories, agruparPorDia = true, onEdit, onRemove, mediaDiaria }: Props) => {
   const catPorId = useMemo(() => new Map(categories.map(c => [c.id, c])), [categories]);
   const grupos = useMemo(
     () => (agruparPorDia ? agruparGastosPorDia(expenses) : [{ dia: '', gastos: expenses, total: 0 }]),
@@ -71,7 +73,7 @@ export const MovimientosList = ({ expenses, categories, agruparPorDia = true, on
               {!agruparPorDia && e.created_at && `, ${etiquetaDia(e.created_at.slice(0, 10)).toLowerCase()}`}
             </span>
           </span>
-          <span className="shrink-0 text-[15px] font-medium font-mono text-foreground">
+          <span className="shrink-0 text-[15px] font-semibold font-mono text-foreground">
             −{formatCurrency(e.amount)}
           </span>
         </button>
@@ -84,11 +86,16 @@ export const MovimientosList = ({ expenses, categories, agruparPorDia = true, on
       {grupos.map(g => (
         <section key={g.dia || 'todo'}>
           {agruparPorDia && (
-            <div className="flex items-baseline justify-between border-b border-border pb-1.5 pr-9">
-              <h3 className="text-[13px] font-medium text-foreground">{etiquetaDia(g.dia)}</h3>
-              {g.gastos.length > 1 && (
-                <span className="text-xs text-muted-foreground font-mono">−{formatCurrency(g.total)}</span>
-              )}
+            <div className="flex items-baseline justify-between border-b border-border pb-1.5">
+              <h3 className="text-sm font-bold text-foreground">{etiquetaDia(g.dia)}</h3>
+              <span
+                className={cn(
+                  'font-mono text-sm font-semibold',
+                  mediaDiaria && mediaDiaria > 0 && g.total > mediaDiaria ? 'text-expense' : 'text-foreground/80',
+                )}
+              >
+                −{formatCurrency(g.total)}
+              </span>
             </div>
           )}
           <ul className={cn('divide-y divide-border/60', !agruparPorDia && 'border-t border-border')}>

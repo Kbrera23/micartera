@@ -1,206 +1,81 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Info } from 'lucide-react';
+import { useMemo } from 'react';
 import { formatCurrency } from '@/lib/currency';
 import { cn } from '@/lib/utils';
-import { calcularRitmoMes, fraseRitmo } from '@/lib/ritmoMes';
-import { cargosPendientes, gastadoHoy } from '@/lib/pendientesDelMes';
-import { detectarTransferencia } from '@/lib/transferRules';
-import { useBancoDelMes } from '@/hooks/useBancoDelMes';
+import { calcularRitmoMes } from '@/lib/ritmoMes';
+import { gastoPorDia } from '@/lib/gastoDelMes';
+import { gastadoHoy, type MovBanco } from '@/lib/pendientesDelMes';
+import { detectarTransferencia, type TransferRule } from '@/lib/transferRules';
 import { Cifra } from '@/components/Cifra';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import type { Expense } from '@/hooks/useSupabaseFinances';
+import { MesEnDias } from '@/components/dashboard/MesEnDias';
+import type { Expense, Category } from '@/hooks/useSupabaseFinances';
 
 interface MesHeroProps {
   dineroLibre: number;
-  monthlyIncome: number;
-  rent: number;
-  totalFixedExpenses: number;
-  savingsDelMes: number;
-  totalPurchaseGoalQuotas: number;
   variableSpentThisMonth: number;
   ingresosNetosDelMes: number;
-  recurringExpenses: Expense[];
+  expenses: Expense[];
+  categories: Category[];
+  banco: { hayBanco: boolean; movimientos: MovBanco[]; traspasos: TransferRule[] };
 }
 
 /**
- * La cifra del mes: lo que queda para gastar, la barra de ritmo
- * (gastado frente a días pasados) y la cuenta que lleva a esa cifra.
+ * Lo primero que ves: cuánto puedes gastar hoy (lo libre repartido entre los
+ * días que quedan) y el mes en una barra por día.
  */
 export const MesHero = ({
   dineroLibre,
-  monthlyIncome,
-  rent,
-  totalFixedExpenses,
-  savingsDelMes,
-  totalPurchaseGoalQuotas,
   variableSpentThisMonth,
   ingresosNetosDelMes,
-  recurringExpenses,
+  expenses,
+  categories,
+  banco,
 }: MesHeroProps) => {
   const hoy = useMemo(() => new Date(), []);
   const r = calcularRitmoMes(dineroLibre, variableSpentThisMonth, ingresosNetosDelMes, hoy);
-  const banco = useBancoDelMes();
-  const [verCuenta, setVerCuenta] = useState(false);
+  const porDia = useMemo(() => gastoPorDia(expenses, categories, hoy), [expenses, categories, hoy]);
+  const media = r.margen > 0 ? r.margen / r.diasMes : 0;
+  const negativo = r.quedan <= 0;
 
-  const finDeMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0)
-    .toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
-
-  const negativo = r.quedan < 0;
-  const relleno = Math.min(1, Math.max(0, r.fraccionGastada));
-  const vaRapido = r.estado === 'justo' || r.estado === 'pasado';
-
-  // Al abrir, la barra se llena hasta lo gastado (el único movimiento de la pantalla)
-  const [lleno, setLleno] = useState(false);
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setLleno(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-
-  // Con el banco: fijos que aún no han pasado y lo gastado hoy
-  const pendientes = useMemo(
-    () => (banco.hayBanco ? cargosPendientes(recurringExpenses, banco.movimientos, hoy) : []),
-    [banco.hayBanco, banco.movimientos, recurringExpenses, hoy],
-  );
-  const totalPendiente = pendientes.reduce((s, c) => s + c.amount, 0);
-  const hoyGastado = useMemo(
+  const hoyBanco = useMemo(
     () => (banco.hayBanco ? gastadoHoy(banco.movimientos, c => !!detectarTransferencia(c, banco.traspasos), hoy) : 0),
     [banco.hayBanco, banco.movimientos, banco.traspasos, hoy],
   );
-
-  const filas: { etiqueta: string; valor: number; signo: '+' | '−'; nota?: string }[] = [
-    { etiqueta: 'Nómina', valor: monthlyIncome, signo: '+' },
-    { etiqueta: 'Alquiler y gastos fijos', valor: rent + totalFixedExpenses, signo: '−' },
-  ];
-  if (savingsDelMes > 0) filas.push({ etiqueta: 'Apartado a ahorro', valor: savingsDelMes, signo: '−' });
-  if (totalPurchaseGoalQuotas > 0) filas.push({ etiqueta: 'Cuotas de tus metas', valor: totalPurchaseGoalQuotas, signo: '−' });
-  filas.push({
-    etiqueta: 'Gastado en el día a día',
-    valor: r.gastado,
-    signo: '−',
-    nota: ingresosNetosDelMes > 0 ? `Ya descontados ${formatCurrency(ingresosNetosDelMes)} de ingresos extra` : undefined,
-  });
+  // Lo de hoy: lo que ya diga el banco o lo apuntado, lo que sea mayor
+  const hoyGastado = Math.max(hoyBanco, porDia[r.dia - 1] || 0);
+  const porDiaConHoy = useMemo(() => {
+    const d = [...porDia];
+    d[r.dia - 1] = hoyGastado;
+    return d;
+  }, [porDia, r.dia, hoyGastado]);
 
   return (
-    <section aria-labelledby="mes-hero" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
-      {/* La cifra */}
+    <section aria-labelledby="mes-hero" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-end lg:gap-12">
       <div>
-        <p id="mes-hero" className="text-[15px] text-muted-foreground">
-          {negativo ? 'Te has pasado' : 'Te quedan'}
-        </p>
+        <h1 id="mes-hero" className="text-[17px] font-medium text-foreground/80">
+          {negativo ? 'Te has pasado' : 'Hoy puedes gastar'}
+        </h1>
         <Cifra
-          valor={Math.abs(r.quedan)}
-          className={cn('mt-1 text-[80px] sm:text-[100px] lg:text-[116px]', negativo ? 'text-expense' : 'text-foreground')}
+          valor={negativo ? Math.abs(r.quedan) : r.porDia}
+          className={cn('mt-1.5 text-[76px] lg:text-[96px]', negativo ? 'text-expense' : 'text-income')}
         />
-        <p className="mt-3 text-[15px] text-muted-foreground">
-          hasta el {finDeMes}, {r.diasRestantes === 1 ? 'queda 1 día' : `quedan ${r.diasRestantes} días`}
-        </p>
-
-        {/* Ritmo: barra = parte del margen gastada; marca = hoy */}
-        <div className="mt-10 max-w-xl">
-          <div
-            className="relative h-2 rounded-full bg-secondary"
-            role="img"
-            aria-label={`Gastado el ${Math.round(r.fraccionGastada * 100)} % del margen; hoy es el día ${r.dia} de ${r.diasMes}`}
-          >
-            <div
-              className={cn(
-                'absolute inset-y-0 left-0 rounded-full transition-[width] duration-1000 ease-out motion-reduce:transition-none',
-                vaRapido ? 'bg-expense' : 'bg-foreground',
-              )}
-              style={{ width: `${(lleno ? relleno : 0) * 100}%` }}
-            />
-            <div
-              className="absolute -top-1.5 -bottom-1.5 w-0.5 rounded-full bg-foreground/60"
-              style={{ left: `calc(${r.fraccionMes * 100}% - 1px)` }}
-              aria-hidden
-            >
-              <span className="absolute -top-5 left-1/2 -translate-x-1/2 text-[11px] text-muted-foreground">hoy</span>
-            </div>
-          </div>
-          <div className="mt-2 flex justify-between text-xs text-muted-foreground tabular">
-            <span>Gastado {Math.round(r.fraccionGastada * 100)} % del margen</span>
-            <span>Día {r.dia} de {r.diasMes}</span>
-          </div>
-          <p className={cn('mt-4 text-[15px] leading-snug', vaRapido ? 'text-expense' : 'text-foreground')}>
-            {fraseRitmo(r, formatCurrency)}
-          </p>
-
-          {/* Hoy y lo que queda por pasar (solo con el banco conectado) */}
-          {banco.hayBanco && (
-            <div className="mt-5 space-y-1.5 text-sm text-muted-foreground">
-              {r.porDia > 0 && (
-                <p>
-                  Hoy llevas{' '}
-                  <span className={cn('font-mono font-medium', hoyGastado > r.porDia ? 'text-expense' : 'text-foreground')}>
-                    {formatCurrency(hoyGastado)}
-                  </span>{' '}
-                  de unos {formatCurrency(r.porDia)}.
-                </p>
-              )}
-              {pendientes.length > 0 && (
-                <p>
-                  Aún tienen que pasar{' '}
-                  {pendientes.slice(0, 3).map((c, i, arr) => (
-                    <span key={c.name}>
-                      <span className="text-foreground">{c.name}</span>
-                      {c.dia ? ` (día ${c.dia})` : ''}
-                      {i < arr.length - 2 ? ', ' : i === arr.length - 2 ? ' y ' : ''}
-                    </span>
-                  ))}
-                  {pendientes.length > 3 && ` y ${pendientes.length - 3} más`}
-                  , por <span className="font-mono text-foreground">{formatCurrency(totalPendiente)}</span>. Ya están descontados.
-                </p>
-              )}
-            </div>
+        <p className="mt-3 max-w-sm text-base leading-snug text-foreground/80">
+          {negativo ? (
+            <>Ya no queda margen este mes: lo que gastes hasta el {r.diasMes} se suma a lo que te has pasado.</>
+          ) : (
+            <>Te quedan <strong className="font-bold text-foreground">{formatCurrency(r.quedan)}</strong> libres para lo que queda de mes.</>
           )}
-        </div>
+        </p>
+        {hoyGastado > 0 && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Hoy llevas{' '}
+            <span className={cn('font-mono font-semibold', !negativo && hoyGastado > r.porDia ? 'text-expense' : 'text-foreground')}>
+              {formatCurrency(hoyGastado)}
+            </span>.
+          </p>
+        )}
       </div>
 
-      {/* La cuenta que lleva a la cifra (plegada en el móvil) */}
-      <TooltipProvider delayDuration={100}>
-        <div className="lg:pt-8">
-          <button
-            type="button"
-            onClick={() => setVerCuenta(v => !v)}
-            aria-expanded={verCuenta}
-            className="flex items-center gap-1.5 text-sm font-medium text-foreground lg:hidden"
-          >
-            De dónde sale esta cifra
-            <ChevronDown className={cn('h-4 w-4 transition-transform', verCuenta && 'rotate-180')} />
-          </button>
-          <dl className={cn('text-sm', verCuenta ? 'mt-2 block' : 'hidden', 'lg:mt-0 lg:block')}>
-            {filas.map(f => (
-              <div key={f.etiqueta} className="flex items-baseline justify-between gap-4 border-b border-border py-2.5">
-                <dt className="text-muted-foreground">
-                  {f.etiqueta}
-                  {f.nota && <span className="block text-[11px] leading-tight text-muted-foreground">{f.nota}</span>}
-                </dt>
-                <dd className={cn('font-mono font-medium', f.signo === '+' ? 'text-income' : 'text-foreground')}>
-                  {f.signo === '+' ? '+' : '−'}{formatCurrency(f.valor)}
-                </dd>
-              </div>
-            ))}
-            <div className="flex items-baseline justify-between gap-4 pt-3">
-              <dt className="flex items-center gap-1.5 font-medium text-foreground">
-                {negativo ? 'Te has pasado' : 'Te quedan'}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Qué cuenta esta cifra">
-                      <Info className="h-3.5 w-3.5" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-[240px] text-xs leading-snug">
-                    Tu margen de gasto de este mes. No es el saldo del banco, que incluye dinero de meses anteriores.
-                  </TooltipContent>
-                </Tooltip>
-              </dt>
-              <dd className={cn('font-mono font-semibold', negativo ? 'text-expense' : 'text-foreground')}>
-                {formatCurrency(r.quedan)}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </TooltipProvider>
+      <MesEnDias porDia={porDiaConHoy} hoy={r.dia} media={media} puedes={negativo ? 0 : r.porDia} />
     </section>
   );
 };

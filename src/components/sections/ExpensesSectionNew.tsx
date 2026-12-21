@@ -24,6 +24,8 @@ interface ExpensesSectionProps {
   onUpdateExpense: (id: string, updates: Partial<Expense>) => Promise<void>;
   categories?: Category[];
   refetch?: () => void;
+  /** Lo que te toca al día de media este mes: los días por encima salen en rojo. */
+  mediaDiaria?: number;
 }
 
 export const ExpensesSection = ({
@@ -36,6 +38,7 @@ export const ExpensesSection = ({
   onUpdateExpense,
   categories = [],
   refetch,
+  mediaDiaria,
 }: ExpensesSectionProps) => {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -170,6 +173,7 @@ export const ExpensesSection = ({
           agruparPorDia={filters.sortBy === 'date'}
           onEdit={setEditingExpense}
           onRemove={onRemoveExpense}
+          mediaDiaria={mesActivo === `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}` ? mediaDiaria : undefined}
         />
       )}
 

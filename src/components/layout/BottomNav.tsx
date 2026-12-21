@@ -1,4 +1,4 @@
-import { LayoutDashboard, Receipt, Gift, Tag } from 'lucide-react';
+import { BarChart3, Receipt, Gift, Tag } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface BottomNavProps {
@@ -7,7 +7,7 @@ interface BottomNavProps {
 }
 
 const navItems = [
-  { id: 'dashboard', label: 'Resumen', icon: LayoutDashboard },
+  { id: 'dashboard', label: 'Mes', icon: BarChart3 },
   { id: 'gastos', label: 'Gastos', icon: Receipt },
   { id: 'objetivos', label: 'Metas', icon: Gift },
   { id: 'categorias', label: 'Categorías', icon: Tag },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LayoutDashboard, Receipt, Gift, Tag, ChevronsUpDown, LogOut, Settings, User as UserIcon } from 'lucide-react';
+import { BarChart3, Receipt, Gift, Tag, ChevronsUpDown, LogOut, Settings, User as UserIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -12,7 +12,7 @@ interface SidebarProps {
 }
 
 const navItems = [
-  { id: 'dashboard', label: 'Resumen', icon: LayoutDashboard },
+  { id: 'dashboard', label: 'Mes', icon: BarChart3 },
   { id: 'gastos', label: 'Gastos', icon: Receipt },
   { id: 'objetivos', label: 'Metas', icon: Gift },
   { id: 'categorias', label: 'Categorías', icon: Tag },
