@@ -15,6 +15,13 @@
       "when": 1797597798226,
       "tag": "0001_banco_automatico",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797857099968,
+      "tag": "0002_banco_duplicados",
+      "breakpoints": true
     }
   ]
 }
