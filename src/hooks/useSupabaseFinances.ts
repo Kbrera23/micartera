@@ -41,6 +41,8 @@ export interface Expense {
   last_payment_date?: string;
   category_id?: string | null;
   is_payment_record?: boolean;
+  /** Movimiento del banco del que sale, si vino del banco. */
+  bank_transaction_id?: string | null;
 }
 
 export interface PurchaseGoal {

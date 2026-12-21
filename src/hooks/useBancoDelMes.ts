@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import type { MovBanco } from '@/lib/pendientesDelMes';
+import type { MovMes } from '@/lib/flujoMes';
 import type { TransferRule } from '@/lib/transferRules';
 
 /**
  * Movimientos del banco de este mes (revisados o no) y las reglas de traspasos.
- * Solo lectura; sirve para «lo que queda por pasar» y «gastado hoy».
+ * Solo lectura; con ellos se calcula el mes (entradas, salidas, categorías).
  * `hayBanco` es false si no hay ningún movimiento sincronizado.
  */
 export const useBancoDelMes = () => {
   const { user } = useAuth();
-  const [estado, setEstado] = useState<{ movimientos: MovBanco[]; traspasos: TransferRule[]; listo: boolean }>({
+  const [estado, setEstado] = useState<{ movimientos: MovMes[]; traspasos: TransferRule[]; listo: boolean }>({
     movimientos: [], traspasos: [], listo: false,
   });
 
@@ -23,7 +23,7 @@ export const useBancoDelMes = () => {
     Promise.all([
       supabase
         .from('bank_transactions' as any)
-        .select('booking_date, amount, concepto')
+        .select('id, booking_date, amount, concepto, clase, categoria')
         .eq('user_id', user.id)
         .gte('booking_date', desde),
       supabase
@@ -35,7 +35,10 @@ export const useBancoDelMes = () => {
       setEstado({
         movimientos: ((mov.data || []) as any[])
           .filter(m => String(m.booking_date || '') >= desde)
-          .map(m => ({ booking_date: String(m.booking_date), amount: Number(m.amount), concepto: String(m.concepto || '') })),
+          .map(m => ({
+            id: String(m.id), booking_date: String(m.booking_date), amount: Number(m.amount), concepto: String(m.concepto || ''),
+            clase: m.clase ?? null, categoria: m.categoria ?? null,
+          })),
         traspasos: (reglas.data || []) as TransferRule[],
         listo: true,
       });

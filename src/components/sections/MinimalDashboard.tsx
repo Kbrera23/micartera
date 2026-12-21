@@ -1,10 +1,13 @@
-import { MesHero } from '@/components/dashboard/MesHero';
-import { RepartoDelMes } from '@/components/dashboard/RepartoDelMes';
+import { SaldoDelMes } from '@/components/dashboard/SaldoDelMes';
+import { MesEnDias } from '@/components/dashboard/MesEnDias';
+import { GastoPorCategoria } from '@/components/dashboard/GastoPorCategoria';
+import { useBancosConectados } from '@/hooks/useBancosConectados';
+import { calcularFlujoMes } from '@/lib/flujoMes';
+import { useMemo } from 'react';
 import { useBancoDelMes } from '@/hooks/useBancoDelMes';
 import { UpcomingLargePayments } from '@/components/dashboard/UpcomingLargePayments';
 import { InternalChargesReminder } from '@/components/dashboard/InternalChargesReminder';
 import { PendingImportCard } from '@/components/dashboard/PendingImportCard';
-import { CategoriasDelMes } from '@/components/dashboard/CategoriasDelMes';
 import { NetWorthCard } from '@/components/dashboard/NetWorthCard';
 import { BankSyncCard } from '@/components/dashboard/BankSyncCard';
 import { useNavigate } from 'react-router-dom';
@@ -76,11 +79,38 @@ export const MinimalDashboard = ({
   const navigate = useNavigate();
 
   const banco = useBancoDelMes();
-  const hoy = new Date();
+  const conectados = useBancosConectados();
+  const hoy = useMemo(() => new Date(), []);
   const mes = hoy.toLocaleDateString('es-ES', { month: 'long' });
   const diasMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate();
   const quedanDias = diasMes - hoy.getDate() + 1;
   const diaSemana = hoy.toLocaleDateString('es-ES', { weekday: 'long' });
+
+  // El mes según el banco: lo que entra, lo que sale y en qué categoría
+  const flujo = useMemo(() => {
+    const nombreCat = new Map(categories.map(c => [c.id, c.name]));
+    const categoriaPorMovimiento = new Map<string, string>();
+    for (const e of expenses) {
+      if (e.bank_transaction_id && e.category_id && nombreCat.has(e.category_id)) {
+        categoriaPorMovimiento.set(e.bank_transaction_id, nombreCat.get(e.category_id)!);
+      }
+    }
+    const fijos = recurringExpenses.map(e => ({
+      name: e.name,
+      amount: Number(e.amount || 0),
+      categoria: e.category_id ? nombreCat.get(e.category_id) ?? null : null,
+    }));
+    return calcularFlujoMes(banco.movimientos, { hoy, categoriaPorMovimiento, fijos, traspasos: banco.traspasos });
+  }, [banco.movimientos, banco.traspasos, expenses, categories, recurringExpenses, hoy]);
+
+  // Saldo: tus cuentas del día a día conectadas al banco
+  const cuentas = useMemo(
+    () => userBanks
+      .filter(b => conectados.includes(b.bank))
+      .map(b => ({ banco: b.bank, saldo: Number(b.initial_balance || 0) }))
+      .sort((a, b) => b.saldo - a.saldo),
+    [userBanks, conectados],
+  );
 
   return (
     <div className="space-y-12 lg:space-y-14">
@@ -94,15 +124,8 @@ export const MinimalDashboard = ({
           </p>
         </div>
 
-        {/* Cuánto puedes gastar hoy y el mes en barras */}
-        <MesHero
-          dineroLibre={dineroLibre}
-          variableSpentThisMonth={variableSpentThisMonth}
-          ingresosNetosDelMes={ingresosNetosDelMes}
-          expenses={expenses}
-          categories={categories}
-          banco={banco}
-        />
+        {/* Saldo y cómo va el mes */}
+        <SaldoDelMes cuentas={cuentas} flujo={flujo} nombreMes={mes} />
 
         {/* Banco y cosas pendientes (solo aparecen si hay algo) */}
         <div className="space-y-3">
@@ -115,18 +138,7 @@ export const MinimalDashboard = ({
 
       <div className="grid gap-12 lg:grid-cols-3 lg:gap-12">
         <div className="space-y-5">
-          <RepartoDelMes
-            monthlyIncome={monthlyIncome}
-            rent={rent}
-            totalFixedExpenses={totalFixedExpenses}
-            savingsDelMes={savingsDelMes}
-            totalPurchaseGoalQuotas={totalPurchaseGoalQuotas}
-            variableSpentThisMonth={variableSpentThisMonth}
-            ingresosNetosDelMes={ingresosNetosDelMes}
-            dineroLibre={dineroLibre}
-            recurringExpenses={recurringExpenses}
-            banco={banco}
-          />
+          <MesEnDias porDia={flujo.porDia} hoy={hoy.getDate()} nombreMes={mes} />
           <button
             type="button"
             onClick={() => navigate('/informe')}
@@ -137,8 +149,8 @@ export const MinimalDashboard = ({
           </button>
         </div>
 
-        {/* En qué se va, y cada categoría frente a tu media */}
-        <CategoriasDelMes expenses={expenses} categories={categories} />
+        {/* En qué se va: todo lo que sale, por categoría */}
+        <GastoPorCategoria flujo={flujo} />
 
         {/* Patrimonio: saldo de cada cuenta y evolución */}
         <NetWorthCard userBanks={userBanks} savingsByBank={savingsByBank} />
